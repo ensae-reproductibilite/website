@@ -2,9 +2,25 @@
 
 ## Application 8a: ajout de données sur le système de stockage `S3`
 
-Le SSPCloud repose sur une implémentation particulière du protocole S3 qui s'appelle [MinIO](https://min.io/docs/minio/linux/reference/minio-mc.html). Cela étend les fonctionnalités de manipulation de fichiers en ligne de commande à des données n'étant pas présentes dans le _filesystem_ local mais dans le _cloud_.
+Le SSPCloud repose sur une implémentation[^spec] particulière du protocole S3 qui s'appelle [MinIO](https://github.com/minio). Cela étend les fonctionnalités de manipulation de fichiers en ligne de commande à des données n'étant pas présentes dans le _filesystem_ local mais dans le _cloud_.
 
-En pratique, l'implémentation MinIO permet notamment de manipuler des fichiers à distance comme s'ils étaient en local. Les commandes de manipulation de fichier du chapitre [Linux 101](/chapters/linux101.qmd) (lister, copier, supprimer...) sont étendues grâce à l'ajout d'un petit `mc` devant celle-ci.
+[^spec]: Il faut distinguer la **spécification** (le « cahier des charges » ou protocole S3 défini initialement par Amazon, qui décrit comment les requêtes doivent fonctionner) de son **implémentation** (le logiciel concret qui exécute ce protocole, comme MinIO, Ceph ou AWS S3 lui-même). Grâce à ce standard ouvert, n'importe quel client compatible S3 peut dialoguer indifféremment avec n'importe quel serveur implémentant ce protocole.
+
+En pratique, l'implémentation MinIO permet notamment de manipuler des fichiers à distance comme s'ils étaient en local. Les commandes de manipulation de fichier du chapitre [Linux 101](/chapters/linux101.qmd) (lister, copier, supprimer...) sont étendues grâce à l'ajout d'un préfixe `aws s3` devant celles-ci.
+
+::: {#tip-note .callout-note}
+## De `mc` à `aws s3`, surveiller la gouvernance et les évolutions d'un outil open source
+
+Auparavant, on interrogeait le stockage MinIO du SSPCloud avec son client[^client] en ligne de commande (`mc` — voir l'ancien dépôt [github.com/minio/mc](https://github.com/minio/mc)). Suite à un changement de modèle économique de l'éditeur, ce client a été officiellement **archivé** en juillet 2026 et n'est plus maintenu.
+
+[^client]: En architecture informatique, il faut distinguer le **serveur** (le système qui héberge les données, ici toujours MinIO sur le SSPCloud) du **client** (le programme utilisé pour lui envoyer des requêtes, tout comme vous le ferez en Python plus bas avec `s3fs`, `pyarrow` ou `duckdb`). Comme ils communiquent via le protocole standard S3, on peut changer de client sans toucher au serveur.
+
+C'est un cas d'école pour la **pérennité** d'un projet : en open source, rien n'est jamais acquis. Même un outil très populaire peut changer de licence ou être abandonné du jour au lendemain. Faire de la **veille** (gouvernance, modèle économique, activité de la communauté) est donc essentiel pour éviter la dette technique[^dette]. 
+
+Nous utilisons désormais le standard _actuel_, **AWS CLI** (`aws s3`), avec exactement la même logique de commandes (`aws s3 ls`, `aws s3 cp`, `aws s3 rm`...).
+
+[^dette]: Coût caché (temps de réécriture, bugs, blocages) accumulé lorsqu'on choisit des solutions rapides ou des outils non pérennes qu'il faudra corriger plus tard.
+:::
 
 Illustrons cela en copiant les données brutes, que notre script a téléchargées dans `data/raw`, vers votre bucket personnel.
 
@@ -13,21 +29,24 @@ Illustrons cela en copiant les données brutes, que notre script a téléchargé
 
 Structure à adopter:
 
-```{.python filename="terminal"}
-MY_BUCKET="nom_utilisateur_sspcloud"
-mc cp data/raw/dvf.parquet s3/${MY_BUCKET}/ensae-reproductibilite/data/raw/dvf.parquet
-mc cp data/raw/filosofi_carreaux_200m_2021.parquet s3/${MY_BUCKET}/ensae-reproductibilite/data/raw/filosofi_carreaux_200m_2021.parquet
+```{.bash filename="terminal"}
+BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud"
+aws s3 cp data/raw/dvf.parquet \
+  s3://${BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/dvf.parquet
+
+aws s3 cp data/raw/filosofi_carreaux_200m_2021.parquet \
+  s3://${BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/filosofi_carreaux_200m_2021.parquet
 ```
 
-en modifiant la variable `MY_BUCKET`, l'emplacement de votre bucket personnel
+en modifiant la variable `BUCKET_PERSONNEL`, l'emplacement de votre bucket personnel
 </details>
 
 Avant de modifier notre code `Python`, on va lister les fichiers se trouvant dans notre _bucket_. En ligne de commande, sur notre poste local, on ferait `ls` ([cf. Linux 101](/chapters/linux101.qmd)). Cela ne va pas beaucoup différer avec les librairies _cloud native_:
 
-```{.python filename="terminal"}
-MY_BUCKET="mon_nom_utilisateur_sspcloud" #<1>
+```{.bash filename="terminal"}
+BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud" #<1>
 CHEMIN="ensae-reproductibilite/data/raw" #<2>
-mc ls s3/${MY_BUCKET}/${CHEMIN}
+aws s3 ls s3://${BUCKET_PERSONNEL}/${CHEMIN}
 ```
 1. Changer avec le bucket
 2. Changer en fonction du chemin voulu
@@ -60,7 +79,7 @@ Cet exercice illustre trois manières de lire des données `Parquet` sur `S3`. C
 Dans un _notebook_, copier-coller et mettre à jour ces deux variables qui seront utilisées dans différents exemples:
 
 ```{.python}
-MY_BUCKET = "mon_nom_utilisateur_sspcloud" #<1>
+BUCKET_PERSONNEL = "mon_nom_utilisateur_sspcloud" #<1>
 CHEMIN_FICHIER = "ensae-reproductibilite/data/raw/dvf.parquet" #<2>
 ```
 1. Changer avec le bucket
@@ -78,7 +97,7 @@ import geopandas as gpd
 
 fs = s3fs.S3FileSystem(client_kwargs={"endpoint_url": "https://minio.lab.sspcloud.fr"})
 
-df = gpd.read_parquet(f"s3://{MY_BUCKET}/{CHEMIN_FICHIER}", filesystem=fs)
+df = gpd.read_parquet(f"s3://{BUCKET_PERSONNEL}/{CHEMIN_FICHIER}", filesystem=fs)
 
 df
 ```
@@ -91,7 +110,7 @@ import pyarrow.parquet as pq
 
 s3 = pa.fs.S3FileSystem(endpoint_override="https://minio.lab.sspcloud.fr")
 
-df = pq.read_table(f"{MY_BUCKET}/{CHEMIN_FICHIER}", filesystem=s3)
+df = pq.read_table(f"{BUCKET_PERSONNEL}/{CHEMIN_FICHIER}", filesystem=s3)
 
 df
 ```
@@ -103,7 +122,7 @@ import duckdb
 
 con = duckdb.connect(database=":memory:")
 
-query_definition = f"SELECT * FROM read_parquet('s3://{MY_BUCKET}/{CHEMIN_FICHIER}')"
+query_definition = f"SELECT * FROM read_parquet('s3://{BUCKET_PERSONNEL}/{CHEMIN_FICHIER}')"
 df = con.sql(query_definition)
 
 df
@@ -127,9 +146,9 @@ Le format `Parquet` est un format colonne : il est possible de ne lire que les c
 Dans le même _notebook_, définir les chemins vers nos deux fichiers :
 
 ```{.python}
-MY_BUCKET = "mon_nom_utilisateur_sspcloud" #<1>
-CHEMIN_DVF = f"s3://{MY_BUCKET}/ensae-reproductibilite/data/raw/dvf.parquet"
-CHEMIN_FILOSOFI = f"s3://{MY_BUCKET}/ensae-reproductibilite/data/raw/filosofi_carreaux_200m_2021.parquet"
+BUCKET_PERSONNEL = "mon_nom_utilisateur_sspcloud" #<1>
+CHEMIN_DVF = f"s3://{BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/dvf.parquet"
+CHEMIN_FILOSOFI = f"s3://{BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/filosofi_carreaux_200m_2021.parquet"
 ```
 1. Remplacer ici par la valeur appropriée
 
@@ -187,18 +206,67 @@ Pour découvrir, plus en détail, les raisons qui font de `Parquet` un choix per
 
 Par défaut, le contenu de votre _bucket_ est privé, seul vous y avez accès. Pour pouvoir lire votre donnée, vos applications externes devront utiliser des jetons vous identifiant. Ici, comme nous utilisons des données publiques, vous pouvez rendre accessible celles-ci à tous en lecture. Dans le jargon S3, cela signifie donner un accès anonyme à votre donnée.
 
-Le modèle de commande à utiliser dans le terminal est le suivant:
+Pour faire cela très simplement, passez par l'interface du Datalab en vous rendant dans l'onglet [**Stockage de données**](https://datalab.sspcloud.fr/s3), naviguez jusqu'à votre dossier `ensae-reproductibilite/data/raw/` et cliquez sur le bouton permettant de le **rendre public**:
 
-```{.bash filename="terminal"}
-BUCKET_PERSONNEL="nom_utilisateur_sspcloud" #<1>
+```{=html}
+<video src="applications/figures/rendre_public_fichier_s3.mp4" controls autoplay loop muted playsinline style="width: 100%; border-radius: 4px;">
+</video>
+```
 
+::: {#tip-example .callout-tip}
+
+## Visualiser les commandes S3 derrière chaque action à l'interface
+
+Dans l'explorateur de fichiers du Datalab, chaque action effectuée en clic-bouton (lister, copier, rendre public...) affiche automatiquement son **équivalent exact en ligne de commande (`aws s3` / `aws s3api`)** dans le bandeau noir en haut de l'écran.
+
+C'est un excellent moyen d'apprendre la syntaxe S3 ou de récupérer rapidement une commande prête à être copiée-collée dans vos scripts pour automatiser vos traitements !
+:::
+
+::: {.callout-note collapse="true"}
+
+## Pour les adeptes du "c’était mieux avant": l'équivalent en ligne de commande (hier avec `mc`, aujourd'hui avec `aws s3api`)
+
+C'est ici que l'abandon de `mc` se fait le plus sentir ! Auparavant, rendre un dossier public en ligne de commande était un jeu d'enfant et tenait en une seule instruction très lisible. Le modèle de commande à utiliser dans le terminal était le suivant:
+
+```bash
+BUCKET_PERSONNEL="nom_utilisateur_sspcloud"
 mc anonymous set download s3/${BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/
 ```
-1. Remplacer par le nom de votre _bucket_.
+
+Avec l'AWS CLI standard, il n'existe pas de raccourci aussi simple : il faut rédiger une règle de sécurité complète au format JSON (*bucket policy*). Heureusement, l'interface graphique du SSPCloud génère et applique cette règle à notre place en un clic ! *(Bien sûr, en cas de besoin dans un script automatisé, on peut toujours retrouver la syntaxe dans la documentation officielle ou demander à un assistant IA de la générer).*
+
+Si vous deviez automatiser cette action sans passer par l'interface graphique, voici la commande complète qu'il faudrait exécuter dans le terminal (en remplaçant `nom_utilisateur_sspcloud` par votre identifiant SSPCloud) :
+
+```{.bash filename="terminal"}
+aws s3api put-bucket-policy \
+  --bucket 'nom_utilisateur_sspcloud' \
+  --policy '{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "PublicReadOnlySpecificFolder",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": [
+          "*"
+        ]
+      },
+      "Action": [
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::nom_utilisateur_sspcloud/ensae-reproductibilite/data/raw/*"
+      ]
+    }
+  ]
+}'
+```
+:::
 
 
 Les URL de téléchargement seront de la forme
 `https://minio.lab.sspcloud.fr/<BUCKET_PERSONNEL>/ensae-reproductibilite/data/raw/<filename>.<extension>`
+Vous pouvez également récupérer ces liens directement en cliquant sur l'icône **Partager** à droite de chaque fichier dans l'explorateur.
 
 On va adapter progressivement notre chaîne pour lire directement ces fichiers, sans les télécharger au préalable.
 
