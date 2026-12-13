@@ -1,5 +1,8 @@
 ---
 title: "Initiation aux fondamentaux du LLMOps"
+format:
+  html:
+    lightbox: true
 description: |
   Initiation aux outils et méthodes du LLMOps pour déployer et opérer des services LLM
 image: https://minio.lab.sspcloud.fr/nrandriamanana/generative-art/mise-en-prod/llmops_thumbnail.png
@@ -115,15 +118,15 @@ Dans une organisation mature, ces compétences ne s'opposent pas mais s'articule
 
 | Positionnement | Rôle | Mission dans l'écosystème IA |
 |---|---|---|
-| **Le Pivot (Cœur métier et valeur)** | **data scientist** | **Fait le pont entre métier, dev et équipes techniques.** Arbitre entre ML classique et LLM, **co-construit et maintient avec le métier les cas de tests (pertinents, représentatifs et pondérés), les *skills* métiers et les données de référence**, et définit les métriques de surveillance. **Premier client du *LLM-as-a-Service*** en *self-service*. |
-| **Support Plateforme (Enabler)** | **AI Architect** | Dessine l'architecture globale, définit les règles de gouvernance, de souveraineté, de sécurité et le cadre FinOps. |
-| **Support Plateforme (Enabler)** | **AI Engineer** | Construit, opère et maintient le socle *LLM-as-a-Service* (serveurs d'inférence, passerelle unifiée, *guardrails*, registre de prompts) pour que le data scientist consomme l'IA en toute sécurité. |
-| **Support Donnée (Enabler)** | **Data Engineer** | Industrialise les pipelines de données et les bases de connaissances (ingestion, indexation, droits d'accès) alimentant le contexte des modèles. |
-| **Exécution applicative (Périphérie)** | **Développeur (Software)** | Intervient en bout de chaîne pour intégrer les API et développer les interfaces utilisateurs finales (UI) en lien avec le data scientist. |
+| **Le Pivot (Cœur métier et valeur)**{.blue} | **data scientist** | **Fait le pont entre métier, dev et équipes techniques.** Arbitre entre ML classique et LLM, **co-construit et maintient avec le métier les cas de tests (pertinents, représentatifs et pondérés), les *skills* métiers et les données de référence**, et définit les métriques de surveillance. **Premier client du *LLM-as-a-Service*** en *self-service*. |
+| **Support Plateforme (Enabler)**{.blue} | **AI architect** | Dessine l'architecture globale, définit les règles de gouvernance, de souveraineté, de sécurité et le cadre FinOps. |
+| **Support Plateforme (Enabler)**{.blue} | **AI engineer** | Construit, opère et maintient le socle *LLM-as-a-Service* (serveurs d'inférence, passerelle unifiée, *guardrails*, registre de prompts) pour que le data scientist consomme l'IA en toute sécurité. |
+| **Support Donnée (Enabler)**{.blue} | **Data engineer** | Industrialise les pipelines de données et les bases de connaissances (ingestion, indexation, droits d'accès) alimentant le contexte des modèles. |
+| **Exécution applicative (Périphérie)**{.blue} | **Développeur (software)** | Intervient en bout de chaîne pour intégrer les API et développer les interfaces utilisateurs finales (UI) en lien avec le data scientist. |
 
 ## 2.3 Le data scientist, premier client en *self-service*
 
-Cette organisation transforme concrètement le quotidien du data scientist. Plutôt que de passer des semaines à configurer des pilotes GPU ou à sécuriser des clés d'API, il devient le **premier consommateur en *self-service*** de la plateforme mise à disposition par les AI Engineers :
+Cette organisation transforme concrètement le quotidien du data scientist. Plutôt que de passer des semaines à configurer des pilotes GPU ou à sécuriser des clés d'API, il devient le **premier consommateur en *self-service*** de l'infrastructure mise à disposition par l'équipe plateforme:
 
 1. **Un accélérateur de productivité individuelle :** Il connecte directement le service LLM à son environnement de développement (via des assistants de code ou des harnais agentiques intégrés à son IDE comme **OpenCode**) pour prototyper, documenter ou refactoriser ses pipelines de données.
 2. **Un garant de l'amélioration continue :** Sur le plan fonctionnel, il utilise la plateforme pour expérimenter, qualifier et faire évoluer conjointement avec le métier les *prompts*, les *skills* et les jeux de données d'évaluation avant toute mise en production.
@@ -137,70 +140,276 @@ Dans les faits, on voit ainsi émerger le titre hybride d'**Applied AI Engineer*
 * **Dans les structures agiles ou de taille moyenne :** La fusion est naturelle. Le **data scientist** endosse directement cette double casquette d'Applied AI Engineer en menant les projets IA de bout en bout, de l'expression du besoin métier jusqu'à l'intégration applicative.
 * **Dans les organisations plus vastes :** L'enjeu pour le management consiste à cultiver une complémentarité saine plutôt qu'une concurrence entre les équipes. Maintenir une distinction claire permet de laisser à l'AI Engineer l'initiative sur l'innovation d'infrastructure et les patterns d'intégration, tout en évitant que le data scientist ne se réduise à un simple intégrateur de briques génératives. Il préserve ainsi son leadership sur la rigueur statistique, l'évaluation scientifique et sa capacité à arbitrer rationnellement entre ML classique et LLM.
 
-On retrouve ici exactement la même dynamique que celle observée entre le data scientist et le ML Engineer en MLOps classique. Comme nous l'avons vu dans la première partie de ce cours, un data scientist formé aux bonnes pratiques du génie logiciel peut tout à fait assumer seul l'industrialisation d'un modèle traditionnel. En LLMOps, l'ampleur de l'infrastructure d'inférence et de sécurité justifie souvent une équipe plateforme dédiée (AI Engineers), mais la logique reste identique : les titres évoluent au gré des modes de l'industrie, tandis que la complémentarité entre rigueur scientifique et ingénierie logicielle demeure le cœur du métier.
+On retrouve ici exactement la même dynamique que celle observée entre le **data scientist** et le **ML Engineer** en MLOps classique. Comme nous l'avons vu dans la première partie de ce cours, un data scientist formé aux bonnes pratiques du génie logiciel peut assumer seul le développement et l'industrialisation d'un modèle traditionnel, en s'appuyant le cas échéant sur les développeurs ou les équipes Ops pour le déploiement final lorsque l'environnement de production est cloisonné et inaccessible directement au métier. En LLMOps, la lourdeur de l'infrastructure d'inférence GPU et de sécurité peut certes conduire à s'appuyer sur une équipe plateforme ou infrastructure (qu'elle soit animée par des profils DevOps classiques ou des *Platform AI Engineers*), mais ce découpage n'a rien d'obligatoire : un data scientist outillé peut déployer lui-même son socle sur des périmètres maîtrisés (ou en co-travail avec les développeurs pour la mise en production), tout comme un *Applied AI Engineer* peut être directement intégré au sein d'une équipe métier. Finalement, les titres évoluent au gré des modes de l'industrie, tandis que la complémentarité entre rigueur scientifique et ingénierie logicielle demeure le cœur du métier.
 
 # Fondements techniques du LLMOps: construire un LLM-as-a-Service
 
 ## 1️⃣ Lever le premier verrou: l'ingénierie de l'inférence
 
-3 sous-parties:
-sur CPU, GPU, bas-niveau, CUDA propriétaire, triton plus haut-niveau pour avancé comme chercheur, 
-méthode comme FlashAttention, simple principe du jeu entre ram, vram, cpu, gpu au sein ssram et dram
-mentionner llamacpp -> llamacpppython --> ollama. cuda --> triton --> vllm
-objectif faciliter le fait de servir un LLM et autour de communauté
-aussi différents principe de quantisation du modèle, juste des entiers, the bloke à l'époque,
-maintenant unsloth et bientôt colibri?
+Servir un LLM en production ne se résume pas à exposer une fonction `predict()` derrière une API FastAPI classique. Les modèles pèsent des dizaines à des centaines de gigaoctets et génèrent leurs réponses de manière séquentielle, token par token. Optimiser la latence et l'empreinte mémoire relève ainsi d'une ingénierie matérielle spécifique, à la frontière entre l'architecture système et le calcul haute performance.
+
+### 1.1 Du mécanisme d'attention au calcul matriciel par blocs : pourquoi le GPU ?
+
+Pour comprendre les contraintes matérielles de l'inférence, il faut revenir à ce qui rend ces calculs si lourds : le **mécanisme d'attention (*Self-Attention*)**. À chaque étape, le modèle projette les tokens selon le triptyque **Query, Key, Value ($Q, K, V$)** afin de mesurer les relations contextuelles entre tous les éléments de la séquence. Plus le contexte s'allonge et plus le modèle est grand, plus ces matrices deviennent massives.
+
+Au fond, l'optimisation de l'inférence d'un LLM peut se voir comme un problème classique d'**algèbre linéaire et d'optimisation de calcul matriciel**. Plutôt que de calculer d'un seul tenant le produit de deux matrices gigantesques (ce qui saturerait instantanément la mémoire rapide du processeur), on découpe l'opération en une multitude de **produits de matrices par blocs (*tiling*)** indépendants.
+
+C'est précisément cette décomposition par blocs qui explique la supériorité écrasante des **GPU** sur les **CPU** pour faire tourner les LLM :
+
+- **Le CPU (*Central Processing Unit*) :** C'est le cerveau généraliste de l'ordinateur. Il possède un petit nombre de cœurs très rapides et complexes (quelques unités à quelques dizaines), conçus pour enchaîner efficacement des tâches séquentielles variées et de la logique conditionnelle.
+- **Le GPU (*Graphics Processing Unit*) :** Initialement conçu pour calculer simultanément la couleur de millions de pixels à l'écran, un GPU embarque des **milliers de petits cœurs de calcul plus simples** (dont des unités spécialisées dans le calcul matriciel, les *tensor Ccres*). Il excelle à exécuter la même opération mathématique simple en parallèle sur des milliers de blocs de données.
+
+### 1.2 Le nerf de la guerre : hiérarchie mémoire et arbitrages matériels
+
+Avant même de choisir un moteur d'exécution, il faut comprendre pourquoi l'inférence d'un LLM est avant tout **limitée par la bande passante mémoire (*memory-bound*)** plutôt que par la seule puissance de calcul[^prefill_decode]. Contrairement à un programme classique où les données résident dans la mémoire vive centrale (**RAM**, reliée au **CPU**), un **GPU** est une carte autonome qui embarque sa **propre mémoire vidéo dédiée, appelée VRAM** (de type **HBM** sur les GPU de serveur).
+
+Pour que l'inférence soit rapide, il faut **co-localiser le stockage et le calcul** : le bus de communication (PCIe) reliant la RAM centrale au GPU étant relativement lent, on évite de laisser les poids du modèle en RAM et on les charge intégralement dans la **VRAM**, au plus près des unités de calcul. À chaque token généré, ces poids doivent ensuite transiter à très haute vitesse depuis la mémoire de stockage vers les cœurs de calcul, selon plusieurs niveaux d'arbitrage :
+
+* **La hiérarchie mémoire au sein d'un GPU dédié :** Un accélérateur de centre de données (type NVIDIA H100) repose sur deux étages complémentaires : la **HBM / VRAM** (16 à 80+ Go), qui sert de réservoir spacieux pour stocker les poids mais reste relativement lente pour alimenter directement les cœurs, et la **SRAM** (cache intégré directement sur la puce de calcul), minuscule (quelques dizaines de Mo) mais ultra-rapide. Toute l'optimisation consiste à minimiser les transferts entre ces deux niveaux.
+* **L'arbitrage entre GPU + VRAM, mode hybride et CPU + RAM :**
+  * **Tout en VRAM (GPU seul) :** Le cas idéal où l'intégralité du modèle tient dans la mémoire vidéo du GPU.
+  * **Le mode hybride (*offloading* CPU/RAM + GPU/VRAM) :** Très fréquent sur des machines personnelles ou de petits serveurs, lorsque le modèle dépasse la capacité de la VRAM. On place alors un maximum de couches dans la **VRAM** (calculées par le GPU) et on laisse le surplus dans la **RAM système** (calculé par le **CPU** ou transféré à la volée via le bus PCIe). On gagne en capacité, mais les échanges permanents entre RAM et GPU ralentissent fortement la génération.
+  * **Tout en RAM (CPU seul) :** En l'absence totale de GPU, tout repose sur la RAM système et le CPU, ce qui provoque une chute drastique du débit, la bande passante de la RAM étant très inférieure à celle de la HBM.
+* **La voie intermédiaire des architectures à mémoire unifiée :** Des puces comme les Apple Silicon (*M-series*) ou des stations de bureau dédiées comme le **NVIDIA DGX Spark** (Grace Blackwell, 128 Go) fusionnent la RAM système et la mémoire vidéo en un seul espace physique partagé entre le CPU et le GPU. Cela supprime les transferts entre RAM et VRAM et permet de charger de très grands modèles localement. En revanche, sa bande passante (type LPDDR5X, quelques centaines de Go/s) reste nettement moins rapide que la HBM d'un serveur (plusieurs To/s), ce qui la réserve au prototypage plutôt qu'aux fortes charges concurrentes.
+
+![Hiérarchie mémoire d'un système IA : compromis entre capacité, bande passante et coût énergétique par bit transféré. *Source : [TSPA Semiconductor](https://substack.com).*](/pyramide_ssd_pm_dram_hbm_sram.jpg){#fig-memory-hierarchy width="75%"}
+
+Comme l'illustre la @fig-memory-hierarchy, chaque étage de cette pyramide correspond à un composant matériel précis et obéit à un compromis strict :
+
+* **DRAM (*System Main Memory*) :** C'est la mémoire vive centrale reliée au **CPU** (les barrettes de RAM classiques). Elle offre une grande capacité à faible coût, mais son débit reste limité pour alimenter un GPU.
+* **HBM (*In-package Memory*) :** C'est la technologie de **VRAM** haute performance utilisée sur les **GPU** de centre de données. Empilée directement au plus près de la puce de calcul, elle offre une bande passante environ 10 fois supérieure à la DRAM tout en conservant plusieurs dizaines de gigaoctets pour stocker les poids du modèle.
+* **SRAM (*Cache*) :** Intégrée à l'intérieur même des cœurs de calcul du processeur, c'est une mémoire minuscule (quelques dizaines de Mo) mais plus de 100 fois plus rapide que la DRAM et très sobre en énergie. C'est là que l'on essaie de maintenir au maximum les calculs matriciels lorsque l'on cherche à optimiser l'inférence à fond, comme le fait l'algorithme **FlashAttention** que nous mentionnerons plus bas dans la sous-partie 1.5.
+
+[^prefill_decode]: Plus précisément, l'inférence se décompose en deux phases aux régimes matériels opposés : le **Prefill** (traitement parallèle de tous les tokens du prompt d'entrée), qui est limité par la puissance de calcul (*compute-bound*) et détermine le temps d'apparition du premier token (*TTFT*), et le **Decode** (génération autorégressive token par token), limité par la bande passante mémoire (*memory-bound*). Pour une analyse détaillée de ces goulets d'étranglement, voir le guide technique de référence sur [l'optimisation de l'inférence LLM d'Hugging Face](https://huggingface.co).
+
+### 1.3 L'inférence locale et la démocratisation par la quantification
+
+Pour exécuter des modèles sans infrastructure serveur (sur CPU, petit GPU ou mémoire unifiée), l'écosystème open source s'appuie massivement sur la **quantification (*quantization*)**[^quant]. On peut voir cette opération comme une forme de « compression » des poids du modèle, un peu à la manière d'un fichier `.zip` pour alléger un dossier lourd, à ceci près qu'il s'agit d'une compression **avec perte** (comparable à un `.jpg` ou un `.mp3`) : on gagne considérablement en place et en vitesse de transfert au prix d'une légère approximation numérique.
+
+- **Le principe :** Réduire la précision des poids de 16 bits (`FP16`/`BF16`) à 8 ou 4 bits divise l'empreinte mémoire par deux à quatre et accélère les transferts au prix d'une perte de précision minime.
+- **Les deux familles de formats :**
+  - **Les schémas hybrides GGUF (`Q4_K_M`, `Q8_0`) :** Pensés pour l'exécution locale flexible (CPU, Mac, hybride). Ils compressent les poids par blocs tout en conservant les couches sensibles en plus haute précision (ex. 6 bits dans un `Q4_K_M`).
+  - **Les types bruts GPU (`INT4`, `INT8`, `FP8`) :** Utilisés par **AWQ**, **GPTQ** ou **bitsandbytes** (au format *SafeTensors*), ils ciblent une exécution 100 % en VRAM.
+- **L'écosystème communautaire :** Cette approche a été démocratisée sur Hugging Face par des figures de la communauté comme **Tom Jobbins (*TheBloke*)**, qui a massivement popularisé le format GGUF jusqu'à l'arrêt de ses publications en 2024, avant que des équipes et contributeurs comme **Unsloth** (connue pour ses quantifications dynamiques préservant les couches sensibles) ou **Bartowski** ne prennent le relais.
+- **La chaîne d'outillage locale (`llama.cpp` → `llama-cpp-python` → `Ollama`) :**
+  1. **`llama.cpp` :** Moteur C/C++ de référence développé par Georgi Gerganov ayant popularisé le format autonome **GGUF** (poids et métadonnées dans un seul fichier). Conçu initialement pour le CPU, il supporte aujourd'hui l'accélération GPU (CUDA, Metal, ROCm) en permettant de déporter manuellement tout ou partie des couches du modèle en VRAM (`GPU offloading` hybride CPU/GPU) lorsque la mémoire vidéo est limitée.
+  2. **`llama-cpp-python` :** *Bindings* Python permettant d'embarquer directement la puissance et les réglages fins de `llama.cpp` dans une application.
+  3. **`Ollama` :** Surcouche ergonomique pensée pour un usage moins expert : bâtie autour de `llama.cpp`, elle simplifie le téléchargement, détecte automatiquement le matériel disponible pour répartir seul les couches entre GPU et CPU, et expose immédiatement une API locale. Idéal pour prototyper rapidement sur sa machine, il reste toutefois moins adapté aux fortes montées en charge concurrentes qu'un moteur dédié comme vLLM.
+
+[^quant]: On distingue la **PTQ (*Post-Training Quantization*)**, qui compresse un modèle déjà entraîné à l'aide d'un petit jeu de calibration (99 % des usages : [GGUF](https://github.com), [AWQ](https://arxiv.org), [GPTQ](https://arxiv.org)), de la **QAT (*Quantization-Aware Training*)**, qui simule la perte de précision dès l'entraînement pour préserver les performances au prix d'un coût de calcul très élevé.
+
+### 1.4 Limites de la quantification et modèles nativement optimisés
+
+La quantification n'est pas sans contrepartie : réduire la précision numérique entraîne une **dégradation réelle mais difficile à prévoir**. Très hétérogène selon l'architecture et la tâche, cette perte peut passer inaperçue en conversation courante tout en affectant la fiabilité sur le code, le raisonnement complexe ou l'appel d'outils. En production, dès que le budget matériel le permet, exécuter le modèle dans sa précision native (non dégradée) sur GPU reste donc préférable.
+
+Les laboratoires facilitent désormais cet accès en concevant des modèles ouverts directement calibrés pour des GPU accessibles plutôt que pour des clusters massifs. C'est le cas de la famille **gpt-oss** (OpenAI)[^gptoss], qui combine dès l'entraînement une architecture *Mixture-of-Experts* (MoE) et un format natif 4 bits (`MXFP4`) pour tenir dans la VRAM d'un seul GPU de milieu de gamme ou grand public (16 à 80 Go). Bien qu'inaccessibles sans cœurs tensoriels dédiés, ces architectures démocratisent l'inférence haute fidélité sans sacrifier la qualité.
+
+[^gptoss]: Publiée par OpenAI sous licence ouverte Apache 2.0 (voir l'annonce officielle sur [OpenAI gpt-oss](https://openai.com)), cette famille de modèles combine une architecture *Mixture-of-Experts* (où seule une fraction des paramètres est activée pour chaque token) et une représentation native en virgule flottante 4 bits (`MXFP4`) exploitée directement par les cœurs tensoriels des GPU modernes.
+
+### 1.5 L'inférence sur GPU en production : dompter la complexité distribuée avec `vLLM`
+
+En production à fort trafic, le **GPU** reste incontournable grâce à sa parallélisation massive et à la bande passante de sa mémoire HBM. Toutefois, dès qu'un modèle dépasse la VRAM d'une seule carte ou doit servir des dizaines d'utilisateurs simultanés, l'ingénierie devient redoutable : **découper un modèle sur plusieurs GPU ou plusieurs nœuds (*Tensor* et *Pipeline Parallelism*)**[^multi_gpu] oblige à synchroniser des calculs matriciels à chaque couche, faisant apparaître de nouveaux goulets d'étranglement au niveau de la **bande passante inter-GPU (NVLink)** et du **réseau entre machines (InfiniBand / Ethernet)**.
+
+L'écosystème logiciel s'est structuré par couches d'abstraction successives pour masquer cette complexité matérielle et éviter d'avoir à mobiliser des profils de chercheurs bas niveau dans chaque entreprise :
+
+1. **Le bas niveau propriétaire (`CUDA`) :** Historiquement, exploiter pleinement les GPU NVIDIA exigeait d'écrire des noyaux de calcul (*kernels*) en **CUDA**, un langage bas niveau complexe et fortement couplé au matériel.
+2. **L'abstraction haute performance (`OpenAI Triton` et *FlashAttention*) :** OpenAI a créé [Triton](https://openai.com), un langage proche de Python permettant d'écrire des *kernels* aussi rapides que du CUDA sans sa complexité. Cela a facilité la diffusion d'algorithmes comme **FlashAttention**[^flash], qui découpe les calculs d'attention par blocs dans la mémoire rapide (**SRAM**) pour éviter les accès lents à la **VRAM**.
+3. **Le standard de production (`vLLM` et le *Continuous Batching*) :** En pratique, les ingénieurs ne codent plus ces optimisations ni les communications réseau à la main. [vLLM](https://github.com) s'est imposé comme le standard open source de référence sur GPU[^moteurs_alt] en rendant accessibles en quelques lignes de configuration le découpage multi-GPU et deux innovations mémoire décisives :
+   - **PagedAttention :** Inspiré de la mémoire virtuelle des systèmes d'exploitation[^paged_paper], il découpe le *KV Cache* (la mémoire du contexte déjà traité) en blocs non contigus en VRAM. Cela élimine la fragmentation mémoire et permet de servir bien plus d'utilisateurs en parallèle.
+   - **Continuous Batching :** Contrairement au traitement par lots statique (*static batching*), où le GPU attendait la fin de la requête la plus longue d'un lot avant d'en accepter une nouvelle[^orca_paper], le *Continuous Batching* insère dynamiquement de nouvelles requêtes à chaque token généré, maintenant le GPU saturé en permanence.
+
+[^flash]: Introduit par Tri Dao et al. dans l'article [« FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness »](https://arxiv.org) (2022), **FlashAttention** calcule l'attention exacte (sans approximation) en découpant les matrices $Q, K, V$ en tuiles (*tiling*) qui tiennent dans la mémoire cache **SRAM** du GPU, réduisant drastiquement les lectures/écritures vers la **HBM/DRAM** et accélérant l'inférence d'un facteur 2 à 4. Pour une explication mathématique et son implémentation pas à pas en Triton, voir la [vidéo d'Umar Jamil sur FlashAttention (YouTube)](https://www.youtube.com/watch?v=zy8ChVd_oTM).
+
+[^multi_gpu]: Lorsqu'un modèle dépasse la capacité mémoire d'un seul GPU, on combine deux stratégies de découpage : le Tensor Parallelism (qui fractionne chaque multiplication matricielle sur plusieurs GPU reliés à très haut débit via NVLink au sein d'un même nœud, exigeant des synchronisations fréquentes) et le Pipeline Parallelism (qui répartit les couches séquentiellement sur plusieurs nœuds via le réseau). vLLM orchestre nativement ces mécanismes complexes.
+[^moteurs_alt]: Bien que `vLLM` soit le standard open source généraliste, d'autres moteurs coexistent selon les contraintes de production : SGLang (très performant sur les workflows agentiques et le partage de préfixes via RadixAttention), TensorRT-LLM (l'optimiseur bas niveau de NVIDIA pour atteindre la latence minimale sur son matériel) ou TGI (Text Generation Inference) développé par Hugging Face.
+[^paged_paper]: Voir l'article fondateur de Woosuk Kwon et al., « Efficient Memory Management for Large Language Model Serving with PagedAttention » (SOSP 2023).
+[^orca_paper]: Le principe d'ordonnancement au niveau de l'itération (iteration-level scheduling ou Continuous Batching) a été formalisé par Gyeong-In Yu et al. dans « Orca: A Distributed Serving System for Transformer-Based Generative Models » (OSDI 2022).
+
+### 1.6 Conclusion : concentrer l'effort GPU au niveau plateforme pour servir toutes les équipes
+
+En définitive, plutôt que de laisser chaque data scientist ou équipe produit sur-optimiser et quantifier des modèles dans son coin pour contourner les limites d'une station locale, il est bien plus efficace de concentrer les efforts et les ressources GPU au sein d'une équipe plateforme. D'autant que les progrès architecturaux récents, notamment la généralisation des modèles Mixture-of-Experts (MoE) (où seule une fraction des paramètres est activée à chaque token) ainsi que les recherches actives autour de la compression et de l'optimisation de l'inférence, permettent désormais de faire tourner des modèles ouverts (open-weight) de grande envergure sur des configurations GPU tout à fait raisonnables. En s'appuyant sur des moteurs accessibles comme `vLLM` pour mutualiser ces accélérateurs, l'équipe plateforme peut ainsi servir un modèle complet, rapide et non dégradé à l'ensemble des équipes clientes. C'est précisément pour organiser ce partage, sécuriser les flux et maîtriser la consommation de ce service central que la mise en place d'une gouvernance unifiée devient indispensable, comme nous allons le voir maintenant.
 
 ## 2️⃣ Unifier pour gouverner: API unifiée et FinOps
 
-litellm, budget, compréhension de ce qui est livré (modèle, url, endpoint, budget)
+Savoir faire tourner un modèle sur un serveur ne suffit pas. Lorsque plusieurs équipes intègrent de l'IA générative, la tentation est grande de multiplier les points d'accès et de déployer ou consommer **une API par modèle et par usage** (une pour le chat, une autre pour les *embeddings*, une troisième pour un modèle ouvert hébergé en interne). Cette dispersion favorise le *Shadow IT*, complique la maintenance et fait exploser les coûts.
+
+Au sein des organisations, les équipes IA internes ou transverses ont alors tout intérêt à se positionner comme un **véritable fournisseur interne de service LLM**. Grâce à une passerelle unique (*AI Gateway*) comme [LiteLLM](https://github.com/BerriAI/litellm)[^litellm], devenue le standard open source au format compatible OpenAI, elles exposent un catalogue interne clair et documenté (modèle disponible, URL, *endpoint* standardisé, périmètre d'accès et budget associé).
+
+[^litellm]: Développé avec un cœur performant en Rust et un SDK Python, [LiteLLM](https://github.com/BerriAI/litellm) agit comme un proxy unifié capable de traduire et de router les requêtes au format OpenAI vers plus de 100 fournisseurs et moteurs d'inférence (OpenAI, Anthropic, Mistral, Bedrock, Vertex AI, vLLM ou Ollama) avec une latence minimale.
+
+### 4.1 Concilier souveraineté, hybridation et agilité applicative
+
+Une passerelle LLM ne sert pas uniquement à réduire la facture : elle apporte avant tout de la souplesse architecturale et de la résilience en production. En exposant un point d'entrée unique, elle permet de :
+
+- **Hybrider API privées et modèles internes au même endroit :** On fait cohabiter derrière une seule interface des **API privées** issues de partenariats externes (par exemple avec **Mistral AI**) et des **modèles hébergés en interne** (`vLLM` ou `Ollama`) dédiés aux besoins spécifiques du métier. Cette unification permet d'orienter les flux selon la sensibilité des données : réserver par exemple les fournisseurs externes aux données non sensibles (comme un assistant de coding travaillant sur du code *open data*) et maintenir les traitements confidentiels sur l'infrastructure souveraine.
+- **Combiner et changer de modèle sans toucher au code :** Une application peut mobiliser plusieurs modèles spécialisés au sein d'un même workflow (un modèle pour la génération, un autre pour les *embeddings*, un modèle léger pour les tâches simples et un plus puissant pour le raisonnement complexe) ou basculer d'un fournisseur à un autre par simple configuration.
+- **Assurer la haute disponibilité (*Fallbacks* et *Load Balancing*) :** En cas de panne d'un fournisseur ou de dépassement de quota, la passerelle bascule automatiquement les requêtes vers un modèle de secours.
+- **Poser le socle des applications agentiques (frontière vers l'AgentOps) :** Disposer d'un point d'entrée unique où l'on choisit ses modèles à la volée simplifie considérablement la configuration d'applications ou de harnais agentiques (comme **OpenCode** ou des frameworks dédiés). Au-delà des seuls modèles, LiteLLM permet d'unifier l'accès à des serveurs **MCP (*Model Context Protocol*)**[^mcp] et à des agents (**protocole A2A**) tout en gérant les droits d'accès associés. Bien que nous n'explorions pas l'industrialisation complète des agents (*AgentOps*, détaillée plus bas), cette brique d'unification en constitue le prérequis naturel.
+
+[^mcp]: Introduit par Anthropic fin 2024 et devenu un standard ouvert de l'écosystème, le **Model Context Protocol (MCP)** standardise la façon dont les modèles et harnais agentiques se connectent à des sources de données et à des outils externes (bases de données, API métiers, dépôts Git), jouant un rôle comparable à un « port USB-C » pour les intégrations IA.
+
+### 4.2 Soigner l'expérience utilisateur : portail développeur et interface conversationnelle (`Open WebUI`)
+
+Un socle technique, aussi performant soit-il, reste inutile s'il est difficile d'accès. Pour que l'offre interne remplace efficacement les services grand public externes, il faut soigner l'expérience utilisateur à deux niveaux :
+
+1. **Le portail de gestion des accès et des clés :** Les data scientists et développeurs doivent disposer d'une interface claire (comme le tableau de bord intégré de LiteLLM ou un portail interne dédié) pour découvrir les modèles autorisés, générer et récupérer en autonomie leurs **clés API virtuelles**, et suivre l'état de leur consommation en temps réel.
+2. **L'interface conversationnelle grand public (`Open WebUI`) :** Tous les collaborateurs d'une structure ne consomment pas l'IA via du code Python ou un terminal. Connecter une interface graphique ergonomique comme [Open WebUI](https://github.com/open-webui/open-webui) directement sur la passerelle LiteLLM permet d'offrir à l'ensemble des métiers un environnement de chat familier, agréable et souverain (avec gestion de l'historique, partage de documents et sélection de modèles), bien plus accessible pour un public moins technique.
+
+### 4.3 Délivrer des clés API, piloter le FinOps et contrôler les flux
+
+En agissant comme un fournisseur interne, la passerelle offre enfin les leviers indispensables pour gouverner financièrement et techniquement l'usage de la plateforme :
+
+- **Distribuer des clés virtuelles cloisonnées :** Plutôt que d'exposer les vraies clés API des fournisseurs externes, la passerelle génère des **clés virtuelles** propres à chaque utilisateur, équipe ou projet. Chaque appel est ainsi authentifié, tracé et imputé au bon périmètre.
+- **Mesurer l'impact financier et optimiser les budgets (FinOps) :** La passerelle comptabilise en temps réel la consommation de tokens (entrée, sortie, cache) par clé et par projet, permettant de fixer des plafonds budgétaires stricts, d'activer le **cache** (pour éviter de repayer des requêtes ou préfixes identiques) et de router automatiquement les requêtes simples vers des modèles moins onéreux.
+- **Réguler les débits et préparer le filtrage des flux :** Elle permet enfin d'appliquer des limites de débit (*rate-limiting*) pour éviter qu'un script mal calibré ne sature l'infrastructure partagée, et constitue le point de contrôle central où intercepter les flux entrants et sortants afin de prévenir les fuites de données et les actions malveillantes visant les utilisateurs, un enjeu que nous abordons immédiatement dans la section suivante.
+
 
 ## 3️⃣ Sécuriser les flux: protéger les données, les modèles et les utilisateurs
 
-Les garde-fous. ex: https://openai.com/fr-FR/index/hugging-face-model-evaluation-security-incident/
-ppi, toxicité, anti jailbreaking, injection de prompt, LLM as a judge ...
+Dans une approche MLOps, la surveillance et la maîtrise des risques en production se concentraient principalement sur le suivi de la dérive des données (*data drift*) et le contrôle de biais discriminatoires ou dangereux dans les prédictions. Avec les LLM, ces pratiques de vigilance restent indispensables, mais elles ne suffisent plus: l'ouverture du langage naturel et l'interaction directe avec des utilisateurs ajoutent une dimension de sécurité inédite qui exige beaucoup plus d'ingéniosité. Comme l'a illustré l'[incident de sécurité survenu entre OpenAI et Hugging Face en juillet 2026](https://openai.com), lorsque des modèles avancés sont exécutés sans leurs classificateurs et garde-fous de production, ils deviennent capables d'enchaîner des failles complexes jusqu'à compromettre une infrastructure réelle.
 
-## 4️⃣ Dompter le non-déterminisme: évaluation et cycle de vie des instructions
+En production, sécuriser une plateforme IA repose d'abord sur une **défense en profondeur** (isolation réseau, chiffrement, clés virtuelles cloisonnées), complétée au niveau de la passerelle par des **garde-fous (*guardrails*)** filtrant les flux en entrée et en sortie. **La règle d'or en ingénierie est la gradation des moyens: selon la sensibilité de l'application, on n'a pas toujours besoin d'un LLM génératif pour surveiller un LLM.** Ajouter un appel coûteux sur GPU à chaque requête dégraderait la latence alors que des règles déterministes ou de petits modèles Transformers (encodeurs) suffisent souvent en quelques millisecondes.
 
-gold dataset pour évaluer score si passe dans le CI/CD plutôt que tests classiques,
-évaluation toujours utiles.
+### 3.1 Protéger les données sensibles (PII): détection et pseudonymisation en entrée
 
-Protéger savoir-faire, secret industriel: notion de SP, skills
-feuille de route et compétence codifiée/modep/recette
+Le premier risque en entreprise est la **fuite de données personnelles (PII)** ou confidentielles (noms, numéros de Sécurité sociale, IBAN, dossiers médicaux, secrets métiers) lorsqu'un utilisateur soumet un texte à un fournisseur externe. Pour verrouiller le flux avant même qu'il ne quitte le réseau interne, on s'appuie sur des briques légères exécutables sur CPU:
 
-## 5️⃣ Cadrer le LLM : orchestrer les données de contexte
+* **Le framework de référence (`Presidio`) et les Transformers spécialisés (`GLiNER`):** Des outils open source comme [Presidio](https://github.com/data-privacy-stack/presidio) combinent expressions régulières, sommes de contrôle (*checksums*) et modèles NLP pour repérer instantanément les identifiants structurés (emails, cartes bancaires, numéros de téléphone). Pour les entités plus contextuelles ou multilingues dans du texte libre, il n'est pas nécessaire de mobiliser un gros LLM: de petits modèles Transformers de type encodeur spécialisés en reconnaissance d'entités nommées (*NER zero-shot*), comme [GLiNER (`fastino/gliner2-privacy-filter-PII-multi`)](https://huggingface.co/fastino/gliner2-privacy-filter-PII-multi)[^urchade], accomplissent cette tâche très efficacement avec une empreinte mémoire minime.
+* **L'anonymisation réversible à la volée (*Pseudonymisation*):** Plutôt que de simplement bloquer la requête, la passerelle remplace les entités détectées par des jetons génériques avant l'envoi au modèle externe (par exemple, `Jean Dupont` devient `<PERSON_1>`), puis **restaure automatiquement les vraies valeurs** dans la réponse renvoyée à l'utilisateur. Le modèle traite ainsi la demande sans jamais voir la donnée sensible.
 
-Pour rendre un LLM fiable sur des données métier, il faut lui fournir les bonnes informations au moment de la génération. Cette démarche mène naturellement au RAG (Retrieval-Augmented Generation) : une architecture qui consiste à récupérer dynamiquement des données externes pertinentes pour les injecter dans le prompt, afin d'ancrer la réponse du modèle dans des faits vérifiés plutôt que dans sa seule mémoire d'entraînement.
+[^urchade]: élaboré par le chercheur [Urchade](https://huggingface.co/urchade)
 
-### 1. Le socle vectoriel : la recherche sémantique
+### 3.2 Protéger les modèles: injections de prompts et *jailbreaking*
 
-La maîtrise des bases de données vectorielles (embeddings et recherche par similarité) reste la brique de base du RAG pour retrouver des informations par le sens plutôt que par le mot exact.
-Il existe plusieurs solutions sur le marché (Qdrant, Weaviate, Milvus, pgvector…), mais on peut citer Qdrant, écrit en Rust et reconnu pour sa rapidité d'exécution. En production, on le déploie généralement sous forme de service dédié pour isoler la charge de calcul, filtrer par métadonnées et garantir une faible latence lors de l'injection du contexte.
+Le deuxième front consiste à protéger le modèle lui-même contre les tentatives de détournement de ses instructions:
 
-### 2. Modéliser la donnée avant de l'indexer
+* **Le *jailbreaking* (de l'initiation ludique aux attaques avancées):** Pour comprendre concrètement comment on contourne les consignes d'un modèle, il suffit de s'essayer au jeu pédagogique [Gandalf de Lakera](https://lakera.ai), où l'objectif est de soutirer un mot de passe secret à un magicien protégé par des filtres de plus en plus stricts. À une tout autre échelle, des figures du *red teaming* comme **Pliny the Liberator ([*Plinius*](https://github.com/elder-plinius))** ont démontré qu'en combinant jeux de rôle complexes, encodage Base64, obfuscation Unicode ou découpage de mots, il devient possible de faire sauter les alignements natifs des modèles les plus récents. Le danger en production est réel: un modèle détourné peut fournir des instructions illégales ou dangereuses (fabrication d'explosifs artisanaux, cyberattaques, conseils médicaux risqués) ou divulguer son *system prompt* confidentiel.
+* **Injections directes et indirectes:** Outre l'attaque directe saisie par l'utilisateur dans le chat, le risque majeur des architectures connectées (RAG, e-mails, navigation web) est **l'injection indirecte**: une instruction malveillante dissimulée dans un document indexé ou un e-mail lu par le modèle prend silencieusement le contrôle de son comportement.
+* **Le filtrage en entrée:** Là encore, de petits classifieurs basés sur des architectures Transformers légères (encodeurs dédiés à la détection d'injections comme [ModernGuard-1](https://huggingface.co)) permettent déjà de bloquer l'essentiel des attaques connues en quelques millisecondes.
 
-Le succès d'un pipeline de contexte dépend avant tout de la façon dont on modélise son modèle de données en amont, en fonction du cas d'usage :
-- Données non structurées : textes découpés (chunking) et vectorisés pour le sens global.
-- Ontologies & graphes (ex. Neo4j) : idéaux lorsque la donnée se représente par des entités fortement typées, des règles métier et des relations complexes.
-- Données structurées & analytiques (ex. DuckDB) : parfaites pour interroger rapidement des tables, des fichiers Parquet/CSV ou agréger des métriques exactes à la volée, sans avoir besoin de tout transformer en vecteurs.
+### 3.3 Protéger les utilisateurs: toxicité, modération et *LLM-as-a-Judge*
 
-### 3. Dépasser le « tout-vectoriel » : RAG hybride et injection de contexte
+Le dernier verrou vise à **protéger les utilisateurs finaux** contre les contenus toxiques, haineux, discriminatoires, illégaux ou dangereux générés en sortie (ou soumis en entrée). L'arbitrage dépend directement du niveau de risque de l'application:
 
-En production, l'enjeu n'est pas d'empiler des bases complexes, mais d'adapter le mécanisme de récupération au besoin réel :
-- RAG hybride : combiner la recherche vectorielle avec du lexical (mots-clés / BM25), des regex (identifiants exacts, codes d'erreur) ou des requêtes SQL/graphes, puis reclasser (rerank) les résultats.
-- Injection de dépendance applicative : dans une logique logicielle classique, le contexte peut simplement provenir d'une vue d'entrée ou d'un fournisseur de données injecté dynamiquement selon le contexte utilisateur (session, droits, état courant), sans passer par un moteur de recherche lourd.
-L'objectif LLMOps est pragmatique : assembler la source la plus simple et la plus fiable pour injecter un contexte minimal, précis et directement exploitable.
+* **Des encodeurs Transformers aux modèles génératifs spécialisés:** Pour filtrer des insultes évidentes ou des catégories de toxicité classiques sur une application peu exposée, un petit classifieur Transformer (encodeur) suffit largement. En revanche, face à la **créativité des attaquants** (contournements subtils, implicites, scénarios complexes en plusieurs tours), des LLM ont été spécifiquement entraînés pour la sûreté et la modération, à l'image de la famille [QwenGuard](https://huggingface.co/collections/Qwen/qwen3guard). Ces modèles jouent le rôle de **LLM-as-a-Judge**[^llm_judge] en entrée comme en sortie (y compris token par token en streaming) afin d'évaluer finement le contexte sémantique de la conversation et d'interrompre la génération avant qu'un contenu dangereux ou illégal n'atteigne l'utilisateur.
 
-À grande échelle, l'alimentation de ce contexte relève d'une discipline à part entière: le *RAGOps* qui sort du cadre strict du LLMOps pour rejoindre les métiers historiques de la GED (Gestion Électronique des Documents), du data engineering et de la gouvernance documentaire (cycle de vie, métadonnées, droits d'accès).
+[^llm_judge]: Formalisé notamment dans l'article fondateur de Lianmin Zheng et al., [« Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena »](https://arxiv.org) (NeurIPS 2023), le paradigme **LLM-as-a-Judge** consiste à utiliser un modèle de langage (généraliste ou spécifiquement entraîné pour la sûreté et l'évaluation) afin de juger, classer ou modérer les entrées et sorties d'un autre modèle selon une grille de critères sémantiques complexes.
 
-## 6️⃣ Observabilité en temps réel d'un service LLM 
 
-Langfuse, tracing mais après coup,
- Human-in-the-loop ?
+## 4️⃣ Dompter le non-déterminisme: évaluation et cycle de vie des Prompts & Skills
 
-# Ouverture : s'appuyer sur les standards open source du LLMOps pour relever les prochains défis
+Dans la section précédente, nous avons vu que l'une des cibles privilégiées des attaques par *jailbreaking* est l'extraction du *system prompt*. Si les industriels gardent ces instructions strictement secrètes, ce n'est pas par simple coquetterie: un *system prompt* bien conçu représente un **actif stratégique et un savoir-faire métier critique** (ce que l'industrie nomme le *Prompt-as-IP*). Le divulguer entraîne un double risque: livrer à la concurrence la « recette secrète » qui garantit la qualité et le ton du produit, et exposer l'architecture interne des consignes aux attaquants pour faciliter le contournement des garde-fous (*risque OWASP LLM07*).
+
+Cette valeur perçue a d'ailleurs alimenté une véritable **bulle autour du *prompt engineering* en 2023-2024**, voyant fleurir des places de marché dédiées à l'achat et à la vente de prompts prêts à l'emploi (comme [PromptBase](https://promptbase.com)). Cet engouement spéculatif est largement retombé depuis, pour deux raisons: d'abord, les progrès fulgurants des modèles (compréhension native des intentions et capacités de raisonnement) ont absorbé les astuces syntaxiques que l'on devait jadis rédiger à la main. Ensuite, l'industrie a compris qu'**un prompt isolé ne vaut rien sans le système qui l'entoure** (modèle cible, données de contexte et ingénierie de production).
+
+En revanche, au sein d'une application réelle, concevoir et gouverner rigoureusement ses consignes reste vital. Certes, un prompt même très détaillé ne rendra jamais un LLM strictement reproductible, mais il permet de **maîtriser et d'orienter la réponse**, et surtout **de limiter les hallucinations**: par construction probabiliste, tout ce qui n'est pas explicitement spécifié dans le prompt ou le contexte est comblé par supposition, sur la seule base des connaissances paramétriques du modèle.
+
+### 4.1 System Prompt, Skills et Tools: bien distinguer les briques du savoir-faire
+
+Pour structurer proprement le cycle de vie d'une application LLM, il faut d'abord distinguer trois notions aux rôles bien différents:
+
+* **Le *System Prompt* (la feuille de route générale):** C'est le cadre permanent donné au modèle en début de conversation. Il fixe son identité, son rôle, son ton, ses règles de comportement globales et ses limites (ce qu'il a le droit de faire ou de refuser).
+* **Les *Skills* (le savoir-faire et les *guidelines* métiers):** Popularisé notamment par **Anthropic** (avec le standard ouvert des fichiers `SKILL.md` dans Claude Code) puis adopté par les harnais agentiques modernes (comme **OpenCode**), le concept de *Skill* marque une évolution majeure. Plutôt que d'alourdir le *system prompt* avec des milliers de lignes de règles contradictoires qui diluent l'attention du modèle et gaspillent des tokens, un *Skill* encapsule un **savoir-faire procédural ciblé** (méthodologie d'audit, règles d'éligibilité juridique, guide de style) chargé dynamiquement uniquement lorsque la tâche l'exige. Cette approche modulaire offre un impact supérieur en production et permet de réutiliser une même compétence métier sur plusieurs applications.
+* **Les *Tools* (les outils d'action, frontière vers l'AgentOps):** Contrairement au *System Prompt* et aux *Skills* (qui restent des directives textuelles), un **Tool** est une fonction exécutable (requête SQL, appel d'API, écriture en base) qui confère un pouvoir d'action réel sur le système d'information. Si la description textuelle d'un outil se versionne comme un prompt, la gouvernance fine de son exécution (permissions granulaires, *sandboxing*, validation humaine) relève directement de l'**AgentOps**.
+
+### 4.2 Découpler les consignes du code: remettre les experts métiers au centre
+
+Une fois ces briques identifiées, **découpler les prompts et les *skills* du code source** s'impose pour trois raisons: ne pas divulguer ce savoir-faire dans les dépôts Git, respecter leur cycle de vie indépendant des mises à jour logicielles, et permettre aux **spécialistes du domaine (juristes, analystes, rédacteurs)** de contribuer directement. Un ingénieur sait structurer techniquement une requête, mais seul l'expert métier connaît les subtilités du domaine et les critères exacts d'une réponse de qualité.
+
+C'est ici que s'impose un registre centralisé comme [Langfuse](https://langfuse.com) (devenu le standard open source dans ce domaine). Il permet de stocker, versionner et qualifier les consignes au fil de leur maturité dans une interface accessible aux équipes métiers, en distinguant clairement un brouillon en cours d'expérimentation d'une version validée pour la production (via des labels comme `staging` ou `production`), sans avoir à toucher au code Python ni redéployer l'application.
+
+### 4.3 Évaluer l'imprévisible en CI/CD: du test déterministe au *Golden Dataset*
+
+L'évaluation reste tout aussi centrale qu'en Machine Learning traditionnel, mais son approche change radicalement face au non-déterminisme. Sur un modèle de ML déterministe, on écrit des tests unitaires bloquants sur des cas sensibles précis: à entrée identique, la prédiction est figée et le test passe ou échoue de manière binaire.
+
+Avec un LLM, la formulation des réponses varie d'un appel à l'autre et la moindre retouche du prompt peut dégrader silencieusement le comportement sur d'autres cas d'usage. On ne peut donc plus valider un changement à l'intuition ni sur un exemple isolé. Pour qualifier une nouvelle version de prompt, de *skill* ou de modèle avant de lui attribuer le label `production` dans Langfuse, il faut instaurer un **contrôle bloquant en CI/CD** fondé sur une approche statistique:
+
+* **Structurer un *Golden Dataset* segmenté et statistiquement représentatif:** Co-construit et maintenu par le data scientist avec les experts métiers, ce référentiel n'est pas un bloc monolithique où tout est mélangé, mais un ensemble de jeux de tests spécialisés par objectif: cas d'usage courants, respect du formatage, pièges anti-hallucinations (où le modèle doit savoir répondre « je ne sais pas ») et scénarios de sûreté. Chaque sous-ensemble doit présenter une volumétrie suffisante (plusieurs centaines de cas ou des exécutions répétées sur les scénarios sensibles) afin de détecter de manière fiable des défaillances rares (comme une hallucination ou une erreur de *parsing* JSON survenant une fois sur 200 appels) sans qu'une bonne moyenne globale ne masque un défaut critique.
+* **Mesurer une performance moyenne au-dessus d'un seuil:** Plutôt que d'exiger une égalité textuelle mot pour mot, on exécute automatiquement le *Golden Dataset* à chaque modification via des frameworks dédiés comme [Promptfoo](https://promptfoo.dev) intégrés à GitHub Actions ou GitLab CI. Contrairement à LiteLLM ou Langfuse qui sont des services persistants sur l'infrastructure, Promptfoo s'exécute de manière éphémère directement dans le runner CI, **exactement comme un linter type `ruff` ou une suite `pytest`**, sans nécessiter de serveur dédié ni alourdir les dépendances de production. En combinant assertions déterministes sur le format et évaluation sémantique par *LLM-as-a-Judge*, on vérifie que le score moyen de qualité et de sûreté dépasse un seuil minimal défini (sans régression critique) avant d'autoriser le passage en production.
+* **Enrichir le référentiel en continu:** Ce jeu de test n'est jamais figé. À mesure que les usages évoluent ou que des erreurs remontent du terrain, le *Golden Dataset* est complété pour éviter que les mêmes défauts ne réapparaissent, bouclant ainsi le cycle d'amélioration entre l'expérimentation et la production.
+
+![Cycle de qualification et de mise en production d'un prompt ou d'un skill côté projet (de l'édition métier en *staging* au contrôle bloquant Promptfoo en CI). *Source : Élaboration propre (Excalidraw).*](/workflow_validation_prompt_prod.png){#fig-prompt-cicd width="100%" fallback=/workflow_validation_prompt_prod.png}
+
+Comme l'illustre la @fig-prompt-cicd, ce circuit transpose la rigueur d'une *Pull Request* logicielle aux consignes métiers sans nécessiter de redéployer le code applicatif:
+
+* **La double évaluation automatisée (3b):** Le pipeline CI exécute [Promptfoo](https://promptfoo.dev) sur le *Golden Dataset* en combinant des assertions déterministes (format JSON, mots-clés, latence) et une notation sémantique par *LLM-as-a-Judge*. Si le score moyen passe sous le seuil fixé, le pipeline bloque (`exit 1`) et renvoie la proposition au métier.
+* **Deux vitesses de mise en production:** Pour une évolution majeure ou une nouvelle fonctionnalité, le passage en production reste conditionné au **Go formel des décideurs** (étape 4). Pour un correctif mineur urgent (*circuit court*), un pipeline CI au vert suffit à basculer directement le label `production` dans [Langfuse](https://langfuse.com) (étape 5).
+
+
+## 5️⃣ Cadrer le LLM: orchestrer les données de contexte
+
+Dans la section précédente, nous avons vu comment orienter le comportement du modèle grâce aux prompts et aux *skills*. Mais cadrer la forme ne suffit pas: pour qu'un LLM réponde de façon fiable sur des données d'entreprise qu'il n'a jamais vues lors de son entraînement, il faut lui apporter les bonnes informations au moment où il génère sa réponse. C'est tout le principe du **RAG (*Retrieval-Augmented Generation*)**[^rag_paper]: aller chercher dynamiquement des faits externes vérifiés pour les injecter dans la fenêtre de contexte, plutôt que de laisser le modèle improviser à partir de sa **mémoire paramétrique**[^param_mem].
+
+[^rag_paper]: Formalisé par Patrick Lewis et al. dans l'article fondateur [« Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks »](https://arxiv.org/abs/2005.11401) (NeurIPS 2020), le RAG combine un modèle génératif pré-entraîné avec un module de recherche documentaire externe afin d'ancrer les réponses dans des sources vérifiables et actualisables.
+
+[^param_mem]: On distingue la **mémoire paramétrique** (les connaissances statistiques encodées directement dans les poids du réseau de neurones lors de l'entraînement, statiques et coûteuses à mettre à jour) de la **mémoire non paramétrique** (les bases de connaissances externes, index vectoriels ou bases SQL interrogés à la volée, que l'on peut modifier, auditer ou supprimer instantanément sans réentraîner le modèle).
+
+### 5.1 Le socle vectoriel: la recherche sémantique (`Qdrant`)
+
+Les bases vectorielles (*embeddings* et recherche par similarité cosinus) constituent la brique de départ du RAG pour retrouver une information par le sens plutôt que par correspondance exacte de mots-clés. Parmi les moteurs disponibles ([Qdrant](https://qdrant.tech), Weaviate, Milvus, pgvector), nous retiendrons **Qdrant**: écrit en Rust, il offre de très faibles latences et un filtrage performant sur les métadonnées (indispensable pour cloisonner les documents par équipe ou niveau d'habilitation). Dans une architecture *LLM-as-a-Service*, on le déploie comme un service mutualisé à part entière afin d'isoler la charge mémoire et de garantir des temps de réponse stables.
+
+### 5.2 Modéliser la donnée avant de l'indexer
+
+Un pipeline RAG échoue rarement à cause du LLM: il échoue parce que la donnée en amont a été mal modélisée. Avant d'indexer quoi que ce soit, le data scientist et le data engineer doivent choisir le stockage adapté à la structure réelle de l'information:
+
+* **Textes libres et documents non structurés (bases vectorielles):** On découpe les contenus en segments cohérents (*chunking*) et on les vectorise pour capter le sens global d'un paragraphe ou d'une procédure.
+* **Ontologies, entités et règles métier complexes (bases orientées graphe, ex. Neo4j):** Lorsque la connaissance repose sur une **ontologie métier** (hiérarchie de concepts, relations sémantiques strictes entre objets, organigrammes, dépendances techniques ou clauses de contrats), une base graphe modélise bien mieux cette structure logique qu'un simple découpage en paragraphes isolés.
+* **Tables et chiffres exacts (moteurs analytiques, ex. DuckDB):** Inutile de vectoriser un fichier CSV ou Parquet. Interroger directement la table en SQL permet d'agréger des métriques exactes à la volée sans risque d'approximation numérique.
+
+### 5.3 Dépasser le « tout-vectoriel »: recherche hybride, injection directe et astuces ML
+
+En production, le réflexe de tout convertir en vecteurs montre vite ses limites (notamment sur les sigles, les références produits ou les calculs). L'enjeu consiste plutôt à combiner et orchestrer les mécanismes les plus adaptés au besoin:
+
+* **La recherche hybride et le reclassement (*Reranking*):** Associer la similarité vectorielle à une recherche lexicale (**BM25** sur les mots-clés exacts), à des expressions régulières (*regex* pour les codes d'erreur ou numéros de dossier) ou à des requêtes SQL. On applique ensuite un petit modèle de reclassement (*reranker* de type *cross-encoder* sur CPU) pour ne conserver que les extraits les plus pertinents et respecter les droits d'accès de l'utilisateur avant de les passer au LLM.
+* **L'injection applicative directe:** Pas besoin d'un moteur de recherche quand l'information est déjà connue de l'application. On peut simplement injecter une vue métier ou l'état courant de la session (profil, habilitations, historique récent) par injection de dépendance classique.
+* **Et pourquoi pas utiliser un classifieur ML en amont?** Un modèle de Machine Learning supervisé bien entraîné et maintenu, aux performances éprouvées, permet souvent de qualifier ou de récupérer l'information pertinente à un coût infime et en quelques millisecondes. En pratique, c'est une excellente approche pour **router intelligemment la requête** vers la bonne source (SQL sur DuckDB pour une question chiffrée, Qdrant pour une recherche documentaire, ou réponse directe sans RAG) ou même pour agir comme un **moteur de suggestion (*suggester*)** qui pré-sélectionne les catégories, filtres ou documents les plus probables avant l'appel au LLM.
+
+En LLMOps, la règle reste pragmatique: privilégier la source la plus simple pour fournir au modèle un périmètre d'information court, vérifié et exploitable. À grande échelle, l'industrialisation complète de ces chaînes documentaires (qui touche à la Gestion Électronique des Documents, au *data engineering* avancé et à la gouvernance fine des accès) relève d'une discipline dédiée, le **RAGOps**, que nous évoquerons en ouverture. L'essentiel ici est de maîtriser le rôle des bases vectorielles et de savoir les combiner intelligemment dans l'architecture globale.
+
+## 6️⃣ Observabilité en temps réel d'un service LLM
+
+Une fois l'application déployée, le travail du data scientist ne s'arrête pas: en production, il est impossible d'anticiper l'intégralité des formulations des utilisateurs. Contrairement au monitoring MLOps classique (qui surveille principalement la dérive statistique des variables d'entrée et la latence serveur), l'observabilité d'un service LLM exige une **traçabilité granulaire de chaque interaction** pour comprendre *pourquoi* le modèle a répondu d'une certaine manière et détecter rapidement les dérives silencieuses.
+
+### 6.1 Le *tracing* asynchrone avec `Langfuse`: tout enregistrer sans ralentir l'utilisateur
+
+Pour auditer et débugger un système non déterministe, on s'appuie sur le **tracing** via un outil comme [Langfuse](https://langfuse.com). Le principe est essentiel: **la collecte des traces s'effectue de manière asynchrone (après coup ou en arrière-plan)** afin de ne jamais ajouter de latence à la réponse perçue par l'utilisateur.
+
+Pour chaque requête, une trace complète enregistre l'arbre d'exécution de bout en bout:
+
+* **Le contexte technique exact:** Le fournisseur sollicité, l'identifiant précis du modèle (et son *snapshot*), ainsi que les hyperparamètres d'échantillonnage (température, *Top-p*, `max_tokens`).
+* **Le lignage métier et documentaire:** La version exacte du *system prompt* et des *skills* injectés, les extraits documentaires remontés par le RAG, ainsi que le **nombre de tours** de conversation ou d'appels d'outils nécessaires pour aboutir à la réponse.
+* **Les flux complets et métriques FinOps:** L'entrée brute, les étapes intermédiaires, la sortie générée, le décompte précis des tokens (entrée, sortie, cache) et le temps de réponse (*Time-To-First-Token*).
+
+### 6.2 Détecter les anomalies de production et le désalignement
+
+Grâce à ces traces agrégées dans des **tableaux de bord (dashboards)**, le data scientist dispose d'un véritable poste de pilotage pour repérer en temps réel les signaux faibles avant qu'ils ne dégradent l'expérience utilisateur:
+
+* **Ruptures de contrat de sortie:** Détecter une hausse soudaine des erreurs de formatage (par exemple, un modèle qui ne respecte plus un schéma JSON attendu ou oublie un champ obligatoire).
+* **Désalignement et dérive comportementale:** Repérer un modèle fournisseur mis à jour silencieusement qui devient trop bavard, refuse des requêtes légitimes (*over-refusal*) ou commence à contourner certaines consignes métiers.
+* **Dérives de coût et de latence:** Identifier une envolée du nombre de tours de raisonnement ou une explosion de la taille des contextes injectés qui fait déraper la facture en tokens.
+
+### 6.3 Boucler la boucle: *Human-in-the-Loop* et amélioration continue
+
+L'observabilité prend tout son sens lorsqu'elle alimente la démarche scientifique du data scientist grâce au **Human-in-the-Loop (HITL)**[^hitl]:
+
+1. **Capturer le signal humain:** On associe aux traces les retours directs des utilisateurs finaux (pouce levé/baissé, signalement d'erreur) ainsi que des campagnes d'annotation ciblées menées par les experts métiers sur les traces les plus complexes ou ambiguës.
+2. **Alimenter le *Golden Dataset*:** Chaque trace annotée négativement en production devient un cas de test concret qui vient enrichir le *Golden Dataset* (vu en section 4.3). Le data scientist peut ainsi reproduire l'anomalie, ajuster le prompt ou le contexte avec le métier, et vérifier dans la CI/CD (**Promptfoo**) que le problème est définitivement résolu.
+
+![Exemple de trace d'exécution dans l'interface open source Langfuse: inspection de l'arbre d'appels d'outils, des métadonnées techniques (passerelle unifiée, modèle MoE, nombre de tours) et des actions *Human-in-the-Loop* (`Annotate`, `+ Add to datasets`). *Source : Capture d'écran Langfuse (dépôt GitHub de l'auteur).*](/exemple_trace_langfuse.png){#fig-langfuse-trace width="100%"}
+
+Comme l'illustre la @fig-langfuse-trace, une seule trace regroupe tout ce dont le data scientist a besoin pour auditer une exécution en production:
+
+* **La configuration technique exacte (panneau *Metadata*):** On retrouve la passerelle unifiée interrogée (`http://sspcloud.fr` au format OpenAI avec clé virtuelle masquée), le modèle ouvert sollicité (`gemma4-26b-moe`), le nombre de tours de conversation (`actual_turns: 14`) et le détail des outils appelés (`tool_calls_count: 2`).
+* **Le contrôle du format et la boucle *Human-in-the-Loop* (panneau supérieur droit):** Le data scientist vérifie immédiatement le respect du contrat de sortie JSON (`Formatted JSON`) et peut, en un clic, annoter la réponse (`Annotate`) ou l'ajouter directement au référentiel de test (`+ Add to datasets`) pour prévenir toute régression future.
+
+[^hitl]: Le principe du **Human-in-the-Loop (HITL)** consiste à intégrer l'intervention et le jugement humain dans le cycle de vie d'un système d'IA, que ce soit pour valider une action critique avant exécution ou pour annoter et corriger les sorties observées en production afin d'améliorer continuellement les référentiels d'évaluation.
+
+# Ouverture: l'open source comme moteur des futurs standards de l'IA
+
+Dans un secteur marqué par une course effrénée au secret industriel et par la tentation d'enfermement propriétaire des grands acteurs technologiques (*vendor lock-in*), **l'écosystème open source s'impose comme le levier indispensable pour faire émerger des standards ouverts, interopérables et auditables**.
 
 S'appuyer sur les standards open source étudiés dans ce chapitre pour bâtir un socle LLM-as-a-Service souverain et gouverné ouvre déjà un champ d'action immense. Grâce à son bagage technique, le data scientist peut exploiter immédiatement cette fondation en self-service : accélérer ses développements dans son IDE (comme OpenCode), automatiser des analyses exploratoires, qualifier ses prompts ou orchestrer ses propres workflows. Dans ce cadre expert, il reste maître de l'outil et conserve le recul critique nécessaire pour valider les sorties.
+
 En revanche, dès que l'on quitte cet usage interne pour exposer des applications directement à des utilisateurs finaux ou à des clients, l'impact métier, juridique et réputationnel devient immédiat. Trois défis majeurs dépassent alors le périmètre du socle LLMOps :
 
 1. L'ingénierie avancée du contexte (RAGOps) : Au-delà de la brique de stockage vectoriel (Qdrant), garantir une réponse exacte et autorisée relève d'une ingénierie de la donnée (Data Engineering / Search) propre à chaque métier. Cela implique de combiner requêtes SQL sur données structurées, recherche lexicale (BM25) sur références exactes, recherche hybride et gestion stricte des droits d'accès (ACL) afin qu'un collaborateur n'accède jamais à un document confidentiel.
