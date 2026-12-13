@@ -23,7 +23,7 @@ pour afficher les slides en plein écran.
 
 ## Du MLOps au LLMOps: un simple changement de modèle ?
 
-Jusqu'ici, dans ce cours, nous avons appris à industrialiser un produit Data Science classique: structurer son code, conteneuriser son environnement, entraîner **notre propre modèle** sur nos propres données, et le déployer via une API reproductible.
+Jusqu'ici, dans ce cours, nous avons appris à industrialiser un produit de data science classique: structurer son code, conteneuriser son environnement, entraîner **notre propre modèle** sur nos propres données, et le déployer via une API reproductible.
 
 En MLOps traditionnel, **le modèle est un produit que l'on fabrique**. Hormis quelques tâches très spécifiques comme la traduction automatique avec les premiers Transformers, on utilise rarement un modèle pré-entraîné tel quel: on cherche à **fitter un algorithme sur nos données** pour résoudre un problème précis comme un scoring de crédit, une prévision de ventes ou une classification.
 
@@ -42,26 +42,38 @@ C'est une direction qui semble d'ailleurs guider aujourd'hui les investissements
 
 > *« Plus vous avez de capacité de calcul sous contrôle, plus vous pouvez entraîner des modèles qui sont performants. Vous avez une relation assez déterministe entre la capacité de calcul que vous mettez et le résultat des modèles. »* (**Arthur Mensch**, PDG de Mistral AI)
 
-Cette logique de passage à l'échelle ne s'arrête toutefois plus à la seule phase d'entraînement. Avec l'essor des modèles dits de « raisonnement » (*reasoning models*[^reasoning]), la puissance de calcul devient tout aussi stratégique au moment de l'inférence, lorsque le modèle génère sa réponse. Illustrant ce basculement industriel, Jensen Huang (PDG de Nvidia) résume désormais les centres de données à de véritables usines d'IA dont le modèle économique tient en une formule :
+Cette logique de passage à l'échelle ne s'arrête toutefois plus à la seule phase d'entraînement. Avec l'essor des modèles dits de « raisonnement » (*reasoning models*)[^reasoning], la puissance de calcul devient tout aussi stratégique au moment de l'inférence, lorsque le modèle génère sa réponse. Illustrant ce basculement industriel, Jensen Huang (PDG de Nvidia) résume désormais les centres de données à de véritables usines d'IA dont le modèle économique tient en une formule:
+
+[^reasoning]: Contrairement aux LLM classiques qui génèrent directement leur réponse, les modèles de raisonnement (type OpenAI o1/o3 ou DeepSeek-R1) consacrent du calcul supplémentaire au moment de l'inférence (*test-time compute*) pour produire une chaîne de pensée intermédiaire avant de répondre.
 
 > *« The input is electrons, the output is tokens. And in the middle is Nvidia. »* (**Jensen Huang**, PDG de Nvidia)
 
 [^rnn]: Contrairement aux architectures séquentielles précédentes (comme les RNN) qui peinaient à retenir l'information sur de longs textes, l'attention préserve le contexte et la sémantique sur de larges fenêtres.
 
-[^gpu]: Ce mécanisme projette chaque token selon le triptyque **Query, Key, Value ($Q, K, V$)**, transformant le traitement du texte en calculs matriciels massifs — taillés sur mesure pour la puissance parallèle des **GPU**.
+[^gpu]: Ce mécanisme projette chaque token selon le triptyque **Query, Key, Value ($Q, K, V$)**, transformant le traitement du texte en calculs matriciels massifs taillés sur mesure pour la puissance parallèle des **GPU**.
 
 ## Du produit logiciel à la chaîne industrielle: une nouvelle frontière
 
-Cette industrialisation massive marque une nouvelle frontière pour la mise en production des projets Data Science. En amont, les grands laboratoires opèrent une véritable industrie lourde qui convertit de l'énergie et du calcul en une matière première standardisée : le token. En aval, dans nos projets, le modèle n'est donc plus un produit artisanal que l'on fabrique, mais une commodité industrielle que l'on consomme. Concrètement, cela change notre façon de gérer les artefacts : en MLOps classique, chaque équipe produit et versionne ses propres modèles entraînés dans un registre interne (comme le *Model Registry* de **MLflow**). En LLMOps, lorsqu'on déploie des modèles ouverts (*open-weight*), on vient directement les puiser sur le hub mondial de référence : [Hugging Face](https://huggingface.co/)[^hf], avant de les mettre en cache sur notre propre stockage objet (type **S3 / MinIO**) pour garantir des déploiements rapides et souverains. Réentraîner un LLM de zéro est hors de portée, et même le fine-tuning[^finetuning] peut être une opération lourde, coûteuse en GPU et complexe à maintenir dès que la donnée évolue.
+Cette industrialisation massive marque une nouvelle frontière pour la mise en production des projets de data science. En amont, les grands laboratoires opèrent une véritable industrie lourde qui convertit de l'énergie et du calcul en une matière première standardisée : le token. En aval, dans nos projets, le modèle n'est donc plus un produit artisanal que l'on fabrique, mais une **commodité industrielle que l'on consomme**. 
+
+Concrètement, cela change notre façon de gérer les artefacts: en MLOps classique, chaque équipe produit et versionne ses propres modèles entraînés dans un registre interne (comme le *model registry* de **MLflow**). Avec le LLMOps, il devient contre-productif de vouloir tout figer dans un seul artefact : les poids du modèle, les consignes qui le pilotent (comme le system prompt ou plus généralement les données de contexte) obéissent à des cycles de vie indépendants, un point sur lequel nous reviendrons en détail plus bas. D'un côté, les poids évoluent peu: lorsqu'on déploie des modèles ouverts (open-weight), on les récupère sur le hub de référence [Hugging Face](https://huggingface.co/)[^hf] avant de les mettre en cache sur notre propre stockage objet (type **S3** ou MinIO) pour garantir des déploiements rapides et souverains. De l'autre, les instructions et le contexte évoluent en continu : réentraîner un LLM de zéro étant hors de portée et le fine-tuning[^finetuning] restant lourd, coûteux en GPU et complexe à maintenir dès que la donnée change, l'itération s'opère avant tout au niveau des prompts et de la base documentaire.
 
  [^hf]: devenu le véritable « GitHub de l'IA », centralisant les poids pré-entraînés, les tokenizers, les datasets et les évaluations de la communauté
  
  [^finetuning]: Le **fine-tuning** consiste à poursuivre l'entraînement d'un modèle pré-entraîné sur un jeu de données ciblé pour spécialiser son comportement ou son format de réponse. Si des techniques d'adaptation légère comme **LoRA** ou **QLoRA** (*PEFT*) réduisent fortement le coût mémoire en ne modifiant qu'une fraction des paramètres, le *fine-tuning* complet (*Full Fine-Tuning*) exige une infrastructure GPU massive et impose de réentraîner le modèle à chaque évolution des règles métiers. D'où la priorité donnée en LLMOps à l'adaptation par le contexte (prompts, *skills*, RAG).
 
 
-## Sobriété, responsabilité et nouveaux enjeux d'amélioration continue
+## Contraintes matérielles, élasticité cloud et enjeu FinOps
 
-Cette consommation à la demande rapproche directement l'ingénierie IA d'une discipline issue du cloud : le **FinOps**[^finops]. Bien que nous n'explorions pas en détail les méthodologies avancées de pilotage financier dans ce chapitre, cet enjeu économique devient structurant en production : chaque appel génère un coût variable proportionnel aux tokens traités, imposant de concilier performance métier et sobriété budgétaire.
+Cette externalisation de l'entraînement s'explique par les ordres de grandeur matériels désormais en jeu : entraîner un modèle de fondation de pointe mobilise des clusters de dizaines de milliers de GPU pendant plusieurs mois et des dizaines de millions de dollars d'investissement. Même à l'étape d'**inférence**, faire tourner les plus grands modèles ouverts dans leur version complète dépasse les capacités d'une seule machine: un modèle géant comme **Kimi K3** (2 800 milliards de paramètres) nécessite plusieurs téraoctets de mémoire vidéo (VRAM) s'il est servi tel quel sans optimisation. Cela impose de répartir la charge sur une architecture distribuée combinant plusieurs nœuds (*workers*) équipés chacun de plusieurs GPU **NVIDIA H100**, un enjeu matériel que nous détaillerons dans la section dédiée à l'inférence.
+
+Face à de telles exigences, le recours aux **technologies cloud et à des orchestrateurs comme Kubernetes** ne réduit pas le coût intrinsèque de ces calculs lourds, mais s'impose comme un **investissement technique indispensable**. Puisque faire tourner de tels modèles reste coûteux par nature, il devient vital de pouvoir piloter des architectures distribuées multi-nœuds et de maîtriser la **scalabilité horizontale** : ajouter dynamiquement des *workers* GPU lors des pics d'affluence et libérer ces ressources lorsqu'elles sont inutilisées (*autoscaling*). Cette élasticité permet d'éviter de surdimensionner des serveurs en permanence, tout en transformant la dépense informatique en un coût opérationnel continu à la requête.
+
+Le degré d'implication du Data Scientist sur ces sujets dépend toutefois de l'organisation et de son périmètre d'action. Dans un environnement d'expérimentation en *self-service* comme le **SSP Cloud** (l'infrastructure cloud de la statistique publique basée sur Kubernetes), maîtriser ces concepts lui permet de piloter ses propres conteneurs et déploiements. Il convient toutefois de garder une approche sobre : les GPU étant des ressources rares, coûteuses et souvent soumises à des quotas ou à des accès restreints, il n'est pas pertinent d'allouer une instance GPU dédiée par défaut lorsque l'on peut simplement consommer un service mutualisé, un point qui illustre tout l'intérêt de disposer d'une API LLM unifiée que nous détaillerons plus bas. En revanche, pouvoir mobiliser ces ressources sous dérogation ou pour des besoins ciblés (prototypage sans appel externe pour des raisons de confidentialité stricte, tests d'inférence locale ou *fine-tuning* spécifique) reste un atout majeur. À l'inverse, lorsqu'il consomme un service de production managé par une équipe dédiée, où les droits d'administration du cluster sont logiquement cloisonnés, il peut en grande partie faire abstraction de cette plomberie technique. 
+
+Néanmoins, même sans accès direct à l'administration du cluster, conserver une compréhension claire de l'infrastructure sous-jacente reste essentiel : cela responsabilise le data scientist face au coût réel de ses requêtes. En ayant conscience des ressources matérielles mobilisées derrière chaque appel, il est incité à adapter son code ou la taille de ses contextes pour consommer sobrement le calcul, une discipline bénéfique à la fois pour l'usage collectif (éviter de saturer une plateforme partagée), pour son propre usage individuel (obtenir de meilleurs temps de réponse), pour l'empreinte environnementale et, tout simplement, pour le budget du projet, puisque chaque consommation finit par être comptabilisée et budgétée au token près, comme nous le verrons plus bas.
+
+Cette consommation à la demande rapproche directement l'ingénierie IA d'une discipline issue du cloud : le **FinOps**[^finops]. Bien que nous n'explorions pas en détail les méthodologies avancées de pilotage financier dans ce chapitre, cet enjeu économique devient structurant en production : chaque appel génère un coût variable proportionnel aux tokens traités et au matériel mobilisé, imposant de concilier performance métier, élasticité cloud et sobriété budgétaire.
 
 [^finops]: Contraction de *Finance* et *DevOps*, le **FinOps** désigne l'ensemble des pratiques visant à donner aux équipes techniques et financières une visibilité en temps réel sur les coûts d'infrastructure (cloud, GPU, appels API) afin d'optimiser la dépense par rapport à la valeur métier produite.
 
@@ -69,9 +81,9 @@ Cette consommation à la demande rapproche directement l'ingénierie IA d'une di
 
 Une confusion coûteuse consisterait à aligner la course à la performance des laboratoires de recherche avec nos contraintes d'ingénieurs en production: ce n'est pas parce qu'un LLM sait tout faire qu'il est pertinent de l'utiliser partout. Le génératif est une arme lourde qui coûte cher[^cher] et reste à inférence probabiliste et donc instable. Sur un problème simple, structuré ou sans ambiguïté sémantique forte (comme classifier des tickets par mots-clés, un bon vieux TF-IDF couplé à une régression logistique ou même un XGBoost reste bien moins coûteux), plus rapide, à inférence déterministe et plus facile à maintenir.
 
-[^cher]: Coûteux à plusieurs niveaux : en **infrastructure et énergie** (GPU rares, VRAM, latence ou facturation récurrente à l'API), en **moyens humains** (temps passé à concevoir des *guardrails*, rédiger des benchmarks et annoter des cas limites), et en **dette technique** (dépendance aux mises à jour silencieuses des modèles fournisseurs, instabilité des prompts et complexité accrue du débogage).
+[^cher]: Coûteux à plusieurs niveaux : en **infrastructure et énergie** (GPU rares, VRAM, latence ou facturation récurrente à l'API), en **moyens humains** (temps passé à concevoir des garde-fous ou *guardrails*, rédiger des benchmarks et annoter des cas limites), et en **dette technique** (dépendance aux mises à jour silencieuses des modèles fournisseurs, instabilité des prompts et complexité accrue du débogage).
 
-En revanche, dès que le besoin exige de traiter du langage naturel complexe, de la synthèse ou du raisonnement sémantique, investir sur ces compétences devient indispensable pour le Data Scientist. 
+En revanche, dès que le besoin exige de traiter du langage naturel complexe, de la synthèse ou du raisonnement sémantique, investir sur ces compétences devient indispensable pour le data scientist. 
 
 Il s'agit d'abord de préserver son discernement scientifique et économique : savoir arbitrer entre ML classique et LLM permet d'éviter qu'un projet n'échoue en production en raison de coûts explosifs ou d'hallucinations non mesurées.
 
@@ -81,30 +93,166 @@ Le LLMOps ne remplace donc pas le MLOps : il s'y ajoute. Là où le MLOps reste 
 
 [^fondation]: Popularisé par Stanford en 2021, le terme **modèle de fondation** (*Foundation Model*) désigne tout modèle massif pré-entraîné sur de larges volumes de données généralistes, capable d'être adapté à une multitude de tâches en aval. Si les LLM en sont la déclinaison textuelle la plus connue, cette approche s'étend aujourd'hui à la vision, à l'audio et même aux données tabulaires (avec des architectures comme *TabPFN*).
 
-# Organisation et rôles: le data scientist au centre du jeu
+# Organisation et rôles : le data scientist au centre du jeu
 
-rôles, évolution et distinction AI engineer
+Contrairement à une idée reçue tenace, l'essor des modèles de fondation ne marginalise pas le **data scientist**: il redéfinit son périmètre en le libérant d'une partie de la plomberie technique pour le replacer au cœur de la valeur métier et de la rigueur scientifique.
+
+## 2.1 L'émergence de l'AI Engineer : quelle distinction avec le data scientist ?
+
+L'industrialisation des LLM a fait émerger un nouvel intitulé de poste très visible dans l'industrie : l'**AI Engineer**[^ai_eng]. Souvent issu du génie logiciel (*Software Engineering*) ou du MLOps, ce profil se concentre sur l'ingénierie applicative et l'infrastructure autour des modèles pré-entraînés (déploiement des serveurs d'inférence, configuration des passerelles, mise en place des *guardrails* et intégration des API).
+
+Face à cette spécialisation technique, le **data scientist** conserve un positionnement distinct, plus large et tout aussi indispensable:
+
+* **Une approche agnostique de la technologie :** Là où l'AI Engineer est souvent centré sur l'intégration de briques d'IA générative, le data scientist maîtrise l'ensemble du spectre analytique (statistique, séries temporelles, machine learning tabulaire, optimisation et LLM). Il est le seul légitime pour arbitrer rationnellement entre un modèle classique et un LLM selon le problème posé.
+* **La co-construction des référentiels métier (tests, *skills* et données) :** Parce qu'un LLM produit des sorties non déterministes et dépend de son contexte, le data scientist travaille main dans la main avec les experts métier pour **fournir, qualifier et maintenir dans la durée les consignes procédurales** (*prompts* et *skills*), les **données de référence** ainsi que des jeux de tests (*golden gatasets*) pertinents, statistiquement représentatifs de la production et pondérés selon les priorités et la criticité des attentes métier.
+* **Le trait d'union entre trois mondes :** Grâce à sa double culture statistique et logicielle, il assure le pont indispensable entre **le métier** (qui exprime les besoins et valide la pertinence fonctionnelle), **les équipes techniques de plateforme** (AI et Data Engineers qui opèrent l'infrastructure et les pipelines) et **les développeurs** (qui intègrent le service dans les applications finales).
+
+[^ai_eng]: Popularisé récemment dans l'écosystème tech (notamment autour des applications bâties sur les API de modèles de fondation), le terme **AI Engineer** désigne un profil d'ingénieur logiciel spécialisé dans l'assemblage, le déploiement et l'optimisation des briques techniques entourant les LLM, sans nécessairement intervenir sur la modélisation statistique ou l'entraînement d'algorithmes.
+
+## 2.2 Répartition des rôles autour d'une plateforme LLM-as-a-Service
+
+Dans une organisation mature, ces compétences ne s'opposent pas mais s'articulent autour d'un socle commun (le *LLM-as-a-Service*), selon une logique de séparation des responsabilités:
+
+| Positionnement | Rôle | Mission dans l'écosystème IA |
+|---|---|---|
+| **Le Pivot (Cœur métier et valeur)** | **data scientist** | **Fait le pont entre métier, dev et équipes techniques.** Arbitre entre ML classique et LLM, **co-construit et maintient avec le métier les cas de tests (pertinents, représentatifs et pondérés), les *skills* métiers et les données de référence**, et définit les métriques de surveillance. **Premier client du *LLM-as-a-Service*** en *self-service*. |
+| **Support Plateforme (Enabler)** | **AI Architect** | Dessine l'architecture globale, définit les règles de gouvernance, de souveraineté, de sécurité et le cadre FinOps. |
+| **Support Plateforme (Enabler)** | **AI Engineer** | Construit, opère et maintient le socle *LLM-as-a-Service* (serveurs d'inférence, passerelle unifiée, *guardrails*, registre de prompts) pour que le data scientist consomme l'IA en toute sécurité. |
+| **Support Donnée (Enabler)** | **Data Engineer** | Industrialise les pipelines de données et les bases de connaissances (ingestion, indexation, droits d'accès) alimentant le contexte des modèles. |
+| **Exécution applicative (Périphérie)** | **Développeur (Software)** | Intervient en bout de chaîne pour intégrer les API et développer les interfaces utilisateurs finales (UI) en lien avec le data scientist. |
+
+## 2.3 Le data scientist, premier client en *self-service*
+
+Cette organisation transforme concrètement le quotidien du data scientist. Plutôt que de passer des semaines à configurer des pilotes GPU ou à sécuriser des clés d'API, il devient le **premier consommateur en *self-service*** de la plateforme mise à disposition par les AI Engineers :
+
+1. **Un accélérateur de productivité individuelle :** Il connecte directement le service LLM à son environnement de développement (via des assistants de code ou des harnais agentiques intégrés à son IDE comme **OpenCode**) pour prototyper, documenter ou refactoriser ses pipelines de données.
+2. **Un garant de l'amélioration continue :** Sur le plan fonctionnel, il utilise la plateforme pour expérimenter, qualifier et faire évoluer conjointement avec le métier les *prompts*, les *skills* et les jeux de données d'évaluation avant toute mise en production.
+
+### Défis managériaux et porosité des frontières (Applied AI Engineer)
+
+Cette répartition soulève toutefois un **défi managérial réel** dans les organisations. Le **data scientist** étant déjà un profil fortement technique, la frontière avec l'**AI Engineer** peut vite devenir poreuse. De plus, l'AI Engineer ne se limite pas à un rôle de support passif : par sa maîtrise fine des capacités natives des modèles et des architectures logicielles, il porte également une vision technologique capable d'inspirer et de transformer directement les processus métiers.
+
+Dans les faits, on voit ainsi émerger le titre hybride d'**Applied AI Engineer** (ou *Applied AI Scientist*), qui cherche précisément à fusionner ces deux mondes :
+
+* **Dans les structures agiles ou de taille moyenne :** La fusion est naturelle. Le **data scientist** endosse directement cette double casquette d'Applied AI Engineer en menant les projets IA de bout en bout, de l'expression du besoin métier jusqu'à l'intégration applicative.
+* **Dans les organisations plus vastes :** L'enjeu pour le management consiste à cultiver une complémentarité saine plutôt qu'une concurrence entre les équipes. Maintenir une distinction claire permet de laisser à l'AI Engineer l'initiative sur l'innovation d'infrastructure et les patterns d'intégration, tout en évitant que le data scientist ne se réduise à un simple intégrateur de briques génératives. Il préserve ainsi son leadership sur la rigueur statistique, l'évaluation scientifique et sa capacité à arbitrer rationnellement entre ML classique et LLM.
+
+On retrouve ici exactement la même dynamique que celle observée entre le data scientist et le ML Engineer en MLOps classique. Comme nous l'avons vu dans la première partie de ce cours, un data scientist formé aux bonnes pratiques du génie logiciel peut tout à fait assumer seul l'industrialisation d'un modèle traditionnel. En LLMOps, l'ampleur de l'infrastructure d'inférence et de sécurité justifie souvent une équipe plateforme dédiée (AI Engineers), mais la logique reste identique : les titres évoluent au gré des modes de l'industrie, tandis que la complémentarité entre rigueur scientifique et ingénierie logicielle demeure le cœur du métier.
 
 # Fondements techniques du LLMOps: construire un LLM-as-a-Service
 
 ## 1️⃣ Lever le premier verrou: l'ingénierie de l'inférence
 
+3 sous-parties:
+sur CPU, GPU, bas-niveau, CUDA propriétaire, triton plus haut-niveau pour avancé comme chercheur, 
+méthode comme FlashAttention, simple principe du jeu entre ram, vram, cpu, gpu au sein ssram et dram
+mentionner llamacpp -> llamacpppython --> ollama. cuda --> triton --> vllm
+objectif faciliter le fait de servir un LLM et autour de communauté
+aussi différents principe de quantisation du modèle, juste des entiers, the bloke à l'époque,
+maintenant unsloth et bientôt colibri?
+
 ## 2️⃣ Unifier pour gouverner: API unifiée et FinOps
+
+litellm, budget, compréhension de ce qui est livré (modèle, url, endpoint, budget)
 
 ## 3️⃣ Sécuriser les flux: protéger les données, les modèles et les utilisateurs
 
 Les garde-fous. ex: https://openai.com/fr-FR/index/hugging-face-model-evaluation-security-incident/
+ppi, toxicité, anti jailbreaking, injection de prompt, LLM as a judge ...
 
 ## 4️⃣ Dompter le non-déterminisme: évaluation et cycle de vie des instructions
 
-## 5️⃣ Observabilité en temps réel d'un service LLM 
+gold dataset pour évaluer score si passe dans le CI/CD plutôt que tests classiques,
+évaluation toujours utiles.
+
+Protéger savoir-faire, secret industriel: notion de SP, skills
+feuille de route et compétence codifiée/modep/recette
+
+## 5️⃣ Cadrer le LLM : orchestrer les données de contexte
+
+Pour rendre un LLM fiable sur des données métier, il faut lui fournir les bonnes informations au moment de la génération. Cette démarche mène naturellement au RAG (Retrieval-Augmented Generation) : une architecture qui consiste à récupérer dynamiquement des données externes pertinentes pour les injecter dans le prompt, afin d'ancrer la réponse du modèle dans des faits vérifiés plutôt que dans sa seule mémoire d'entraînement.
+
+### 1. Le socle vectoriel : la recherche sémantique
+
+La maîtrise des bases de données vectorielles (embeddings et recherche par similarité) reste la brique de base du RAG pour retrouver des informations par le sens plutôt que par le mot exact.
+Il existe plusieurs solutions sur le marché (Qdrant, Weaviate, Milvus, pgvector…), mais on peut citer Qdrant, écrit en Rust et reconnu pour sa rapidité d'exécution. En production, on le déploie généralement sous forme de service dédié pour isoler la charge de calcul, filtrer par métadonnées et garantir une faible latence lors de l'injection du contexte.
+
+### 2. Modéliser la donnée avant de l'indexer
+
+Le succès d'un pipeline de contexte dépend avant tout de la façon dont on modélise son modèle de données en amont, en fonction du cas d'usage :
+- Données non structurées : textes découpés (chunking) et vectorisés pour le sens global.
+- Ontologies & graphes (ex. Neo4j) : idéaux lorsque la donnée se représente par des entités fortement typées, des règles métier et des relations complexes.
+- Données structurées & analytiques (ex. DuckDB) : parfaites pour interroger rapidement des tables, des fichiers Parquet/CSV ou agréger des métriques exactes à la volée, sans avoir besoin de tout transformer en vecteurs.
+
+### 3. Dépasser le « tout-vectoriel » : RAG hybride et injection de contexte
+
+En production, l'enjeu n'est pas d'empiler des bases complexes, mais d'adapter le mécanisme de récupération au besoin réel :
+- RAG hybride : combiner la recherche vectorielle avec du lexical (mots-clés / BM25), des regex (identifiants exacts, codes d'erreur) ou des requêtes SQL/graphes, puis reclasser (rerank) les résultats.
+- Injection de dépendance applicative : dans une logique logicielle classique, le contexte peut simplement provenir d'une vue d'entrée ou d'un fournisseur de données injecté dynamiquement selon le contexte utilisateur (session, droits, état courant), sans passer par un moteur de recherche lourd.
+L'objectif LLMOps est pragmatique : assembler la source la plus simple et la plus fiable pour injecter un contexte minimal, précis et directement exploitable.
+
+À grande échelle, l'alimentation de ce contexte relève d'une discipline à part entière: le *RAGOps* qui sort du cadre strict du LLMOps pour rejoindre les métiers historiques de la GED (Gestion Électronique des Documents), du data engineering et de la gouvernance documentaire (cycle de vie, métadonnées, droits d'accès).
+
+## 6️⃣ Observabilité en temps réel d'un service LLM 
+
+Langfuse, tracing mais après coup,
+ Human-in-the-loop ?
 
 # Ouverture : s'appuyer sur les standards open source du LLMOps pour relever les prochains défis
 
-S'appuyer sur les standards open source étudiés dans ce chapitre pour bâtir un socle LLM-as-a-Service souverain et gouverné ouvre déjà un champ d'action immense. Grâce à son bagage technique, le Data Scientist peut exploiter immédiatement cette fondation en self-service : accélérer ses développements dans son IDE (comme OpenCode), automatiser des analyses exploratoires, qualifier ses prompts ou orchestrer ses propres workflows. Dans ce cadre expert, il reste maître de l'outil et conserve le recul critique nécessaire pour valider les sorties.
+S'appuyer sur les standards open source étudiés dans ce chapitre pour bâtir un socle LLM-as-a-Service souverain et gouverné ouvre déjà un champ d'action immense. Grâce à son bagage technique, le data scientist peut exploiter immédiatement cette fondation en self-service : accélérer ses développements dans son IDE (comme OpenCode), automatiser des analyses exploratoires, qualifier ses prompts ou orchestrer ses propres workflows. Dans ce cadre expert, il reste maître de l'outil et conserve le recul critique nécessaire pour valider les sorties.
 En revanche, dès que l'on quitte cet usage interne pour exposer des applications directement à des utilisateurs finaux ou à des clients, l'impact métier, juridique et réputationnel devient immédiat. Trois défis majeurs dépassent alors le périmètre du socle LLMOps :
+
 1. L'ingénierie avancée du contexte (RAGOps) : Au-delà de la brique de stockage vectoriel (Qdrant), garantir une réponse exacte et autorisée relève d'une ingénierie de la donnée (Data Engineering / Search) propre à chaque métier. Cela implique de combiner requêtes SQL sur données structurées, recherche lexicale (BM25) sur références exactes, recherche hybride et gestion stricte des droits d'accès (ACL) afin qu'un collaborateur n'accède jamais à un document confidentiel.
-2. Le passage de la génération à l'action (AgentOps) : Piloter un agent sur son poste sous supervision humaine est une chose ; déployer des agents autonomes capables d'agir pour le compte d'un tiers en est une autre. Contrairement au socle LLMOps, il n'existe pas encore de standard open source mûr pour l'AgentOps (gouvernance fine des Tools, sandboxing, contrôle des permissions et validations humaines). Les failles de sécurité ayant touché l'infrastructure d'hébergement Spaces d'Hugging Face (avec compromission d'accès et de secrets) ont d'ailleurs rappelé qu'exposer des environnements d'exécution sans garde-fous solides crée des risques critiques. Comme le soulignait Clément Delangue, PDG d'Hugging Face, à la suite de cet épisode :
-> « Cet incident, peut-être le premier du genre, confirme une conviction que nous avons depuis longtemps : la sécurité de l'IA ne sera pas résolue par une seule entreprise travaillant dans le secret. Elle sera résolue au grand jour, de manière collaborative, avec un large accès à l'IA pour chaque défenseur, partout. »
+2. Le passage de la génération à l'action (AgentOps) : Piloter un agent sur son poste sous supervision humaine est une chose ; déployer des agents autonomes capables d'agir pour le compte d'un tiers en est une autre. Contrairement au socle LLMOps, il n'existe pas encore de standard open source mûr pour l'AgentOps (gouvernance fine des Tools, sandboxing, contrôle des permissions et validations humaines). Les failles de sécurité ayant touché l'infrastructure d'hébergement Spaces d'Hugging Face (avec compromission d'accès et de secrets) ont d'ailleurs rappelé qu'exposer des environnements d'exécution sans garde-fous solides crée des risques critiques. Comme le soulignait le PDG d'Hugging Face, à la suite de cet épisode :
+
+> « Cet incident, peut-être le premier du genre, confirme une conviction que nous avons depuis longtemps : la sécurité de l'IA ne sera pas résolue par une seule entreprise travaillant dans le secret. Elle sera résolue au grand jour, de manière collaborative, avec un large accès à l'IA pour chaque défenseur, partout. » (**Clément Delangue**, PDG d'Hugging Face)
+
 3. La résilience cyber et logicielle (DevSecOps) : L'écosystème IA open source évolue à un rythme effréné, chaque brique progressant à sa propre cadence. Garantir la continuité et la sécurité du service en production exige une démarche DevSecOps dédiée pour suivre les vulnérabilités (CVE) et arbitrer les conflits de dépendances inhérents à l'écosystème Python.
-En conclusion : Si les outils et architectures présentés ici continueront d'évoluer rapidement, les fondamentaux d'ingénierie logicielle et de gouvernance restent durables. Cultiver une veille active et critique sur l'écosystème open source demeure aujourd'hui le meilleur atout du Data Scientist pour transformer ces défis en opportunités.
+
+En conclusion : Si les outils et architectures présentés ici continueront d'évoluer rapidement, les fondamentaux d'ingénierie logicielle et de gouvernance restent durables. Cultiver une veille active et critique sur l'écosystème open source demeure aujourd'hui le meilleur atout du data scientist pour transformer ces défis en opportunités.
+
+# Annexe : Fondements probabilistes de l'inférence
+
+Pour comprendre pourquoi le LLMOps exige des outils d'évaluation et d'observabilité radicalement différents du MLOps classique, il faut comparer la formulation mathématique de leur inférence.
+
+## 1. Stabilité des réponses: inférence déterministe vs probabiliste
+
+Bien que leur phase d’entraînement repose sur des processus stochastiques (initialisation aléatoire, mini-batches, dropout), les classifieurs ML classiques sont, une fois leurs poids figés, des modèles probabilistes à inférence déterministe. De la régression logistique $P(y=1 \mid x) = \sigma(w \cdot x + b)$ aux architectures Transformer discriminantes de type BERT avec couche softmax, ils modélisent une distribution de probabilité $P(Y \mid X)$ mais s'évaluent comme des fonctions stables en appliquant une règle de décision fixe ($\arg\max$). Sans générateur de nombres aléatoires, une même entrée soumise 100 fois produira 100 fois exactement 0.82.
+Cette stabilité totale des prédictions facilite directement les tests de régression et l'auditabilité en production.
+
+::: {.callout-warning}
+
+### Point de vigilance terminologique
+
+Par abus de langage, on qualifie souvent les classifieurs ML de « déterministes » par opposition aux LLM « stochastiques ». Cette formulation désigne uniquement la stabilité de l'inférence à poids figés, et non la nature de la modélisation mathématique qui reste fondamentalement statistique et probabiliste, contrairement à un algorithme traditionnel à règles explicites.
+:::
+
+## 2. Génération autorégressive et échantillonnage
+
+À l’inverse, l’inférence d’un LLM est fondamentalement stochastique. Un LLM génère une séquence de tokens $w_1, w_2, \dots, w_T$ de manière autorégressive, où chaque nouveau token dépend du prompt initial $x$ et de tous les tokens déjà générés précédemment :
+$P(w_1, \dots, w_T \mid x) = \prod_{t=1}^{T} P(w_t \mid x, w_{<t})$.
+
+À chaque étape $t$, le modèle calcule une distribution via la fonction Softmax modulée par la température $T$ sur les scores bruts (logits) $z_i$ du vocabulaire $V$, puis sa couche de décodage tire au sort (sampling : température $T > 0$, Top-k, Top-p) le token suivant :
+$P(w_t = i \mid x, w_{<t}) = \frac{\exp(z_i / T)}{\sum_{j \in V} \exp(z_j / T)}$
+
+- Le rôle de la température $T$ :
+	- Quand $T \to 0$ (Greedy Decoding), la distribution s'écrase sur le token ayant le logit le plus élevé ($\arg\max z_i$). Le comportement devient quasi déterministe, mais rigide et répétitif.
+	- Quand $T = 1$, on échantillonne selon la distribution native apprise par le modèle.
+	- Quand $T > 1$, la distribution s'aplatit : les tokens moins probables gagnent en poids, augmentant la créativité mais aussi le risque d'hallucination.
+- L'échantillonnage tronqué (Top-k et Top-p / Nucleus Sampling) : En production, on ne tire pas au sort sur l'ensemble du vocabulaire (qui peut contenir plus de 100 000 tokens) pour éviter les mots absurdes. Avec le Top-p, on restreint le tirage aléatoire au plus petit sous-ensemble de tokens $V^{(p)} \subset V$ dont la probabilité cumulée dépasse un seuil $p$ (ex. : $p = 0.9$) :
+$\sum_{i \in V^{(p)}} P(w_t = i \mid x, w_{<t}) \ge p$
+
+::: {.callout-note}
+
+### Décodage glouton (Greedy decoding)
+
+Pour stabiliser les réponses d'un LLM, on peut remplacer le tirage au sort par un algorithme glouton (équivalent à une température $T = 0$). À chaque étape, le modèle sélectionne systématiquement le token ayant la probabilité la plus élevée ($\arg\max z_i$). En pratique, le système devient quasi déterministe, aux infimes variations matérielles près en virgule flottante sur GPU (liées notamment au Continuous Batching).
+:::
+
+## 3. Conséquence directe pour la mise en production
+
+Contrairement au classifieur MLOps où tracer l'input garantit l'output :
+
+1. L'aléa est structurel : Même avec $T = 0$, les variations infimes d'arrondis flottants sur GPU (liées au Continuous Batching dynamique dans vLLM) peuvent faire basculer le choix d'un token, modifiant en cascade toute la suite de la phrase générée.
+2. Un changement de prompt modifie toute la distribution conditionnelle : Modifier une simple virgule dans $x$ altère $P(w_t \mid x, w_{<t})$ à chaque pas de temps. C'est cette sensibilité mathématique qui impose les benchmarks systématiques (Promptfoo) et le versionning strict des prompts et skills (Langfuse) détaillés dans la Section 6.
