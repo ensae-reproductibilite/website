@@ -14,28 +14,25 @@ Légende : **[P0]** faux ou cassé, **[P1]** périmé ou incohérent, **[P2]** f
 
 1. **Évaluation** : soutenance orale, deux modes avec / sans IA, ou format actuel avec politique d'usage de l'IA explicite ? Garder ou remplacer la revue de code (surtout générée) ? Conditionne la PR `evaluation` et la PR `introduction`.
 2. **Qualité du code** : Ruff seul, ou Ruff + vérificateur de types (mypy, pyright ou ty) ? Conditionne la PR `code-quality` et l'appli 14 / 15.
-3. **Menu EN** : en attendant les traductions, masquer les pages non traduites du menu EN (recommandé) ou les laisser renvoyer vers le français ?
 
 ## Ordre conseillé des PR (dépendances)
 
-1. `infra` (CI, build, menu EN) : rend les rendus fiables pour toutes les autres PR.
+1. `infra` (CI, build) : rend les rendus fiables pour toutes les autres PR.
 2. `portability` (outillage `uv`, Dockerfile) : le reste du cours doit s'y aligner.
 3. `code-quality`, `projects-architecture`, puis `git`, `yaml101`, `linux101`, `introduction`.
 4. `big-data`, `deployment`, `mlops`.
 5. `application` (fil rouge), en dernier côté FR, car il dépend des choix des chapitres précédents et des corrections.
 6. `evaluation`, `galerie`.
-7. Traductions EN des chapitres restants, après stabilisation du FR de chacun ; `application` EN en tout dernier.
 
-Règles communes à toutes les PR : tout changement FR est reflété en EN ou signalé comme non traduit ; la slide associée (`slides/sections/X.qmd` et `slides/sections/en/X.qmd`) reste cohérente avec le chapitre ; toute modification d'une étape du fil rouge est reportée dans `application-correction-admin` (demander avant de toucher aux dépôts frères ou aux tags).
+Règles communes à toutes les PR : **la traduction EN est reportée** : on ne traduit rien tant que les mises à jour du FR ne sont pas terminées, puis on retraduit tout d'un coup (les corrections de fond sont donc faites en FR uniquement) ; la slide FR associée (`slides/sections/X.qmd`) reste cohérente avec le chapitre ; toute modification d'une étape du fil rouge est reportée dans `application-correction-admin` (demander avant de toucher aux dépôts frères ou aux tags).
 
 ---
 
-## PR `infra` : build, CI, performance, menu EN
+## PR `infra` : build, CI, performance
 
 Fichiers : `_quarto*.yml`, `.github/workflows/publish.yaml`, `pyproject.toml`, `static/`, `dev-scripts/`, `chapters/references.bib`, `README.md`.
 
 - [ ] **[P0]** Vérifier que le profil EN construit bien `chapters/en/` (la liste `render` de `_quarto.yml` exclut `!chapters/en/`, les profils la fusionnent peut-être mal) et que `_site/en` se retrouve dans le site publié.
-- [ ] **[P0]** Menu EN (`_quarto-en.yml:40,42`, lignes git / linux101 / yaml101 / deployment / mlops / application / evaluation / galerie) : masquer les pages non traduites, ou les marquer.
 - [ ] **[P1]** `publish.yaml` : `actions/checkout@v4` → version actuelle, ajouter `permissions:`, `enable-cache` sur `setup-uv`, épingler la version de Quarto, renommer le workflow (« Publish slides » publie tout le site), vérifier le `cp -rnv static/. _site/` hérité par le profil EN.
 - [ ] **[P1]** `pyproject.toml` : `requires-python >=3.14` (coût d'installation en CI), description placeholder « Add your description here », `quarto` non déclaré comme dépendance alors que la CI fait `uv run quarto`.
 - [ ] **[P2]** Images : `static/` pèse 30 Mo. `checkpoint.jpg` 6,1 Mo ; `army`, `penguin`, `whale`, `polar`, `snake`, `rocket`, `box`, `kid` de 1,4 à 2,2 Mo ; `structure.png` et `projects-architecture.png` de même taille (doublon probable) ; `minio-s3.png`, `babypython.png`. `chapters/applications/figures/rendre_public_fichier_s3.mp4` pèse 15,7 Mo (ré-encoder, `preload="none"`). `dev-scripts/compress.py` existe mais n'est pas branché.
@@ -53,13 +50,11 @@ Fichiers : `_quarto*.yml`, `.github/workflows/publish.yaml`, `pyproject.toml`, `
 Fichiers : `chapters/introduction.qmd`, `chapters/en/introduction.qmd` (existe), `slides/sections/{intro-part1,intro-part2,introduction}.qmd` et `en/`.
 
 - [ ] **[P0]** Nombre de parcours incohérent : 4 dans les slides (`introduction.qmd:194`, EN `:147-152`), 3 dans `evaluation.qmd` et `galerie.qmd`. Trancher puis corriger partout (parcours « Publication » dans `projets.yml`).
-- [ ] **[P0]** `chapters/introduction.qmd:245`, EN `:165` : lien vers `/chapters/` au lieu de `/chapters/application.qmd`.
-- [ ] **[P0]** `slides/sections/introduction.qmd:91` et EN : lien `chapters/linux-101.html` → `linux101.html`.
+- [x] **[P0]** `chapters/introduction.qmd:245`, EN `:165` : lien vers `/chapters/` au lieu de `/chapters/application.qmd` (corrigé en FR et EN ; les liens `.html` du chapitre EN sont aussi passés en `.qmd`).
+- [x] **[P0]** `slides/sections/introduction.qmd:91` et EN : lien `chapters/linux-101.html` → `linux101.html`.
 - [ ] **[P1]** Contenu dans les slides mais pas dans le chapitre : statistiques du « mur de la production » (`intro-part2.qmd:16-20`), LLMOps comme partie du cours (`introduction.qmd:163`), définitions DataOps / MLOps, « Plan de la partie ». Le chapitre s'arrête à MLOps.
-- [ ] **[P1]** Ajouter une partie sur l'IA : pourquoi les standards comptent davantage quand le code est généré. Dépend de la décision « évaluation ».
-- [ ] **[P2]** Typos : `:28` « scientique », `:207` « résultas », `:139` « compétitif » (→ compétitifs), `:151` « s'adresse » (→ s'adressent), `:115` « mise en oeuvre » (œ cohérent).
-- [ ] **[P2]** `slides/sections/en/introduction.qmd` a une ligne de plus que le FR : diff à faire.
-- [ ] **Traduction EN** : chapitre déjà traduit ; mettre à jour après les points ci-dessus.
+- [~] **[P1]** Partie sur l'IA : section « Les bonnes pratiques à l'heure de l'IA générative » rédigée en FR (2 puces + paragraphe sur l'usage encouragé) et en EN (4 puces). Reste : synchroniser FR et EN (traduction reportée), renvoyer vers les chapitres concernés (tests, CI, `AGENTS.md`, secrets), ajouter le cadre d'évaluation / déclaration d'usage une fois la décision « évaluation » prise, alléger le gras du dernier paragraphe.
+- [x] **[P2]** Typos : « scientique », « résultas », « compétitifs », « s'adressent », « œuvre » corrigés. Ajouts : « en termes de », « développées », « À l'inverse / À l'instar », espaces avant `:`, guillemet fermant de la note `notenom`, `;` avant « nous avons ainsi », double espaces.
 
 ---
 
@@ -73,7 +68,6 @@ Fichiers : `chapters/linux101.qmd` (pas de slides dédiées, pas de version EN).
 - [ ] **[P1]** `:342-344` sortie `apt update` Debian `bullseye` ; `:301` choisir et nommer une version actuelle (`bookworm` ou `trixie`).
 - [ ] **[P1]** `:119` avertir que `rm -r` et `cp -R` sont irréversibles ; ajouter une section sur la lecture d'une commande avant de la coller (`sudo`, `rm -rf`), pertinente avec les assistants IA.
 - [ ] **[P2]** Alt-text et orthographe ; vérifier l'alignement avec la slide d'intro qui renvoie au chapitre.
-- [ ] **Traduction EN** : à faire (chapitre absent de `chapters/en/`). Pas de slides dédiées.
 
 ---
 
@@ -93,7 +87,6 @@ Fichiers : `chapters/git.qmd`, `slides/sections/git.qmd` et `en/` (slides EN exi
 - [ ] **[P1]** `:107-111` `Jupyter-git` → `jupyterlab-git` ; ajouter la vue Source Control de VS Code et `gh` ; `git checkout` → `git switch` / `git restore` (`:242,245,315`).
 - [ ] **[P1]** Ajouter une section « commits d'un agent » : relire le diff, petits commits atomiques, trailer `Co-authored-by`, `.gitignore` avant la première session, fichiers d'instructions (`AGENTS.md`).
 - [ ] **[P2]** Typos : `:56` « En principe… hégémonique » (« En pratique ? »), « les application », `:75` « intéragissant », `:77` « vous pouvez utilisez », `:137` « reproductiblité », `:143` « des les regénérer », `:149` « initialité », `:179` « régulièreemnt », `:252` « impacer », `:256` « réconcillier », `:264` « Rappellons », `:292` « porjet », `:298` « quite à », `:340` « contributer » et « couteuse », `:157` « ficher/dossier ».
-- [ ] **Traduction EN** : à faire. Slides EN existent et sont synchronisées.
 
 ---
 
@@ -107,7 +100,6 @@ Fichiers : `chapters/yaml101.qmd`, `slides/sections/yaml101.qmd` et `en/`.
 - [ ] **[P1]** Le lien `yamllint.com` dans les slides est l'outil en ligne : nommer aussi le paquet `yamllint`. Ajouter les pièges YAML 1.1 (`yes`/`no`/`on`, « problème de la Norvège »), les ancres, et la validation avant application (`kubeconform`, `kubectl apply --dry-run`), surtout pour du YAML généré.
 - [ ] **[P2]** `:10` `eval: true` alors que la règle du projet est `eval: false` (le rendu écrit `api-deployment.yaml` dans le dépôt) ; `yaml.dump` trie les clés par défaut.
 - [ ] **[P2]** Typos : `:137` « un certains nombres », `:225` « tout a long » ; slides `:60` « prône » (→ sujet aux erreurs), `:15` indentation à un espace vs « 2 espaces » sur la slide suivante.
-- [ ] **Traduction EN** : à faire. Slides EN existent.
 
 ---
 
@@ -124,11 +116,6 @@ Fichiers : `chapters/code-quality.qmd`, `chapters/en/code-quality.qmd` (existe, 
 - [ ] **[P1]** « monades » (`:328`, EN `:223`) est un terme mal employé ; note sur R (« Python bien plus fiable que R ») exagérée.
 - [ ] **[P1]** Ajouter l'ère de l'IA : revue de diffs générés (PR petites, tests exigés, secrets), `README` / `AGENTS.md` comme documentation lue par les agents, tests comme spécification donnée à l'assistant. Nuancer « Git ne sait pas diffé les notebooks » (`jupytext`, `nbstripout`, `marimo`).
 - [ ] **[P2]** Typos : « recontre » (note FR 2), « formater » (`:244`), « guidestyle » (EN `:107`), `description-en` encore en français, « Thanks _ChatGPT_ » (EN `:257`).
-- **Traduction EN, à compléter** :
-  - [ ] **[P0]** principe 3 « (auto-)documenter son code » absent (docstrings minimum / bon / idéal, type hints, programmation lettrée, Knuth) ;
-  - [ ] **[P0]** Zen de Python tronqué par `...` ;
-  - [ ] exemple progressif plus court qu'en FR ;
-  - [ ] mettre l'EN à niveau après les modifications ci-dessus.
 
 ---
 
@@ -143,10 +130,6 @@ Fichiers : `chapters/projects-architecture.qmd`, `chapters/en/projects-architect
 - [ ] **[P1]** Contenu seulement dans les slides : « chemins relatifs uniquement » (`:40`), figure `img/project-modularity.png` (2e niveau de structure). Contenu seulement dans le chapitre : secrets (`secrets.yaml` → variables d'environnement, `.env`, python-dotenv, coffre), tests, séparation code / données / environnement.
 - [ ] **[P1]** `.gitlab-ci.yml` écrit `gitlab-ci.yml` (point manquant).
 - [ ] **[P2]** Ajouter : un gabarit vérifié plutôt qu'un arbre généré, conventions (`pyproject.toml`, `src`, `tests/`).
-- **Traduction EN, à compléter** :
-  - [ ] **[P0]** blocs tests unitaires et « Transformer son projet en package » restés en français, placés en section 2 alors que le FR les met en section 3 ;
-  - [ ] **[P0]** `~L255` placeholder `*(Identique au bloc ci-dessus – déjà internationalisé)*` à la place de l'arborescence cookiecutter ;
-  - [ ] vérifier les doublons d'iframe.
 
 ---
 
@@ -161,7 +144,6 @@ Fichiers : `chapters/big-data.qmd`, `chapters/en/big-data.qmd` (existe, restes d
 - [ ] **[P1]** Slides `:103-104` « jusqu'à 87 % moins d'espace, 34x plus rapide » sans source, absent des chapitres : citer ou retirer.
 - [ ] **[P2]** Titres : « Partie 1 » en `#`, « Partie 2 » en `##`, `## Application 3 {.smaller}` orphelin avant « Partie 3a », « Part 3a » avant « Part 3 », pas de numérotation de puces en 3a.
 - [ ] **[P2]** Typos slides FR : `:37` « Nécessiter de fixer », `:24` « A l'origine », `:28` « 80's », `:19` « Evolutions », `:41` « … » parasite.
-- **Traduction EN, à compléter** : [ ] commentaires et `code-summary` encore en français (`:111-127`, `:240-243`, `:398-400`, `:477-479`), `:145` « Définir… » ; [ ] mettre à niveau après les modifications.
 
 ---
 
@@ -182,7 +164,6 @@ Fichiers : `chapters/portability.qmd` (1191 lignes), `chapters/en/portability.qm
 - [ ] **[P1]** `:207-222, :346, :450` exemples datés (Python 3.9.7 / 3.11, pip 23.x, scikit-learn 1.4, `python3.8`) ; `:114` « wheels pré-compilées des librairies système » → binaires précompilés des paquets.
 - [ ] **[P2]** `:1169` `ADD` « globalement même rôle que COPY » : préférer `COPY`. `:1176` « seconde aide-mémoire pour les commandes Linux » : ce sont des commandes Docker.
 - [ ] **[P2]** Typos : `:29` « que qu'en l'état », `:154` et `:275` titres en double, `:639` `</details>` en trop, `:767` « on ve pas », `:895` « image image », `:1171` « conteuneur », `:83` « reproductiblité », `:140` « afficionados », `:1103` « l'occurence » ; slides `:44` « Constuire », `:53` et `:84` « intepréteur » / « interpéteur », `:95` « maj », `:92` double espace, `:110` espace final.
-- **Traduction EN, à compléter** : chapitre plus court que le FR (970 vs 1191 lignes) ; vérifier par diff les sections Dockerfile, journaux de build, `run` / `push` / `pull`, les deux aide-mémoire ; `en/portability.qmd:182`, `en/deployment.qmd:211` et `en/mlops.qmd:120` des slides renvoient vers le FR ; `docs.python.org/fr/` ; `:~677` lien vers `/chapters/deployment.html` sans version EN.
 
 ---
 
@@ -195,8 +176,6 @@ Fichiers : `chapters/deployment.qmd` (**page « en construction »**, bloc comme
 - [ ] **[P1]** Slides : clé `tags:` vide sous `push` (montrer `tags: ['v*']` ou retirer) ; les sorties « Slides » et « Site internet » de la CI pointent vers le même `publish.yaml` (`:148-149`).
 - [ ] **[P1]** Absents : secrets (hygiène, OIDC, `permissions:`), cache CI, Helm / Kustomize, séparation du dépôt GitOps, Vault.
 - [ ] **[P1]** Valider avant d'appliquer des manifestes générés (`kubeconform`, `--dry-run`) ; analyse d'images.
-- [ ] **[P1]** Slide `:~211` (EN) lien vers le FR de `application.html`.
-- [ ] **Traduction EN** : chapitre à écrire en FR d'abord, puis à traduire. En attendant, masquer l'entrée du menu EN.
 
 ---
 
@@ -212,8 +191,6 @@ Fichiers : `chapters/mlops.qmd`, `slides/sections/mlops.qmd` et `en/`. Pas de ch
 - [ ] **[P1]** Absents : outils de monitoring concrets (Evidently, Prometheus, Grafana : la slide « Comment surveiller » n'en cite aucun), options de serving (KServe, BentoML, vLLM, `mlflow models serve`), versionnement des données et des modèles (DVC), feature stores, CI pour modèles (portes de validation), LLMOps (traçage, évaluation, versionnement de prompts : MLflow GenAI, Langfuse), signature et sécurité des modèles (pickle).
 - [ ] **[P1]** Slides `:113` (FR et EN) `[martinfowler.com](martinfowler.com)` : lien relatif cassé.
 - [ ] **[P2]** `:124` « enregister ».
-- [ ] **[P2]** Slide `:120` (EN) lien vers le FR de `application.html`.
-- [ ] **Traduction EN** : à faire (chapitre absent de `chapters/en/`).
 
 ---
 
@@ -269,7 +246,6 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 - [ ] **[P2]** Versions de Python hétérogènes : 3.13 (Docker, `requires-python`), `--python 3.12` (`_appli11_uv.qmd`), `python3.10` (`_appli11_venv.qmd`).
 - [ ] **[P2]** Scories : `</details>` orphelin et étapes 1 et 3 redondantes (`uv init` deux fois) dans `_appli11_uv.qmd`, notes `[^pythonversion2]`, `[^pydantic]` (`_appli4`), `[^init]` (`_appli10`) non référencées ; `_appli3.qmd` « ci-dessus 👆️ » sans exemple visible ; `_appli2.qmd:5` `ruff check` présenté comme formatter.
 - [ ] **[P2]** Typos : `_appli0.qmd:38` « ce lancer » (→ se lancer), `:47` « Clôner » ; `_appli10.qmd:11` « crée » (→ créé), `:52` « aborescence » ; « embarasser » (`_appli11_*`) ; `_appli21.qmd:93` « l'URL auquel » ; `_appli29.qmd:385` « Enregister ».
-- **Traduction EN** : l'ensemble du fil rouge est en français (`application.qmd`, 36 étapes, `_cors.qmd`, snippets) alors que `_quarto-en.yml` y renvoie. Aucun bloc `when-profile`. À traduire en dernier, après stabilisation du FR et des corrections ; en attendant, indiquer « non traduit ».
 
 ---
 
@@ -281,7 +257,6 @@ Fichiers : `chapters/evaluation.qmd` (FR seulement), slides `introduction.qmd:19
 - [ ] **[P0]** `:106` et `:111` se contredisent (« idéalement un projet d'un cours précédent » vs données qui ne doivent pas venir d'un cours précédent).
 - [ ] **[P1]** `:123,125,128` `requirements.txt` / `environment.yml`, « linter et/ou formatter », `cookiecutter` : aligner sur `pyproject.toml` + `uv`, Ruff, et sur ce qu'enseignent les chapitres révisés.
 - [ ] **[P1]** Soutenance orale (slides `:197-199`) absente du chapitre ; **politique d'usage de l'IA** à écrire (autorisé, à déclarer, ce que vérifie la soutenance) ; trancher la revue de code (décision n° 1).
-- [ ] **Traduction EN** : à faire (chapitre absent de `chapters/en/`).
 
 ---
 
@@ -291,20 +266,3 @@ Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/gale
 
 - [ ] **[P0]** `:70` liste 3 parcours alors que `projets.yml` en a un 4e (« Publication ») : aligner (voir PR `introduction`).
 - [ ] **[P2]** Relire les liens de la galerie (non vérifiés par l'audit).
-- [ ] **Traduction EN** : à faire (la page est générée depuis `projets.yml`, vérifier ce qui doit être traduit).
-
----
-
-## Récapitulatif des traductions EN à faire
-
-| Chapitre | État EN | À faire |
-|---|---|---|
-| introduction | traduit | mise à jour après la PR FR |
-| code-quality | traduit, incomplet | principe 3 manquant, Zen de Python, exemple progressif |
-| projects-architecture | traduit, incomplet | blocs en français, arborescence manquante |
-| big-data | traduit, restes de FR | commentaires et `code-summary` |
-| portability | traduit, plus court | comparer par diff, après la réécriture `uv` |
-| git, yaml101, linux101, evaluation, galerie | absent | traduction complète |
-| deployment, mlops | absent | traduction après rédaction / reprise FR |
-| application (36 étapes) | absent | traduction complète, en dernier |
-| slides | synchronisées FR / EN | garder synchronisées à chaque PR |

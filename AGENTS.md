@@ -40,9 +40,9 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 
 ## Working on the website
 
-- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks. A change to the content in one language must be made in the other, or flagged as untranslated.
+- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks. A change to the content in one language must be made in the other.
 - Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
-- Run `uv run quarto render --cache` after a change to check that the website builds correctly. The user then previews the rendering and validates the changes.
+- Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
 
 # Various rules
 
