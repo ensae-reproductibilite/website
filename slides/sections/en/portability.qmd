@@ -1,0 +1,185 @@
+# :five: Portability
+
+## "It works... on my machine" {.scrollable}
+
+- We built a [**readable**]{.orange}, [**structured**]{.orange} and [**versioned**]{.orange} project
+
+- Can we [**share**]{.orange} our project?
+    - In theory, yes!
+    - In practice, it's always more complicated...
+
+![Source: [simply-the-test.blogspot.com](https://simply-the-test.blogspot.com/2010/05/it-works-on-my-machine.html)](img/IWOMM.jpg){fig-align="center" height=350 .fragment}
+
+## Why worry about portability?
+
+- Consider a [**standard *data science* workflow**]{.orange}
+    - Install a `Python` distribution on one's machine
+    - Develop a project by installing the necessary packages
+    - Move on to the next project, and so on
+
+- What [**problems**]{.orange} can arise?
+
+## Why worry about portability?
+
+- [**Version conflicts**]{.orange}: different projects may require different versions of the same *package*
+
+- [**Fixed `Python` version**]{.orange}, the one from the system installation
+
+- [**Limited reproducibility**]{.orange}: hard to tell which project requires which package
+
+- [**Limited portability**]{.orange}: hard to record in a file the dependencies specific to a project
+
+## The portability criterion
+
+- Code is not self-sufficient, it usually has many [**couplings**]{.orange}
+    - A [**programming language**]{.blue2} and its [**version**]{.blue2}
+    - [**Dependencies**]{.blue2}
+    - [**System libraries**]{.blue2}
+
+- [**Portability**]{.orange}: the ability of code to run in an environment other than the one it was developed in
+    - A central issue for [**putting into production**]{.blue2}!
+
+## How to favour portability?
+
+- Build more or less isolated [**"bubbles"**]{.orange} around one's project in order to [***package* the required environment**]{.orange}
+
+- Dedicated tools:
+    - [**Virtual environments**]{.blue2}: very simple to get started with, [**medium portability**]{.blue2}
+    - [**Containers**]{.blue2}: more complex to use, [**maximum portability**]{.blue2}
+
+## Virtual environments: how they work {.scrollable}
+
+- A [**self-contained folder**]{.orange} that:
+    - contains a `Python` [**interpreter**]{.blue2} and [**packages**]{.blue2}
+    - is [**isolated**]{.orange} from the other existing environments
+
+![Source: [dataquest.io](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/)](img/venv.png){fig-align="center" height=350 .fragment}
+
+## Virtual environments: implementations
+
+-  [**Standard implementation**]{.orange} of `Python`: [venv](https://docs.python.org/fr/3/library/venv.html)
+    - There are many others (`virtualenv`, `pipenv`, etc.)
+
+- Very tied to the [**way packages are installed**]{.orange}
+    - "Standard" Python: `venv` + `pip`
+    - Limits:
+        - Slowness of [**dependency resolution**]{.blue2}
+        - Dependence on the system version of `Python`
+
+- [**An implementation on the rise**]{.orange}, very (very) fast: [uv](https://docs.astral.sh/uv/)
+
+## `uv`: one tool to rule them all
+
+![Source: [alpopkes.com](https://alpopkes.com/posts/python/packaging_tools/?ref=blog.ippon.fr/)](img/uv-venn.png){fig-align="center" height=500 .fragment}
+
+## `uv`: usage
+
+- [**Initialise**]{.orange} a project: `uv init <project_name>`
+    - Generates a [**project structure**]{.blue2}
+
+- [**Install**]{.orange} a package: `uv add scikit-learn`
+    - Automatically creates a [**virtual environment**]{.blue2} (`venv`)
+
+- [**Run**]{.orange} a script: `uv run script.py`
+    - The script is executed with the `Python` interpreter of the [**virtual environment**]{.blue2}
+
+## Specifying the project environment
+
+- Developing in a [**virtual environment**]{.orange} is a good practice
+
+- Favours [**reproducibility**]{.orange}
+    - Each time a package is installed, `uv` updates the `uv.lock` file which [**specifies all dependencies**]{.blue2}
+    - `uv sync` ->  [**recreates the complete environment**]{.blue2}
+
+- Favours [**portability**]{.orange}
+    - Each time a package is installed, `uv` updates the `pyproject.yaml` file which [**specifies the required packages**]{.blue2}
+    - Commit to `Git` to [**distribute the environment's "recipe"**]{.blue2}
+
+## Evolving versions
+
+- [**Trade-off**]{.orange} to find between:
+    - [**Reproducibility**]{.blue2}: [**pinning**]{.blue2} versions precisely
+    - [**Features and security**]{.blue2}: [**updating**]{.blue2} versions
+
+## Virtual environments: limits
+
+- [**Limited to the language**]{.orange} and its packages:
+    - No management of [**system libraries**]{.blue2} that depend on the operating system
+    - Not suited to [**multi-language projects**]{.blue2}
+
+- Virtual environments [**make portability easier, but do not guarantee it**]{.orange}
+
+## The *gold standard* of portability
+
+- Instead of distributing the [**recipe**]{.orange} to recreate the right machine, can we [**distribute the right machine directly**]{.orange}?
+    - Idea 1: distribute [**physical machines**]{.blue2}: complex...
+    - Idea 2: distribute [**virtual machines**]{.blue2}: possible but costly
+
+- [**Containers**]{.orange} offer the ideal compromise
+    - [**Complete isolation**]{.blue2} of the environment
+    - Relatively [**lightweight**]{.blue2} and therefore easy to redistribute
+
+## Containers vs. virtual machines
+
+![Source: [docker.com](https://www.docker.com/resources/what-container/)](img/docker-vm.png)
+
+## Containers: implementations
+
+- Several container implementations exist
+    - [**`Docker`**]{.blue2} is by far the dominant one
+
+![](img/docker.png){fig-align="center" height=200 .fragment}
+
+## `Docker`: installation
+
+- `Docker`: command-line tool (CLI)
+    - [Instructions](https://docs.docker.com/get-docker/) depending on the operating system
+    - "Sandbox" environment: [Play with Docker](https://labs.play-with-docker.com/)
+
+![](img/playwithdocker.png){fig-align="center" height=350 .fragment}
+
+## The `Dockerfile`
+
+- Example: containerising an interactive [Flask](https://flask.palletsprojects.com/en/stable/) application
+
+. . .
+
+```Dockerfile  {.scrollable}
+FROM ubuntu:20.04
+
+RUN apt-get update -y && \
+    apt-get install -y python3-pip python3-dev
+
+WORKDIR /app
+
+COPY requirements.txt /app/requirements.txt
+RUN pip install -r requirements.txt
+
+COPY . /app
+
+ENV FLASK_APP="my-app.py"
+EXPOSE 5000
+
+CMD ["flask", "run", "--host=0.0.0.0"]
+```
+
+## `Docker`: how it works
+
+![Source: [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](img/docker-workflow.png){fig-align="center"}
+
+## `Docker` in practice
+
+- Detailed presentation on the [course page](https://ensae-reproductibilite.github.io/website/en/chapters/portability.html#containers)
+    - [**Concepts**]{.blue2} (*caching*, *buildtime/runtime*)
+    - Essential [**commands**]{.blue2}
+    - [**Application**]{.blue2} to a concrete example
+
+
+# Application
+
+## Project portability
+
+- Instructions on the [course website](https://ensae-reproductibilite.github.io/website/chapters/application.html)
+    - Part :three: : building a [**portable**]{.orange} and [**reproducible**]{.orange} project
+        - Build a [**virtual environment**]{.blue2} for the project
+        - [**Containerise**]{.blue2} the application with `Docker`

@@ -1,0 +1,213 @@
+# :seven: Deployment
+
+## Putting into production
+
+- [**Putting into production**]{.orange}: making an application [**live**]{.blue2} in the hands of its [**users**]{.blue2}
+    - [**Serving**]{.orange}: [**deploying**]{.blue2} the application in a [**format**]{.blue2} that meets the [**needs**]{.blue2} of potential users
+    - [**Keeping it alive**]{.orange}:
+        - [**Monitoring**]{.blue2} the application to keep it [**performant**]{.blue2}
+        - Fostering [**continuous improvement**]{.blue2}
+
+- The goal of this chapter is to turn a [**maintainable and portable project**]{.orange} into a [**usable service**]{.orange}
+
+## A broad topic
+
+- The [**essential questions**]{.orange} to ask:
+    - What [**suitable format**]{.blue2} answers the [**needs**]{.blue2}?
+    - What [**production infrastructure**]{.blue2} ensures [**performance**]{.blue2} and [**scalability**]{.blue2}?
+    - How to [**monitor**]{.blue2} the application to ensure its [**resilience**]{.blue2} in production?
+    - How to [**automate**]{.blue2} the deployment process to allow [**continuous improvement**]{.blue2}?
+
+- Many possible [**technical solutions**]{.orange}
+    - Presentation of [**standard concepts**]{.blue2}
+
+## Delivery formats
+
+- [**Criteria**]{.orange} to take into account:
+    - Who are the potential [**users**]{.blue2}?
+    - What are their [**needs**]{.blue2}?
+
+- "Running example": how to [**serve an ML project**]{.orange} to its potential users?
+
+## Serving an ML project
+
+- Make the [**code**]{.orange} to train the model available
+    - [**Reproducible**]{.blue2}... if one has the [**data**]{.blue2} and the [**resources**]{.blue2}
+
+- Make the [**trained model**]{.orange} available
+    - [**Technical audience**]{.blue2} and [**dependence**]{.blue2} on the model's training *framework*
+
+- Expose the model through an [**API**]{.orange}
+    - [**Technical audience**]{.blue2} but broader because [**interoperable**]{.blue2}
+
+- Expose the model through an [**interactive interface**]{.orange}
+    - [**Broad audience**]{.blue2} but more [**costly**]{.blue2}
+
+## Serving an ML model through an API
+
+- Build an [**API**]{.orange} to [**serve**]{.orange} the model
+    - [**Interface**]{.blue2} between [**the user**]{.blue2} and the trained [**model**]{.blue2}
+
+![Source: [https://machinelearningmastery.com](https://machinelearningmastery.com/a-practical-guide-to-deploying-machine-learning-models/)](img/api-serve-ml-model.png){fig-align="center" height=350 .fragment}
+
+## APIs: formal definition
+
+> An API (*application programming interface*) is a **software interface** that allows a software or service to be "connected" to another software or service in order to exchange data and functionalities.
+>
+> [CNIL](https://www.cnil.fr/fr/definition/interface-de-programmation-dapplication-api)
+
+- A rather uninformative definition: with this definition, almost everything is more or less an API...
+
+## APIs: operational definition
+
+- An [**API**]{.orange} is a [**software contract**]{.orange} that defines:
+    - What we can [**request**]{.blue2}
+    - In what [**format**]{.blue2}
+    - What we [**get back**]{.blue2}
+
+- An [**API**]{.orange} allows two systems to communicate [**without exposing their internal implementation**]{.orange}
+
+## REST APIs
+
+- [**RESTful API**]{.orange}: an API that conforms to the [REST](https://fr.wikipedia.org/wiki/Representational_state_transfer) architectural style
+    - Relies on the [**HTTP protocol**]{.blue2}
+
+![Source: [apisec.ai](https://www.apisec.ai/blog/rest-api-and-its-significance-to-web-service-providers)](img/api-rest.png){fig-align="center" height=400 .fragment}
+
+## Examples of REST APIs
+
+- [**The client**]{.blue2}:
+    - sends [**HTTP requests**]{.blue2} (`GET`, `POST`, etc.)
+    - to a [**server**]{.blue2} reachable from a [**URL**]{.blue2}
+    - at a certain [**endpoint**]{.blue2} that exposes the [**service**]{.blue2}
+
+. . .
+
+Example: [https://api-adresse.data.gouv.fr/search/?q=comédie&type=street](https://api-adresse.data.gouv.fr/search/?q=comédie&type=street)
+
+- The [**server**]{.blue2} returns a [**response**]{.blue2}: a [return code](https://restfulapi.net/http-status-codes/) and data (if there is no error), often in `JSON` format
+
+## Target architecture
+
+- Build an [**API**]{.orange} to [**serve**]{.orange} the model
+    - [**Interface**]{.blue2} between [**the user**]{.blue2} and the trained [**model**]{.blue2}
+
+. . .
+
+![](img/api-no-mlflow.png){fig-align="center" height=400}
+
+## From the local API to the deployed service
+
+- We have the tools to [**build a local API**]{.orange}
+    - [**Application code**]{.blue2} to which an [**API**]{.blue2} must be added
+    - A [**storage layer**]{.blue2} for the trained model
+    - [**Containerization**]{.blue2} to encapsulate the application
+
+- We are missing tools to make it a [**deployed and resilient service**]{.orange}
+    - A [**production environment**]{.blue2} for the deployment
+    - [**Monitoring tools**]{.blue2} to manage the load
+    - [**Automation tools**]{.blue2} for the continuous improvement of the application
+
+## Production environment
+
+- Depends essentially on the infrastructure available
+
+- [**Desired properties**]{.orange}:
+    - Adjust resources ([**scale**]{.blue2}) according to needs
+    - [**Reproducible**]{.blue2} and [**automated**]{.blue2} deployments
+    - [**Monitoring**]{.blue2} of the health of applications
+
+- Solution: use a [**container orchestrator**]{.orange}
+    - Basis of the `SSP Cloud`: [Kubernetes](https://kubernetes.io/fr/)
+
+![](img/kubernetes-logo.png){fig-align="center" height=100 .fragment}
+
+## How Kubernetes works
+
+- [**Infrastructure As Code approach**]{.orange}: we declare the [**desired state of the deployment**]{.blue2}, and `Kubernetes` continuously ensures that it matches the [**actual state**]{.blue2}
+
+![Source: [DBA Consulting Blog](https://drsalbertspijkers.blogspot.com/2017/06/red-hat-openshift-and-orchestrating.html)](img/kubernetes-archi.png){fig-align="center" height=400 .fragment}
+
+## The CI/CD approach
+
+- [**Continuous integration**]{.orange} (CI): each commit triggers a "[**test, build and release**]{.blue2}" process
+    - `GitHub` {{< fa brands github >}}: [GitHub Actions](https://github.com/features/actions)
+    - `GitLab` {{< fa brands gitlab >}}: [GitLab CI/CD](https://docs.gitlab.com/ee/ci/)
+
+- [**Continuous deployment**]{.orange} (CD): new [**releases**]{.blue2} are automatically deployed
+    - On the `SSP Cloud`: [ArgoCD](https://argo-cd.readthedocs.io/en/stable/)
+
+## CI: implementation
+
+- [**Principle**]{.orange}: commit -> execution of a series of steps
+    - Script executed on a VM: [***runner***]{.blue2}
+    - Provision of an *output*: [***artifact***]{.blue2}
+
+- [**Multiple possible outputs**]{.orange}
+    - [Docker image](https://github.com/ensae-reproductibilite/application-correction/blob/appli19b/.github/workflows/prod.yml)
+    - [Slides](https://github.com/ensae-reproductibilite/website/blob/main/.github/workflows/publish.yaml)
+    - [Website](https://github.com/ensae-reproductibilite/website/blob/main/.github/workflows/publish.yaml)
+
+## CI: anatomy of a CI file {.scrollable}
+
+- Specification: a `.yaml` file that configures the *runner*
+    - ⚠️ Located in the `.github/workflows/` folder
+
+. . .
+
+```{.yaml filename=".github/workflows/ci.yaml"}
+name: Build Docker image
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ensae-reproductibilite/api-titanic
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+```
+
+## CI/CD: implementation on `Kubernetes`
+
+![](img/ci-cd.png){fig-align="center" height=300}
+
+## Conclusion
+
+- We have built a [**reproducible**]{.orange} and [**automated**]{.orange} pipeline
+
+![Source: [ibm.com](https://public.dhe.ibm.com/software/data/sw-library/analytics/data-science-lifecycle/#model-implementation)](img/exploration-production.png){fig-align="center" height=250 .fragment}
+
+- How to take into account the [**specificities of ML**]{.orange}?
+    - [**MLOps approach**]{.blue2}
+
+
+# Application
+
+## Putting into production
+
+- Instructions on the [course website](https://ensae-reproductibilite.github.io/website/chapters/application.html)
+    - Part :four: : [**automating**]{.blue2} the delivery of an application with [**continuous integration**]{.blue2}
+    - Part :five: : [**deploying**]{.blue2} an application and [**industrializing**]{.blue2} it
