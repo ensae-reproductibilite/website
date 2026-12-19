@@ -1,30 +1,3 @@
-# Agent instructions
-
-These rules apply to every coding agent working in this repository, Claude and opencode alike.
-
-## Merge to dev, not main
-
-Never merge to `main` until a new release is minted. Work happens in branches. When a line of work is complete, merge its branch into `dev`. Release `dev` from worktree when finished: humain should be able to swith to dev if needed.
-
-## Do not co-sign commits
-
-Never add a `Co-Authored-By` trailer or any other agent attribution (such as "Generated with ...") to commit messages, merge requests or pull requests. Commits are authored by the user alone.
-
-## Work in a git worktree
-
-Never edit code in the main checkout. Every code change happens in a git worktree on its own branch, created with `git worktree add` (or the agent's built-in worktree isolation). This includes subagents: each one gets its own worktree so parallel work never collides. Never use `git stash` to move work around; use a worktree or `git diff`.
-
-## Orchestrate, do not implement
-
-The main agent plans, delegates, reviews and verifies. It does not write the first draft of the code.
-
-1. **Split the work.** Break the task into independent pieces with clear file boundaries and a precise brief for each: what to change, where, and what done looks like.
-2. **Implement with cheap subagents in parallel.** Hand each piece to a subagent on the cheapest capable model (Haiku under Claude, the smallest mini model under Codex). Launch independent pieces at the same time, each in its own worktree.
-3. **Review centrally.** When the subagents finish, the main agent reads every diff itself: correctness, consistency across pieces, and fit with the surrounding code. Merge the pieces together only after this review.
-4. **Run checks centrally.** Only after review does the main agent run tests, builds, linters and type checks, once, on the combined result.
-5. **Delegate fixes.** Problems found in review or checks go back to cheap subagents with a specific brief, again in parallel where possible. Repeat review and checks.
-6. **Fix it yourself only at the very end.** The main agent edits code directly only for the last small corrections, once delegation has stopped paying off.
-
 # Project: course on putting data science projects into production
 
 ## What this repository is
@@ -61,8 +34,16 @@ Rules across these repositories:
 - **Keep the instructions and the corrections in sync.** A change to the instructions of a step usually requires a change to its correction in `application-correction-admin`, and the other way round. Report both sides, even if you only touch one.
 - **Worktrees per repository.** The worktree rule above applies in each sibling repository: create the worktree inside the repository you are changing.
 
+## Slides
+
+The lecture slides (reveal.js) live in `slides/`, part of the website Quarto project (their reveal.js extensions sit in the root `_extensions/`). They exist in French (`slides/index.qmd`, `sections/`) and English (`slides/index-en.qmd`, `sections/en/`), and are rendered with the website: the `fr` profile renders the French deck to `/website/slides/`, the `en` profile the English one to `/website/en/slides/`. A change to one language must be made in the other, or flagged as untranslated. Each chapter embeds its section of the slides in an iframe whose anchor (`#/section-title`) must match a slide title in `slides/sections/`. When you change a chapter's content, check that the matching slides (`slides/sections/*.qmd`) stay consistent, and the other way round.
+
 ## Working on the website
 
 - The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks. A change to the content in one language must be made in the other, or flagged as untranslated.
 - Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
-- Check a change by rendering it: `quarto render --profile fr` and `quarto render --profile en` (or `./preview.sh` locally). Report rendering errors and warnings that come from the change.
+- Check a change by rendering it: `quarto render --profile fr` and `quarto render --profile en` (or `./scripts/preview.sh` locally). Report rendering errors and warnings that come from the change.
+
+# Various rules
+
+- "Bonnes pratiques" should be translated "Best practices" in english
