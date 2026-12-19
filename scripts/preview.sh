@@ -1,3 +1,2 @@
 #!/bin/bash
-quarto render --profile dev
-quarto preview
+uv run quarto render --cache && uv run quarto preview
