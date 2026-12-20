@@ -37,7 +37,7 @@ rend les **aller-retours entre les phases d'expérimentation et de production** 
 
 L'approche _MLOps_ s'est construite sur les bases de l'approche _DevOps_. En cela, on peut considérer qu'il s'agit simplement d'une extension de l'approche _DevOps_, développée pour répondre aux défis spécifiques liés à la gestion du cycle de vie des modèles de machine learning. Le MLOps intègre les principes de collaboration et d'automatisation propres au _DevOps_, mais prend également en compte tous les aspects liés aux données et aux modèles de machine learning.
 
-![](/mlops.png){fig-align="center"}
+![](/static/mlops.png){fig-align="center"}
 
 <details>
 <summary>
@@ -125,7 +125,7 @@ L'idée est de créer des processus indépendants, chacun liés à une combinais
 
 Il existe un moteur de workflow populaire pour orchestrer des tâches parallèles sur un cluster Kubernetes : [Argo Workflow](https://github.com/argoproj/argo-workflows). Le principe est de définir un *workflow* dans lequel chaque étape correspond à un conteneur contenant uniquement ce qui est strictement nécessaire à l'exécution de cette étape. Ainsi, on s'approche de la perfection en ce qui concerne la reproductibilité, car on maîtrise totalement les installations nécessaires à l'exécution de notre entraînement. Un *workflow* à plusieurs étapes peut ainsi être modélisé comme un graphe acyclique orienté, et l'exemple ci-dessous représente un cas d'optimisation d'hyperparamètres :
 
-![Workflow d'optimisation d'hyperparamètres en parallèle](/dag-argo-workflow.png){fig-align="center"}
+![Workflow d'optimisation d'hyperparamètres en parallèle](/static/dag-argo-workflow.png){fig-align="center"}
 
 Cette approche permet d'exécuter facilement en parallèle des tâches intensives en calcul de manière totalement reproductible. Évidemment, l'utilisation de tels workflows ne se limite pas à l'optimisation d'hyperparamètres mais peut également être utilisée pour le preprocessing de données, la création de pipelines d'ETL, etc. D'ailleurs, à l'origine, ces outils ont été pensé pour ces tâches et permettent
 ainsi de définir un processus de données comme un ensemble de transformations sous la forme de diagramme acyclique dirigé (DAG).
@@ -151,7 +151,7 @@ Dans le cadre de ce cours, nous avons choisi d'utiliser une API REST pour mettre
 
 L'exposition d'un modèle de machine learning peut être résumée par le schéma suivant :
 
-![Exposer un modèle de ML via une API](/API-diag.png){fig-align="center"}
+![Exposer un modèle de ML via une API](/static/API-diag.png){fig-align="center"}
 
 
 Comme le montre le schéma, l'API est exécutée dans un conteneur afin de garantir un environnement totalement autonome et isolé. Seules les dépendances nécessaires à l'exécution du modèle et au fonctionnement de l'API ne sont intégrées à ce conteneur. Travailler avec des *images docker* légères présente plusieurs avantages. Tout d'abord, créer une image ne contenant que le strict nécessaire au fonctionnement de votre application permet justement de savoir ce qui est absolument indispensable et ce qui est superflu. De plus, plus votre image est légère, plus son temps de téléchargement depuis votre Hub d'images (e.g. *Dockerhub*) sera rapide à chaque création de conteneur de votre application. Les conteneurs ont l'avantage d'être totalement portables et offrent la possibilité de mettre à l'échelle votre application de manière simple et efficace. Par exemple, si l'on imagine que vous avez déployé votre modèle et que vous souhaitez le requêter un grand nombre de fois dans un laps de temps court, il est alors préférable de créer plusieurs instances de votre application pour que les calculs puissent être effectués en parallèle. L'avantage de procéder de cette manière est qu'une fois qu'on a créé l'image sous-jacente à notre application, il est ensuite très simple de créer une multitude de conteneurs (*replicas*) toutes basées sur l'image en question.
@@ -180,7 +180,7 @@ Il est bon de noter que MLflow permet également de déployer directement un mod
 Une fois la modélisation réalisée, le modèle entraîné, optimisé et mis à disposition des utilisateurs grâce à un déploiement sur un serveur, on peut considérer que le travail est fini. Du point de vue du *data-scientist* stricto sensu, cela peut être le cas, puisque l'on considère souvent que le domaine du *data-scientist* s'arrête à la sélection du modèle à déployer, le déploiement étant réalisé par ce qu'on appelle les *data-engineers*. Pourtant, une fois déployé dans un environnement de production, le modèle n'a pas réalisé l'intégralité de son cycle de vie. En production, le cycle de vie d'un modèle de machine learning suivant l'approche MLOps peut être schématisé de la manière suivante :
 
 
-![Source : [martinfowler.com](https://martinfowler.com)](/ML-model-lifecycle){fig-align="center" #fig-model-lifecycle}
+![Source : [martinfowler.com](https://martinfowler.com)](/static/ML-model-lifecycle.png){fig-align="center" #fig-model-lifecycle}
 
 On retrouve les différentes composantes du MLOps avec les données (DataOps), les modèles (ModelOps) et le code (DevOps). Ces composantes rendent le cycle de vie d'un modèle de machine learning complexe impliquant plusieurs parties prenantes autour du projet. En règle générale, on observe trois parties prenantes principales :
 
@@ -194,7 +194,7 @@ Il est extrêmement important de surveiller comment le modèle se comporte une f
 
 Le terme surveillance peut renvoyer à plusieurs définitions en fonction de l'équipe dans laquelle l'on se situe. Pour une personne travaillant dans l'équipe informatique, surveiller une application signifie vérifier sa validité **technique**. Elle va donc s'assurer que la latence n'est pas trop élevée, que la mémoire est suffisante ou encore que le stockage sur le disque est bien proportionné. Pour un *data-scientist* ou une personne travaillant dans l'équipe métier, ce qui va l'intéresser est la surveillance du modèle d'un point de vue **méthodologique**. Malheureusement, il n'est pas souvent évident que contrôler la performance en temps réel d'un modèle de machine learning. Il est rare que l'on connaisse la vraie valeur au moment de la prédiction du modèle (sinon on ne s'embêterait pas à construire un modèle !) et on ne peut pas vraiment savoir s'il s'est trompé ou non. Il est donc commun d'utiliser des proxies pour anticiper une potentielle dégradation de la performance de notre modèle. On distingue généralement 2 principaux types de dégradation d'un modèle de machine learning : le *data drift* et le *concept drift*.
 
-![Source : [whylabs.ai](https://whylabs.ai/)](/data-concept-drift){fig-align="center"}
+![Source : [whylabs.ai](https://whylabs.ai/)](/static/data-concept-drift.png){fig-align="center"}
 
 
 ### Data drift
@@ -239,7 +239,7 @@ Ainsi, l'approche MLOps engendre aussi des défis managériaux qui impliquent de
 
 
 
-![Gouvernance d'un projet de machine learning](/mlops_lifecycle_complete){fig-align="center"}
+![Gouvernance d'un projet de machine learning](/static/mlops_lifecycle_complete.png){fig-align="center"}
 
 
 # Implémentation de l'approche MLOps avec MLflow
@@ -278,7 +278,7 @@ Projet_ML/
 
 En plus de *packager* son projet, MLflow permet également de *packager* son modèle, **quel que soit** la librairie de machine learning sous-jacente utilisée (parmi celles [compatibles avec MLflow](https://mlflow.org/docs/latest/models.html#built-in-model-flavors), c'est-à-dire toutes les librairies que vous utilisez !). Ainsi, deux modèles entraînés avec des librairies différentes, disons PyTorch et Keras, peuvent être déployés et requêtés de la même manière grâce à cette surcouche ajoutée par MLflow.
 
-![](/mlflow-models.png){fig-align="center"}
+![](/static/mlflow-models.png){fig-align="center"}
 
 ::: {.callout-tip}
 Il est également possible de *packager* son propre modèle personnalisé ! Pour cela vous pouvez suivre le tutoriel présent dans la [documentation](https://mlflow.org/docs/latest/traditional-ml/creating-custom-pyfunc/index.html?highlight=custom%20models).
@@ -299,7 +299,7 @@ serveur sur lequel les modèles sont entraînés mais de celui où les entraîne
 sont archivés après avoir eu lieu. Au-delà de stocker seulement les poids d'un modèle,
 c'est l'ensemble de l'environnement nécessaire qui peut être retrouvé dans ce serveur.
 
-![](/tracking-server.png){fig-align="center"}
+![](/static/tracking-server.png){fig-align="center"}
 
 
 Techniquement, cela prend la forme d'une API et d'une interface utilisateur pour enregistrer les paramètres, les versions du code, les métriques ou encore les artefacts associés à un entraînement.
@@ -335,7 +335,7 @@ De manière générale, un modèle de machine learning passe par 4 stades qu'il 
 3. **En production**
 4. **Archivé**
 
-![](/mlflow-model-registry.png){fig-align="center"}
+![](/static/mlflow-model-registry.png){fig-align="center"}
 
 ## MLflow en résumé
 
