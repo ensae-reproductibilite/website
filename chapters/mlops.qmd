@@ -15,7 +15,7 @@ pour afficher les slides en plein écran.
 </summary>
 
 
-<div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre><iframe class="sourceCode yaml code-with-copy" src="https://ensae-reproductibilite.github.io/website/slides/#/mlops"></iframe></div>
+{{< slides mlops >}}
 
 </details>
 
@@ -46,7 +46,7 @@ A mettre en regard à la boucle du _DevOps_
 ![](https://ensae-reproductibilite.github.io/website/slides/img/exploration-production.png)
 </details>
 
-Le _MLOps_ implique l'**automatisation des tâches** telles que la gestion des données, le suivi des **versions des modèles**, leurs **déploiements**, ainsi que l'**évaluation continue** de la performance des modèles en production. De la même manière que le _DevOps_, le _MLOps_ met l'accent sur la collaboration étroite entre les équipes de développement et d'administration système d'une part, ainsi que les équipes de data science d'autre part. Cette collaboration est clé pour garantir une communication efficace tout au long du cycle de vie du modèle de _machine learning_ et fludifier le passage entre les étapes d'expérimentation et de passage en production.
+Le _MLOps_ implique l'**automatisation des tâches** telles que la gestion des données, le suivi des **versions des modèles**, leurs **déploiements**, ainsi que l'**évaluation continue** de la performance des modèles en production. De la même manière que le _DevOps_, le _MLOps_ met l'accent sur la collaboration étroite entre les équipes de développement et d'administration système d'une part, ainsi que les équipes de data science d'autre part. Cette collaboration est clé pour garantir une communication efficace tout au long du cycle de vie du modèle de _machine learning_ et fluidifier le passage entre les étapes d'expérimentation et de passage en production.
 
 ## Principes du MLOps
 
@@ -121,7 +121,7 @@ L'*online training* se présente comme l'antithèse du *batch training*, car il 
 Une autre spécificité des modèles de machine learning réside dans le nombre important d'hyperparamètres à optimiser, lesquels peuvent sensiblement impacter les performances du modèle. L'approche standard pour réaliser cette optimisation est ce qu'on appelle un *Grid Search*. Il s'agit simplement de lister toutes les combinaisons d'hyperparamètres à tester et d'entraîner successivement des modèles avec ces combinaisons prédéfinies. Il n'est pas difficile de comprendre que cette technique est très coûteuse en temps de calcul lorsque le nombre d'hyperparamètres à optimiser et leurs modalités à tester sont élevés. Cependant, cette optimisation est indispensable pour entraîner le meilleur modèle pour notre tâche, et si s'inspirer de la littérature est crucial pour limiter le domaine d'optimisation de nos hyperparamètres, réaliser un *Grid Search* est une étape incontournable.
 
 Ainsi, pour s'inscrire dans l'approche du MLOps, une bonne méthode est d'automatiser cette optimisation des hyperparamètres en la distribuant sur un _cluster_ lorsqu'on dispose de l'infrastructure adéquate.
-L'idée est de créer des processus indépendants, chacun liés à une combinaison de nos hyperparamètres, et d'entraîner notre modèle sur ceux-ci puis d'enregister les informations à archiver dans un environnement adéquat, par exemple dans `MLFlow`.
+L'idée est de créer des processus indépendants, chacun liés à une combinaison de nos hyperparamètres, et d'entraîner notre modèle sur ceux-ci puis d'enregistrer les informations à archiver dans un environnement adéquat, par exemple dans `MLFlow`.
 
 Il existe un moteur de workflow populaire pour orchestrer des tâches parallèles sur un cluster Kubernetes : [Argo Workflow](https://github.com/argoproj/argo-workflows). Le principe est de définir un *workflow* dans lequel chaque étape correspond à un conteneur contenant uniquement ce qui est strictement nécessaire à l'exécution de cette étape. Ainsi, on s'approche de la perfection en ce qui concerne la reproductibilité, car on maîtrise totalement les installations nécessaires à l'exécution de notre entraînement. Un *workflow* à plusieurs étapes peut ainsi être modélisé comme un graphe acyclique orienté, et l'exemple ci-dessous représente un cas d'optimisation d'hyperparamètres :
 
@@ -169,7 +169,7 @@ Pour faciliter le déploiement continu (voir [chapitre Mise en production](/chap
 Il est bon de noter que MLflow permet également de déployer directement un modèle MLflow. Vous pouvez aller regarder la [documentation](https://mlflow.org/docs/latest/deployment/index.html) si cela vous intéresse. Cette option est relativement récente et pas encore tout à fait mature mais se base sur les mêmes technologies que celles présentées dans ce cours (Kubernetes, S3, etc.). C'est pour cela que nous avons préféré détailler le développement de notre propre API en utilisant le *framework* [FastAPI](https://fastapi.tiangolo.com/), qui est devenu le standard pour le développement d'API en Python.
 
 
-- Déployer sur Kubernetes (plutot dans chap mise en prod ?)
+- Déployer sur Kubernetes (plutôt dans chap mise en prod ?)
 <!-- j'ai vu que dans les slides vous parlez de kubernetes vous pensez faut mettre un paragraphe dessus ? j'y connais R moi -->
 
 - Batch vs real-time prediction
