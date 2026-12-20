@@ -48,6 +48,8 @@ return {
     if anchor ~= '' then src = src .. '#/' .. anchor end
     return pandoc.RawBlock('html',
       '<iframe class="slides-embed" src="' .. escape(src) ..
-      '" title="' .. escape(title) .. '" loading="lazy"></iframe>')
+      '" title="' .. escape(title) .. '" loading="lazy"' ..
+      ' width="100%" style="display:block;width:100%;aspect-ratio:16/9;height:auto;"' ..
+      ' allowfullscreen></iframe>')
   end
 }
