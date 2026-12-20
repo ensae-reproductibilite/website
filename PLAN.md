@@ -33,15 +33,14 @@ Règles communes à toutes les PR : **la traduction EN est reportée** : on ne t
 Fichiers : `_quarto*.yml`, `.github/workflows/publish.yaml`, `pyproject.toml`, `static/`, `dev-scripts/`, `chapters/references.bib`, `README.md`.
 
 - [x] **#1** **[P0]** Vérifier que le profil EN construit bien `chapters/en/` (la liste `render` de `_quarto.yml` exclut `!chapters/en/`, les profils la fusionnent peut-être mal) et que `_site/en` se retrouve dans le site publié.
-- [ ] **#2** **[P1]** `publish.yaml` : `actions/checkout@v4` → version actuelle, ajouter `permissions:`, `enable-cache` sur `setup-uv`, épingler la version de Quarto, renommer le workflow (« Publish slides » publie tout le site), vérifier le `cp -rnv static/. _site/` hérité par le profil EN.
-- [ ] **#3** **[P1]** `pyproject.toml` : `requires-python >=3.14` (coût d'installation en CI), description placeholder « Add your description here », `quarto` non déclaré comme dépendance alors que la CI fait `uv run quarto`.
-- [ ] **#4** **[P2]** Images : `static/` pèse 30 Mo. `checkpoint.jpg` 6,1 Mo ; `army`, `penguin`, `whale`, `polar`, `snake`, `rocket`, `box`, `kid` de 1,4 à 2,2 Mo ; `structure.png` et `projects-architecture.png` de même taille (doublon probable) ; `minio-s3.png`, `babypython.png`. `chapters/applications/figures/rendre_public_fichier_s3.mp4` pèse 15,7 Mo (ré-encoder, `preload="none"`). `dev-scripts/compress.py` existe mais n'est pas branché.
-- [ ] **#5** **[P2]** `references.bib` : `giebler2019leveraging` non cité. Les `@v5`-like dans le texte, à mettre entre backticks (avertissements citeproc).
-- [ ] **#6** **[P2]** `conclusion.qmd` n'est inclus dans aucun deck (`slides/index*.qmd`) : intentionnel ?
-- [ ] **#7** **[P2]** Passe orthographe globale FR et EN avec un correcteur (en complément des fautes listées par chapitre).
-- [ ] **#8** **[P2]** Mécanisme commun des iframes de slides (concerne tous les chapitres) : le HTML rendu est collé dans chaque `.qmd` (bouton « Copy » parasite). Remplacer par un `<iframe>` simple ou un shortcode, avec `loading="lazy"`, `title` et URL relative plutôt que la production codée en dur. À faire une fois, avant les PR de chapitres.
-- [ ] **#9** **[P2]** `chapters/*.qmd` : texte alternatif vide `![]()` sur presque toutes les figures ; traiter chapitre par chapitre dans chaque PR.
-- [ ] **#10** Hors dépôt : `TODO.md` à mettre à jour (cases cochées trop tôt ou à reformuler, voir PR `application`).
+- [x] **#2** **[P1]** `publish.yaml` : fait : `actions/checkout@v7` (version reprise du fil rouge, non vérifiée : `gh` indisponible), `permissions: contents: write` (requis par `quarto publish gh-pages`), plus de `cp` de `static/` vers la racine : les chapitres référencent les images en `/static/nom.png` et Quarto ne copie que celles utilisées (`_site/static` passe de 30 à 12 Mo, 27 médias non référencés supprimés, `favicon: static/favicon.ico` déclaré dans `_quarto.yml`), sans dépendance entre les rendus FR et EN. Décision : pas de `enable-cache` (déjà actif par défaut sur les runners GitHub depuis `setup-uv@v6`, gain négligeable : le temps est dans le rendu Quarto). Workflow renommé ; pas d'épinglage de la version de Quarto (décision). Aussi fait : `!/chapters/en/` ajouté à `render` (les brouillons EN étaient rendus dans `_site/chapters/en`) ; chemins sans extension de `mlops.qmd` corrigés (#82), `checkpoint.lua` aligné.
+- [x] **#3** **[P1]** `pyproject.toml` : description placeholder remplacée. Décisions : `requires-python >=3.14` conservé ; `quarto` n'est pas déclaré comme dépendance (installé à part).
+- [x] **#4** **[P2]** Images (vidéo exclue : décision). Fait : `checkpoint.jpg` 6,1 Mo → 0,3 Mo (1920×1080, qualité 80) ; 11 diagrammes PNG (`API-diag`, `arrow-memory`, `datalake`, `duckdb-multisrc`, `mapreduce-hdfs`, `mlflow-models`, `mlops`, `mlops_lifecycle_complete`, `quarto`, `tracking-server`, `types-storage`) passés en palette 256 couleurs (PSNR ≥ 42 dB, comparaison visuelle sans différence) : `static/` 21,3 → 19,5 Mo. Non touchés : `minio-s3`, `berk`, `data-concept-drift`, `parquet-partitions`, `vvv` (PSNR < 42 dB) et les illustrations génératives 1024² (`army`, `penguin`, `whale`, `snake`, `rocket`, `box`, `kid`, `babypython`, `structure`, `projects-architecture`) : la quantification dégrade visiblement les dégradés, et la compression sans perte ne gagne rien. Ces illustrations, presque toutes non référencées, pèsent ~17 Mo dans le dépôt ; `structure.png` et `projects-architecture.png` sont identiques. `rendre_public_fichier_s3.mp4` (15,7 Mo) non traité.
+- [x] **#5** **[P2]** `references.bib` : vérifié : aucun `@vN` en prose (uniquement en blocs de code ou entre backticks), rien à corriger. Reste une décision : `giebler2019leveraging` n'est cité nulle part (le citer dans `big-data.qmd` à propos du _data lake_, ou le retirer).
+- [x] **#6** **[P2]** `conclusion.qmd` (`slides/sections/` FR et `en/`) : décision : on laisse tel quel, la conclusion est spécifique aux slides (pas de chapitre associé).
+- [x] **#7** **[P2]** Passe orthographe globale FR et EN avec un correcteur (en complément des fautes listées par chapitre). Fait : fautes certaines FR et EN corrigées ; mots ambigus relus et corrigés par l'utilisateur ; anglais américain retenu et appliqué aux fichiers EN existants (à respecter dans les traductions à venir). Décisions : on ignore l'orthographe rectifiée et les anglicismes.
+- [x] **#8** **[P2]** Mécanisme commun des iframes de slides : fait. Shortcode `{{< slides ancre >}}` (`_extensions/slides/`, option `title=`) : `<iframe class="slides-embed">` avec `loading="lazy"`, `title` selon le profil et URL relative à la racine du site (`../slides/#/ancre`), style dans `css/styles.css`. Les 9 chapitres FR et les 5 chapitres EN existants l'utilisent ; rendu FR vérifié (`yaml101`). Reste : le lien « cliquer ici » du bloc `<summary>` garde l'URL de production en dur ; ancres à contrôler (`git-rappels` → #22, `title-slide` dans `introduction`) ; les chapitres EN sont exclus du site, leur rendu n'a donc pas été vérifié (à faire à la traduction).
+- [x] **#10** Hors dépôt : `TODO.md` à mettre à jour (cases cochées trop tôt ou à reformuler, voir PR `application`). Fait : TODO.md supprimé, tous ses points ouverts sont dans le plan.
 
 ---
 
@@ -54,6 +53,7 @@ Fichiers : `chapters/introduction.qmd`, `chapters/en/introduction.qmd` (existe),
 - [x] **#13** **[P1]** Contenu dans les slides mais pas dans le chapitre : « mur de la production » ajouté en FR (paragraphe avec les trois sources de la slide, sans chiffres : lire les sources si l'on veut les citer) ; LLMOps annoncé comme chapitre à venir (`introduction.qmd`, section « Une ouverture à l'industrialisation ») ; renvoi vers `yaml101` ajouté dans « Faciliter la mise en production ». Décisions : pas de distinction DevOps / DataOps / MLOps ici (réservée au chapitre `deployment`), pas de « Plan de la partie » dans le chapitre. Reste : traduction EN reportée ; slides `intro-part2` (`:nine: LLMOps`) cohérentes avec l'annonce d'un chapitre à venir ; vérifier la numérotation `:six:` à `:nine:` contre `intro-part1.qmd`.
 - [x] **#14** **[P1]** Partie sur l'IA : section « Les bonnes pratiques à l'heure de l'IA générative » rédigée en FR (2 puces + paragraphe sur l'usage encouragé) et en EN (4 puces). Reste : synchroniser FR et EN (traduction reportée), renvoyer vers les chapitres concernés (tests, CI, `AGENTS.md`, secrets), ajouter le cadre d'évaluation / déclaration d'usage une fois la décision « évaluation » prise, alléger le gras du dernier paragraphe.
 - [x] **#15** **[P2]** Typos : « scientique », « résultas », « compétitifs », « s'adressent », « œuvre » corrigés. Ajouts : « en termes de », « développées », « À l'inverse / À l'instar », espaces avant `:`, guillemet fermant de la note `notenom`, `;` avant « nous avons ainsi », double espaces.
+- [ ] **#9.1** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/introduction.qmd` : aucune figure sans alt-text ; slides `introduction.qmd` (3 images `![]()`).
 
 ---
 
@@ -67,6 +67,7 @@ Fichiers : `chapters/linux101.qmd` (pas de slides dédiées, pas de version EN).
 - [ ] **#19** **[P1]** `:342-344` sortie `apt update` Debian `bullseye` ; `:301` choisir et nommer une version actuelle (`bookworm` ou `trixie`).
 - [ ] **#20** **[P1]** `:119` avertir que `rm -r` et `cp -R` sont irréversibles ; ajouter une section sur la lecture d'une commande avant de la coller (`sudo`, `rm -rf`), pertinente avec les assistants IA.
 - [ ] **#21** **[P2]** Alt-text et orthographe ; vérifier l'alignement avec la slide d'intro qui renvoie au chapitre.
+- [ ] **#9.2** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/linux101.qmd` (1 figure).
 
 ---
 
@@ -86,6 +87,7 @@ Fichiers : `chapters/git.qmd`, `slides/sections/git.qmd` et `en/` (slides EN exi
 - [ ] **#31** **[P1]** `:107-111` `Jupyter-git` → `jupyterlab-git` ; ajouter la vue Source Control de VS Code et `gh` ; `git checkout` → `git switch` / `git restore` (`:242,245,315`).
 - [ ] **#32** **[P1]** Ajouter une section « commits d'un agent » : relire le diff, petits commits atomiques, trailer `Co-authored-by`, `.gitignore` avant la première session, fichiers d'instructions (`AGENTS.md`).
 - [ ] **#33** **[P2]** Typos : `:56` « En principe… hégémonique » (« En pratique ? »), « les application », `:75` « intéragissant », `:77` « vous pouvez utilisez », `:137` « reproductiblité », `:143` « des les regénérer », `:149` « initialité », `:179` « régulièreemnt », `:252` « impacer », `:256` « réconcillier », `:264` « Rappellons », `:292` « porjet », `:298` « quite à », `:340` « contributer » et « couteuse », `:157` « ficher/dossier ».
+- [ ] **#9.3** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/git.qmd` (5 figures) ; slides `git.qmd` (1).
 
 ---
 
@@ -115,6 +117,7 @@ Fichiers : `chapters/code-quality.qmd`, `chapters/en/code-quality.qmd` (existe, 
 - [ ] **#46** **[P1]** « monades » (`:328`, EN `:223`) est un terme mal employé ; note sur R (« Python bien plus fiable que R ») exagérée.
 - [ ] **#47** **[P1]** Ajouter l'ère de l'IA : revue de diffs générés (PR petites, tests exigés, secrets), `README` / `AGENTS.md` comme documentation lue par les agents, tests comme spécification donnée à l'assistant. Nuancer « Git ne sait pas diffé les notebooks » (`jupytext`, `nbstripout`, `marimo`).
 - [ ] **#48** **[P2]** Typos : « recontre » (note FR 2), « formater » (`:244`), « guidestyle » (EN `:107`), `description-en` encore en français, « Thanks _ChatGPT_ » (EN `:257`).
+- [ ] **#9.4** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/code-quality.qmd` et EN (1 chacun).
 
 ---
 
@@ -129,6 +132,7 @@ Fichiers : `chapters/projects-architecture.qmd`, `chapters/en/projects-architect
 - [ ] **#53** **[P1]** Contenu seulement dans les slides : « chemins relatifs uniquement » (`:40`), figure `img/project-modularity.png` (2e niveau de structure). Contenu seulement dans le chapitre : secrets (`secrets.yaml` → variables d'environnement, `.env`, python-dotenv, coffre), tests, séparation code / données / environnement.
 - [ ] **#54** **[P1]** `.gitlab-ci.yml` écrit `gitlab-ci.yml` (point manquant).
 - [ ] **#55** **[P2]** Ajouter : un gabarit vérifié plutôt qu'un arbre généré, conventions (`pyproject.toml`, `src`, `tests/`).
+- [ ] **#9.5** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : chapitre : aucune `![]()` vide, mais vérifier les figures avec légende (alt-text = description, pas la légende) ; slides `projects-architecture.qmd` (1).
 
 ---
 
@@ -143,6 +147,7 @@ Fichiers : `chapters/big-data.qmd`, `chapters/en/big-data.qmd` (existe, restes d
 - [ ] **#60** **[P1]** Slides `:103-104` « jusqu'à 87 % moins d'espace, 34x plus rapide » sans source, absent des chapitres : citer ou retirer.
 - [ ] **#61** **[P2]** Titres : « Partie 1 » en `#`, « Partie 2 » en `##`, `## Application 3 {.smaller}` orphelin avant « Partie 3a », « Part 3a » avant « Part 3 », pas de numérotation de puces en 3a.
 - [ ] **#62** **[P2]** Typos slides FR : `:37` « Nécessiter de fixer », `:24` « A l'origine », `:28` « 80's », `:19` « Evolutions », `:41` « … » parasite.
+- [ ] **#9.6** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/big-data.qmd` et EN (1 chacun) ; slides `big-data.qmd` (7).
 
 ---
 
@@ -163,6 +168,7 @@ Fichiers : `chapters/portability.qmd` (1191 lignes), `chapters/en/portability.qm
 - [ ] **#73** **[P1]** `:207-222, :346, :450` exemples datés (Python 3.9.7 / 3.11, pip 23.x, scikit-learn 1.4, `python3.8`) ; `:114` « wheels pré-compilées des librairies système » → binaires précompilés des paquets.
 - [ ] **#74** **[P2]** `:1169` `ADD` « globalement même rôle que COPY » : préférer `COPY`. `:1176` « seconde aide-mémoire pour les commandes Linux » : ce sont des commandes Docker.
 - [ ] **#75** **[P2]** Typos : `:29` « que qu'en l'état », `:154` et `:275` titres en double, `:639` `</details>` en trop, `:767` « on ve pas », `:895` « image image », `:1171` « conteuneur », `:83` « reproductiblité », `:140` « afficionados », `:1103` « l'occurence » ; slides `:44` « Constuire », `:53` et `:84` « intepréteur » / « interpéteur », `:95` « maj », `:92` double espace, `:110` espace final.
+- [ ] **#9.7** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/portability.qmd` et EN (1 chacun) ; slides `portability.qmd` (2).
 
 ---
 
@@ -175,6 +181,7 @@ Fichiers : `chapters/deployment.qmd` (**page « en construction »**, bloc comme
 - [ ] **#78** **[P1]** Slides : clé `tags:` vide sous `push` (montrer `tags: ['v*']` ou retirer) ; les sorties « Slides » et « Site internet » de la CI pointent vers le même `publish.yaml` (`:148-149`).
 - [ ] **#79** **[P1]** Absents : secrets (hygiène, OIDC, `permissions:`), cache CI, Helm / Kustomize, séparation du dépôt GitOps, Vault.
 - [ ] **#80** **[P1]** Valider avant d'appliquer des manifestes générés (`kubeconform`, `--dry-run`) ; analyse d'images.
+- [ ] **#9.8** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/deployment.qmd` (5 figures) ; slides `deployment.qmd` (3).
 
 ---
 
@@ -190,6 +197,7 @@ Fichiers : `chapters/mlops.qmd`, `slides/sections/mlops.qmd` et `en/`. Pas de ch
 - [ ] **#86** **[P1]** Absents : outils de monitoring concrets (Evidently, Prometheus, Grafana : la slide « Comment surveiller » n'en cite aucun), options de serving (KServe, BentoML, vLLM, `mlflow models serve`), versionnement des données et des modèles (DVC), feature stores, CI pour modèles (portes de validation), LLMOps (traçage, évaluation, versionnement de prompts : MLflow GenAI, Langfuse), signature et sécurité des modèles (pickle).
 - [ ] **#87** **[P1]** Slides `:113` (FR et EN) `[martinfowler.com](martinfowler.com)` : lien relatif cassé.
 - [ ] **#88** **[P2]** `:124` « enregister ».
+- [ ] **#9.9** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/mlops.qmd` (5 figures) ; slides `mlops.qmd` (2).
 
 ---
 
@@ -245,6 +253,7 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 - [ ] **#118** **[P2]** Versions de Python hétérogènes : 3.13 (Docker, `requires-python`), `--python 3.12` (`_appli11_uv.qmd`), `python3.10` (`_appli11_venv.qmd`).
 - [ ] **#119** **[P2]** Scories : `</details>` orphelin et étapes 1 et 3 redondantes (`uv init` deux fois) dans `_appli11_uv.qmd`, notes `[^pythonversion2]`, `[^pydantic]` (`_appli4`), `[^init]` (`_appli10`) non référencées ; `_appli3.qmd` « ci-dessus 👆️ » sans exemple visible ; `_appli2.qmd:5` `ruff check` présenté comme formatter.
 - [ ] **#120** **[P2]** Typos : `_appli0.qmd:38` « ce lancer » (→ se lancer), `:47` « Clôner » ; `_appli10.qmd:11` « crée » (→ créé), `:52` « aborescence » ; « embarasser » (`_appli11_*`) ; `_appli21.qmd:93` « l'URL auquel » ; `_appli29.qmd:385` « Enregister ».
+- [ ] **#9.10** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/application.qmd` (7 figures) et `chapters/applications/_appli*.qmd` (à recenser).
 
 ---
 

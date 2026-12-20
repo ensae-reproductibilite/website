@@ -14,7 +14,7 @@ pour afficher les slides en plein écran.
 </summary>
 
 
-<div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre><iframe class="sourceCode yaml code-with-copy" src="https://ensae-reproductibilite.github.io/website/slides/#/git-rappels"></iframe></div>
+{{< slides git-rappels >}}
 
 </details>
 
@@ -37,7 +37,7 @@ Et il n'est pas rare de perdre le fil des versions de son projet lorsque l'on ga
 
 **Exemple de contrôle de version fait "à la main"**
 
-![](/fichiers_multiples.png)
+![](/static/fichiers_multiples.png)
 
 Pourtant, il existe un outil informatique puissant afin de répondre à tous ces besoins : la gestion de version (*version control system* (VCS) en anglais). Ses avantages sont incontestables et permettent de facilement :
 
@@ -70,9 +70,9 @@ Ce cours part du principe que les lecteurs sont déjà familiers avec l'utilisat
 Le graphique suivant illustre les principes fondamentaux de Git.
 
 **Git tout-en-un** ([Source](http://fabacademy.org/2021/labs/bhubaneswar/students/deepak-chaudhry/ia_PPFP.html))
-![](/gitallinone.png)
+![](/static/gitallinone.png)
 
-Lorsqu'on utilise Git, il est important de **bien distinguer ce qui se passe en local** (sur son poste, sur le serveur sur lequel on travaille...) **de ce qui se passe en *remote***, i.e. en intéragissant avec un serveur distant. Comme le montre le graphique, l'essentiel du contrôle de version se passe en réalité en local.
+Lorsqu'on utilise Git, il est important de **bien distinguer ce qui se passe en local** (sur son poste, sur le serveur sur lequel on travaille...) **de ce qui se passe en *remote***, i.e. en interagissant avec un serveur distant. Comme le montre le graphique, l'essentiel du contrôle de version se passe en réalité en local.
 
 En théorie, sur un projet individuel, il est même possible de réaliser l'ensemble du contrôle de version en mode hors-ligne. Pour cela, il suffit d'indiquer à Git le projet (dossier) que l'on souhaite versionner en utilisant la commande `git init`. Cette commande a pour effet de créer un dossier `.git` à la racine du projet, dans lequel Git va stocker tout l'historique du projet (commits, branches, etc.) et permettre de naviguer entre les versions. A cause du `.` qui préfixe son nom, ce dossier est généralement caché par défaut, ce qui n'est pas problématique dans la mesure où il n'y a jamais besoin de le parcourir ou de le modifier à la main en pratique. Retenez simplement que **c'est la présence de ce dossier `.git` qui fait qu'un dossier est considéré comme un projet Git**, et donc que vous pouvez utilisez les commandes usuelles de Git dans ce dossier à l'aide d'un terminal :
 - `git status` : affiche les modifications du projet par rapport à la version précédente ;
@@ -134,19 +134,19 @@ Enfin, la structure même de Git n'est techniquement pas faite pour le stockage 
 
 #### Pas d'informations locales
 
-Là encore en vertu du principe de séparation données / code/ environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductiblité pour les futurs utilisateurs du projet.
+Là encore en vertu du principe de séparation données / code/ environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductibilité pour les futurs utilisateurs du projet.
 
 #### Pas d'*outputs*
 
 Les *outputs* d'un projet (graphiques, publications, modèle entraîné...) n'ont pas vocation à être versionné, en vertu des différents arguments présentés ci-dessus :
 - il ne s'agit généralement pas de fichiers de type texte ;
-- le code source du projet doit dans tous les cas permettre des les regénérer à l'identique.
+- le code source du projet doit dans tous les cas permettre des les régénérer à l'identique.
 
 #### Utiliser un `.gitignore` {#gitignore}
 
 On a listé précédemment un large éventail de fichiers qui n'ont, par nature, pas vocation à être versionné. Bien entendu, faire attention à ne pas ajouter ces différents fichiers au moment de chaque `git add` serait assez pénible. Git simplifie largement cette procédure en nous donnant la possibilité de remplir un fichier `.gitignore`, situé à la racine du projet, qui spécifie l'ensemble des fichiers et types de fichiers que l'on ne souhaite pas versionner dans le cadre du projet courant.
 
-De manière générale, il y a pour chaque langage des fichiers que l'on ne souhaitera jamais versionner. Pour en tenir compte, une première bonne pratique est de choisir le `.gitignore` associé au langage du projet lors de la création du dépôt sur GitHub. Ce faisant, le projet est initialité avec un `gitignore` déjà existant et pré-rempli de chemins et de types de fichiers qui ne sont pas à versionner. Regardons un extrait du `gitignore Python` pour comprendre sa structure et son fonctionnement.
+De manière générale, il y a pour chaque langage des fichiers que l'on ne souhaitera jamais versionner. Pour en tenir compte, une première bonne pratique est de choisir le `.gitignore` associé au langage du projet lors de la création du dépôt sur GitHub. Ce faisant, le projet est initialisé avec un `gitignore` déjà existant et pré-rempli de chemins et de types de fichiers qui ne sont pas à versionner. Regardons un extrait du `gitignore Python` pour comprendre sa structure et son fonctionnement.
 
 ```{.python}
 pip-log.txt
@@ -160,7 +160,7 @@ Chaque ligne du `gitignore` spécifie un élément à ignorer du contrôle de ve
 - ligne 2 : ignore le dossier `__pycache__/` ;
 - ligne 3 : ignore tous les fichiers dont l'extension est `.log`.
 
-De nombreuses autres possiblités existent, et sont détaillées par exemple dans la [documentation de Git](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_ignoring).
+De nombreuses autres possibilités existent, et sont détaillées par exemple dans la [documentation de Git](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_ignoring).
 
 ### Messages des commits
 
@@ -176,7 +176,7 @@ De nombreuses conventions existent pour rédiger des messages de commit pertinen
 
 De manière générale, il est conseillé de réaliser des commits réguliers lorsque l'on travaille sur un projet. Une règle simple que l'on peut par exemple appliquer est la suivante : dès lors qu'un ensemble de modifications forment un tout cohérent et peuvent être résumées par un message simple, il est temps d'en faire un commit. Cette approche a de nombreux avantages :
 
-- si l'on fait suivre chaque commit d'un `push` — ce qui est conseillé en pratique — on s'assure de disposer régulièreemnt d'une copie de ses travaux, ce qui limite le risque de perte ;
+- si l'on fait suivre chaque commit d'un `push` — ce qui est conseillé en pratique — on s'assure de disposer régulièrement d'une copie de ses travaux, ce qui limite le risque de perte ;
 - il est plus facile de revenir en arrière en cas d'erreur si les commits portent sur des changements ciblés et cohérents ;
 - le processus de *review* d'une *pull request* est facilité, car les différents blocs de modification sont plus clairement séparés ;
 - dans une approche d'intégration continue — concept que l'on verra en détail dans le chapitre sur la [mise en production]({{< ref "/content/deployment.md" >}}) — faire des commits et des PR régulièrement permet de déployer de manière continue les changements en production, et donc d'obtenir les *feedbacks* des utilisateurs et d'adapter plus rapidement si besoin.
@@ -235,7 +235,7 @@ git branch  #<2>
 
 La figure suivante illustre l'effet de cette création sur l'historique Git.
 
-![](/newbranch.png)
+![](/static/newbranch.png)
 
 Désormais, deux branches (`master` et `testing`) pointent vers le même commit. Si l'on effectue à présent des commits sur la branche `testing`, on va diverger de la branche principale, ce qui permet de développer une nouvelle fonctionnalité sans risquer d'impacter `master`.
 
@@ -249,11 +249,11 @@ git checkout testing  # Changement de branche
 Switched to branch 'testing'
 ```
 
-On se situe désormais sur la branche `testing`, sur laquelle on peut laisser libre cours à sa créativité sans risquer d'impacer la branche principale du projet. Mais que se passe-t-il si, pendant que l'on développe sur `testing`, un autre membre du projet commit sur `master` ? On dit que les historiques ont divergé. La figure suivante illustre à quoi ressemble à présent l'historique du projet (et suppose que l'on est repassé sur `master`).
+On se situe désormais sur la branche `testing`, sur laquelle on peut laisser libre cours à sa créativité sans risquer d'impacter la branche principale du projet. Mais que se passe-t-il si, pendant que l'on développe sur `testing`, un autre membre du projet commit sur `master` ? On dit que les historiques ont divergé. La figure suivante illustre à quoi ressemble à présent l'historique du projet (et suppose que l'on est repassé sur `master`).
 
-![](/divergence.png)
+![](/static/divergence.png)
 
-Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La difficulté est de savoir comment réconcillier les différents changements si l'on décide que la branche `testing` doit être intégrée dans `master`. Deux situations peuvent survenir :
+Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La difficulté est de savoir comment réconcilier les différents changements si l'on décide que la branche `testing` doit être intégrée dans `master`. Deux situations peuvent survenir :
 - les modifications opérées en parallèle sur les deux branches ne concernent pas les mêmes fichiers ou les mêmes parties des fichiers. Dans ce cas, Git est capable de fusionner (*merge*) les changements automatiquement et tout se passe sans encombre ;
 - dans le cas contraire, survient un *merge conflict* : les branches ont divergé de telle sorte qu'il n'est pas possible pour Git de fusionner les changements automatiquement. Il faut alors résoudre les conflits manuellement.
 
@@ -283,13 +283,13 @@ Comme on l'a vu précédemment, si le modèle des branches de Git semble idéal 
 
 Le *GitHub Flow* est une méthode d'organisation minimaliste du travail collaboratif, qui est progressivement devenue la norme dans les projets open-source. Elle est résumée par la figure suivante, dont nous détaillons par la suite les différentes étapes.
 
-![](/ghflow.png)
+![](/static/ghflow.png)
 
 ### Définition des rôles des contributeurs
 
 Dans tout projet collaboratif, une première étape essentielle est de bien délimiter les rôles des différents contributeurs. Les différents participants au projet ont en effet généralement des rôles différents dans l'organisation, des niveaux différents de pratique de Git, etc. Il est important de refléter ces différents rôles dans l'organisation du travail collaboratif.
 
-Sur les différents hébergeurs de projets Git, cela prend la forme de rôles que l'on attribue aux différents membres du porjet. Les *mainteneurs* sont les seuls à pouvoir écrire directement sur `master`. Les *contributeurs* sont quant à eux tenus de développer sur des branches. Cela permet de protéger la branche principale, qui doit rester une version propre et jamais compromise du projet.
+Sur les différents hébergeurs de projets Git, cela prend la forme de rôles que l'on attribue aux différents membres du projet. Les *mainteneurs* sont les seuls à pouvoir écrire directement sur `master`. Les *contributeurs* sont quant à eux tenus de développer sur des branches. Cela permet de protéger la branche principale, qui doit rester une version propre et jamais compromise du projet.
 
 Notons que la possibilité de donner des rôles sur les projets GitHub n'est possible que dans le cadre d'organisations (payantes), donc dans un contexte professionnel ou de projets open-source d'une certaine ampleur. Pour des petits projets, il est nécessaire de s'astreindre à une certaine rigueur individuelle pour respecter cette organisation.
 
@@ -337,7 +337,7 @@ La manière la plus simple de contribuer à un projet open-source est d'ouvrir u
 - rapports d'expérience
 - etc.
 
-Les *issues* sont une manière très peu couteuse de contributer à un projet, mais leur importance est capitale, dans la mesure où il est impossible pour les développeurs d'un projet de penser en amont à toutes les utilisations possibles et donc tous les bugs possibles d'une application.
+Les *issues* sont une manière très peu coûteuse de contribuer à un projet, mais leur importance est capitale, dans la mesure où il est impossible pour les développeurs d'un projet de penser en amont à toutes les utilisations possibles et donc tous les bugs possibles d'une application.
 
 ## Proposer une *pull request*
 
