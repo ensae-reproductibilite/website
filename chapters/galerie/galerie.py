@@ -1,7 +1,7 @@
 """Génère la liste des projets de la galerie depuis chapters/galerie/projets.yml.
 
 À lancer manuellement après toute modification de projets.yml :
-    uv run python scripts/galerie.py
+    uv run python chapters/galerie/galerie.py
 Écrit un fichier plat, utilisable comme `contents` d'un listing, sans le
 réécrire si rien n'a changé.
 """
@@ -15,9 +15,10 @@ import yaml
 
 PARCOURS = ["MLOps", "Dashboard / app", "Big data", "Publication"]
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
-HEADER = "# Fichier généré par scripts/galerie.py depuis projets.yml : ne pas éditer.\n"
+HEADER = "# Fichier généré par chapters/galerie/galerie.py depuis projets.yml : ne pas éditer.\n"
 
-ROOT = Path(os.environ.get("QUARTO_PROJECT_DIR") or Path(__file__).resolve().parent.parent)
+# Le script vit dans chapters/galerie/ : trois niveaux au-dessus de __file__ pour atteindre la racine
+ROOT = Path(os.environ.get("QUARTO_PROJECT_DIR") or Path(__file__).resolve().parent.parent.parent)
 SOURCE = ROOT / "chapters" / "galerie" / "projets.yml"
 TARGET = ROOT / "chapters" / "galerie" / "projets-listing.yml"
 
