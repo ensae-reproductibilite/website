@@ -19,12 +19,12 @@ Légende : **[P0]** faux ou cassé, **[P1]** périmé ou incohérent, **[P2]** f
 
 1. `infra` (CI, build) : rend les rendus fiables pour toutes les autres PR.
 2. `portability` (outillage `uv`, Dockerfile) : le reste du cours doit s'y aligner.
-3. `code-quality`, `projects-architecture`, puis `git`, `yaml101`, `linux101`, `introduction`.
+3. `code-quality`, `projects-architecture`, puis `git`, `yaml101`, `linux101`, `introduction`, puis `agentic-coding` (nouveau chapitre, cf. ci-dessous : s'appuie sur `git`, `code-quality` et `projects-architecture`).
 4. `big-data`, `deployment`, `mlops`.
 5. `application` (fil rouge), en dernier côté FR, car il dépend des choix des chapitres précédents et des corrections.
 6. `parcours` (à refondre avec la décision « évaluation »), puis `evaluation`, `galerie`.
 
-Règles communes à toutes les PR : **la traduction EN est reportée** : on ne traduit rien tant que les mises à jour du FR ne sont pas terminées, puis on retraduit tout d'un coup (les corrections de fond sont donc faites en FR uniquement) ; la slide FR associée (`slides/sections/X.qmd`) reste cohérente avec le chapitre ; toute modification d'une étape du fil rouge est reportée dans `application-correction-admin` (demander avant de toucher aux dépôts frères ou aux tags).
+Règles communes à toutes les PR : **la traduction EN est reportée** (consigne réaffirmée par l'utilisateur) : on ne traduit rien, **y compris les slides**, tant que les mises à jour du FR ne sont pas terminées, puis on retraduit tout d'un coup (les corrections de fond sont donc faites en FR uniquement) ; la slide FR associée (`slides/sections/X.qmd`) reste cohérente avec le chapitre ; toute modification d'une étape du fil rouge est reportée dans `application-correction-admin` (demander avant de toucher aux dépôts frères ou aux tags).
 
 ---
 
@@ -52,8 +52,12 @@ Fichiers : `chapters/introduction.qmd`, `chapters/en/introduction.qmd` (existe),
 - [x] **#12** **[P0]** `slides/sections/introduction.qmd:91` et EN : lien `chapters/linux-101.html` → `linux101.html`.
 - [x] **#13** **[P1]** Contenu dans les slides mais pas dans le chapitre : « mur de la production » ajouté en FR (paragraphe avec les trois sources de la slide, sans chiffres : lire les sources si l'on veut les citer) ; LLMOps annoncé comme chapitre à venir (`introduction.qmd`, section « Une ouverture à l'industrialisation ») ; renvoi vers `yaml101` ajouté dans « Faciliter la mise en production ». Décisions : pas de distinction DevOps / DataOps / MLOps ici (réservée au chapitre `deployment`), pas de « Plan de la partie » dans le chapitre. Reste : traduction EN reportée ; slides `intro-part2` (`:nine: LLMOps`) cohérentes avec l'annonce d'un chapitre à venir ; vérifier la numérotation `:six:` à `:nine:` contre `intro-part1.qmd`.
 - [x] **#14** **[P1]** Partie sur l'IA : section « Les bonnes pratiques à l'heure de l'IA générative » rédigée en FR (2 puces + paragraphe sur l'usage encouragé) et en EN (4 puces). Reste : synchroniser FR et EN (traduction reportée), renvoyer vers les chapitres concernés (tests, CI, `AGENTS.md`, secrets), ajouter le cadre d'évaluation / déclaration d'usage une fois la décision « évaluation » prise, alléger le gras du dernier paragraphe.
+- [x] **#14.1** **[P1]** Slide « Les bonnes pratiques à l'ère de l'IA » dans `slides/sections/introduction.qmd` (FR uniquement, après « Pourquoi s'intéresser aux bonnes pratiques ? ») : reprise de la section #14 du chapitre, avec encart `callout-important` « Utilisation de l'IA dans le cadre de ce cours » (usage encouragé à condition de pouvoir justifier les choix). Announcement du futur chapitre « Bonnes pratiques et codage agentique » dans la slide « Contenu du cours » (voir PR `agentic-coding`). **Traduction EN reportée** : à répercuter dans `slides/sections/en/introduction.qmd` lors de la retraduction globale.
+- [x] **#14.2** **[P1]** « Mur de la production » : callout-note ajouté puis **retiré par l'utilisateur**, remplacé sur la slide « La notion de mise en production » par la figure `exploration-production.png` (source ibm.com, incrémentale) — le concept reste documenté dans le chapitre. Reste à faire (discuté, non tranché) : QR codes sur la slide « Ressources », socle minimal dans les slides, harmonisation de la slide Évaluation FR/EN/chapitre.
+- [x] **#14.3** **[P2]** Rework des slides d'intro (FR uniquement, traduction EN reportée) : toutes les slides en `.smaller` (intercalaires compris) ; diagramme de Venn `static/venn_data_positions.png` (source mrmint.fr) en colonne droite de « Pourquoi s'intéresser aux bonnes pratiques ? » ; logo Onyxia Datalab complet reconstruit (`static/onyxia-datalab-logo.png` : icône officielle du dépôt onyxia-web + Work Sans Bold instanciée à 700, fond transparent, variante claire navy/orange, mots alignés sur la ligne de base) cliquable vers onyxia.sh en fin de « Modalités pédagogiques » ; iframe de la page d'accueil (`../index.html`, same-origin, pas de récursion) en bas de la slide « Ressources » ; ajouts utilisateur : puce `llm-as-a-service` (llm.lab.sspcloud.fr), callout « honnêteté / contribution de l'IA » sur « Evaluation », item `:six:` codage agentique dans le « Plan de la partie » (cohérent avec la PR `agentic-coding`).
+- [x] **#14.4** **[P2]** Fautes corrigées dans `slides/sections/introduction.qmd` (relecture) : « Qu'est-ce qu'un » (`:13`), « deviennent essentiels » (`:70`), « dès le début du projet » (`:78`), « Évaluation » (`:140`, ancre de slide passée de `evaluation` à `évaluation` — aucune référence à l'ancienne ancre dans le dépôt), « au fil des besoins » (`:29`), « data scientist » harmonisé (`:47`), « Sera valorisée l'honnêteté sur : » (`:158`), « méritent d'être enseignées » (`:9`), « Plateforme LLM-as-a-service » (`:132`), « mise en œuvre » (`:25`), alt-text ajouté sur `sexiest-job.png` (`:15`, couverture Harvard Business Review). Placeholder email `:11` (`<prenom>.<nom>@insee.fr`) : **reporté à la retraduction EN finale** (décision utilisateur), la version EN liste déjà les trois adresses.
 - [x] **#15** **[P2]** Typos : « scientique », « résultas », « compétitifs », « s'adressent », « œuvre » corrigés. Ajouts : « en termes de », « développées », « À l'inverse / À l'instar », espaces avant `:`, guillemet fermant de la note `notenom`, `;` avant « nous avons ainsi », double espaces.
-- [ ] **#9.1** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/introduction.qmd` : aucune figure sans alt-text ; slides `introduction.qmd` (3 images `![]()`).
+- [x] **#9.1** **[P2]** Texte alternatif : fait pour l'introduction — `chapters/introduction.qmd` : aucune figure sans alt-text ; slides `introduction.qmd` : alt-text ajouté sur `sexiest-job.png` (couverture Harvard Business Review), les autres figures ont une légende « Source : … » ou un `fig-alt` (logo Onyxia).
 
 ---
 
@@ -133,6 +137,19 @@ Fichiers : `chapters/projects-architecture.qmd`, `chapters/en/projects-architect
 - [ ] **#54** **[P1]** `.gitlab-ci.yml` écrit `gitlab-ci.yml` (point manquant).
 - [ ] **#55** **[P2]** Ajouter : un gabarit vérifié plutôt qu'un arbre généré, conventions (`pyproject.toml`, `src`, `tests/`).
 - [ ] **#9.5** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : chapitre : aucune `![]()` vide, mais vérifier les figures avec légende (alt-text = description, pas la légende) ; slides `projects-architecture.qmd` (1).
+
+---
+
+## PR `agentic-coding` : nouveau chapitre « Bonnes pratiques et codage agentique » (à construire)
+
+Chapitre annoncé dans les slides (`slides/sections/introduction.qmd`, slide « Contenu du cours » : « Bonnes pratiques et [**codage agentique**]{.blue2} (nouveauté 2026-2027 :sparkle:) ») mais pas encore écrit. S'insère dans la partie « bonnes pratiques de développement », après `git`, `code-quality` et `projects-architecture` dont il réutilise les notions.
+
+Fichiers : `chapters/agentic-coding.qmd` (à créer, **nom à trancher**), `slides/sections/agentic-coding.qmd` (à créer), `_quarto-fr.yml` (navbar), `slides/index.qmd` (include), `chapters/introduction.qmd` (renvoi). Traduction EN reportée (règle commune).
+
+- [ ] **#129** **[P0]** Rédiger le chapitre FR à partir de la section « Les bonnes pratiques à l'heure de l'IA générative » de `chapters/introduction.qmd` et de la slide « Les bonnes pratiques à l'ère de l'IA » (qui contient déjà un encart « Utilisation de l'IA dans le cadre de ce cours »). Contenu possible : fichiers d'instructions (`AGENTS.md`) pour encoder les conventions en amont ; revue de code généré (relire le diff, petits commits atomiques, trailer `Co-authored-by`) ; tests comme spécification donnée à l'agent ; hygiène des secrets et `.gitignore` avant la première session ; limites (code non maîtrisé, hallucinations) et rôle d'interface renforcé du *data scientist*.
+- [ ] **#130** **[P1]** Créer les slides associées (`slides/sections/agentic-coding.qmd`), les inclure dans `slides/index.qmd`, ajouter le chapitre à la navbar de `_quarto-fr.yml`, et ajouter un renvoi depuis `chapters/introduction.qmd` (section IA générative) ainsi qu'un lien dans la slide « Contenu du cours » (comme les autres chapitres).
+- [ ] **#131** **[P1]** Articuler avec les items existants qui préparent le sujet : #32 (commits d'un agent, `AGENTS.md` — PR `git`), #47 (ère de l'IA — PR `code-quality`), #105 (robustesse à l'IA du fil rouge), et avec la décision n° 1 (politique d'usage de l'IA dans l'évaluation : aligner l'encart de la slide d'intro et le chapitre `evaluation.qmd`).
+- [ ] **#132** **[P2]** Traduction EN reportée (règle commune) : chapitre, slides, navbar `_quarto-en.yml`.
 
 ---
 
@@ -259,7 +276,7 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 
 ## PR `parcours`
 
-Fichiers : `chapters/evaluation.qmd`, `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`, slides `introduction.qmd:194-199` et `en/`, `chapters/introduction.qmd` (section « Modalités pratiques »). **Les parcours doivent être complètement revisités** ; à traiter avec l'utilisateur, après la décision n° 1 (évaluation) et avant les PR `evaluation` et `galerie`, qui en dépendent.
+Fichiers : `chapters/evaluation.qmd`, `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/galerie/galerie.ejs`, slides `introduction.qmd:194-199` et `en/`, `chapters/introduction.qmd` (section « Modalités pratiques »). **Les parcours doivent être complètement revisités** ; à traiter avec l'utilisateur, après la décision n° 1 (évaluation) et avant les PR `evaluation` et `galerie`, qui en dépendent.
 
 - [ ] **#121** **[P0]** Redéfinir l'ensemble des parcours (nombre, contenu, objectifs) : 4 dans les slides, 3 dans `evaluation.qmd` et `galerie.qmd`, 4 dans `projets.yml` (parcours « Publication »).
 - [ ] **#122** **[P0]** Aligner partout une fois la refonte faite : slides FR et EN, chapitre `introduction`, `evaluation.qmd`, `galerie.qmd`, `projets.yml` et le script de galerie.
@@ -280,6 +297,6 @@ Fichiers : `chapters/evaluation.qmd` (FR seulement), slides `introduction.qmd:19
 
 ## PR `galerie`
 
-Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`.
+Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/galerie/galerie.ejs`.
 
 - [ ] **#128** **[P2]** Relire les liens de la galerie (non vérifiés par l'audit).
