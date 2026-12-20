@@ -22,7 +22,7 @@ Légende : **[P0]** faux ou cassé, **[P1]** périmé ou incohérent, **[P2]** f
 3. `code-quality`, `projects-architecture`, puis `git`, `yaml101`, `linux101`, `introduction`.
 4. `big-data`, `deployment`, `mlops`.
 5. `application` (fil rouge), en dernier côté FR, car il dépend des choix des chapitres précédents et des corrections.
-6. `evaluation`, `galerie`.
+6. `parcours` (à refondre avec la décision « évaluation »), puis `evaluation`, `galerie`.
 
 Règles communes à toutes les PR : **la traduction EN est reportée** : on ne traduit rien tant que les mises à jour du FR ne sont pas terminées, puis on retraduit tout d'un coup (les corrections de fond sont donc faites en FR uniquement) ; la slide FR associée (`slides/sections/X.qmd`) reste cohérente avec le chapitre ; toute modification d'une étape du fil rouge est reportée dans `application-correction-admin` (demander avant de toucher aux dépôts frères ou aux tags).
 
@@ -49,7 +49,6 @@ Fichiers : `_quarto*.yml`, `.github/workflows/publish.yaml`, `pyproject.toml`, `
 
 Fichiers : `chapters/introduction.qmd`, `chapters/en/introduction.qmd` (existe), `slides/sections/{intro-part1,intro-part2,introduction}.qmd` et `en/`.
 
-- [ ] **[P0]** Nombre de parcours incohérent : 4 dans les slides (`introduction.qmd:194`, EN `:147-152`), 3 dans `evaluation.qmd` et `galerie.qmd`. Trancher puis corriger partout (parcours « Publication » dans `projets.yml`).
 - [x] **[P0]** `chapters/introduction.qmd:245`, EN `:165` : lien vers `/chapters/` au lieu de `/chapters/application.qmd` (corrigé en FR et EN ; les liens `.html` du chapitre EN sont aussi passés en `.qmd`).
 - [x] **[P0]** `slides/sections/introduction.qmd:91` et EN : lien `chapters/linux-101.html` → `linux101.html`.
 - [x] **[P1]** Contenu dans les slides mais pas dans le chapitre : « mur de la production » ajouté en FR (paragraphe avec les trois sources de la slide, sans chiffres : lire les sources si l'on veut les citer) ; LLMOps annoncé comme chapitre à venir (`introduction.qmd`, section « Une ouverture à l'industrialisation ») ; renvoi vers `yaml101` ajouté dans « Faciliter la mise en production ». Décisions : pas de distinction DevOps / DataOps / MLOps ici (réservée au chapitre `deployment`), pas de « Plan de la partie » dans le chapitre. Reste : traduction EN reportée ; slides `intro-part2` (`:nine: LLMOps`) cohérentes avec l'annonce d'un chapitre à venir ; vérifier la numérotation `:six:` à `:nine:` contre `intro-part1.qmd`.
@@ -249,11 +248,21 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 
 ---
 
+## PR `parcours`
+
+Fichiers : `chapters/evaluation.qmd`, `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`, slides `introduction.qmd:194-199` et `en/`, `chapters/introduction.qmd` (section « Modalités pratiques »). **Les parcours doivent être complètement revisités** ; à traiter avec l'utilisateur, après la décision n° 1 (évaluation) et avant les PR `evaluation` et `galerie`, qui en dépendent.
+
+- [ ] **[P0]** Redéfinir l'ensemble des parcours (nombre, contenu, objectifs) : 4 dans les slides, 3 dans `evaluation.qmd` et `galerie.qmd`, 4 dans `projets.yml` (parcours « Publication »).
+- [ ] **[P0]** Aligner partout une fois la refonte faite : slides FR et EN, chapitre `introduction`, `evaluation.qmd`, `galerie.qmd`, `projets.yml` et le script de galerie.
+- [ ] **[P1]** Articuler les parcours avec la décision « évaluation » (soutenance, politique d'usage de l'IA, revue de code) et avec les chapitres révisés (`uv`, Ruff, etc.).
+- [ ] **[P1]** Traduction EN reportée, comme pour les autres PR.
+
+---
+
 ## PR `evaluation`
 
 Fichiers : `chapters/evaluation.qmd` (FR seulement), slides `introduction.qmd:194-199`.
 
-- [ ] **[P0]** Nombre de parcours (voir PR `introduction`) et parcours « Publication » absent.
 - [ ] **[P0]** `:106` et `:111` se contredisent (« idéalement un projet d'un cours précédent » vs données qui ne doivent pas venir d'un cours précédent).
 - [ ] **[P1]** `:123,125,128` `requirements.txt` / `environment.yml`, « linter et/ou formatter », `cookiecutter` : aligner sur `pyproject.toml` + `uv`, Ruff, et sur ce qu'enseignent les chapitres révisés.
 - [ ] **[P1]** Soutenance orale (slides `:197-199`) absente du chapitre ; **politique d'usage de l'IA** à écrire (autorisé, à déclarer, ce que vérifie la soutenance) ; trancher la revue de code (décision n° 1).
@@ -264,5 +273,4 @@ Fichiers : `chapters/evaluation.qmd` (FR seulement), slides `introduction.qmd:19
 
 Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`.
 
-- [ ] **[P0]** `:70` liste 3 parcours alors que `projets.yml` en a un 4e (« Publication ») : aligner (voir PR `introduction`).
 - [ ] **[P2]** Relire les liens de la galerie (non vérifiés par l'audit).
