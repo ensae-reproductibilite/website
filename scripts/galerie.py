@@ -1,7 +1,9 @@
 """Génère la liste des projets de la galerie depuis chapters/galerie/projets.yml.
 
-Lancé par Quarto avant chaque rendu (pre-render). Écrit un fichier plat,
-utilisable comme `contents` d'un listing, sans le réécrire si rien n'a changé.
+À lancer manuellement après toute modification de projets.yml :
+    uv run python scripts/galerie.py
+Écrit un fichier plat, utilisable comme `contents` d'un listing, sans le
+réécrire si rien n'a changé.
 """
 
 import os

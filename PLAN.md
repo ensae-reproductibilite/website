@@ -259,7 +259,7 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 
 ## PR `parcours`
 
-Fichiers : `chapters/evaluation.qmd`, `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`, slides `introduction.qmd:194-199` et `en/`, `chapters/introduction.qmd` (section « Modalités pratiques »). **Les parcours doivent être complètement revisités** ; à traiter avec l'utilisateur, après la décision n° 1 (évaluation) et avant les PR `evaluation` et `galerie`, qui en dépendent.
+Fichiers : `chapters/evaluation.qmd`, `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/galerie/galerie.ejs`, slides `introduction.qmd:194-199` et `en/`, `chapters/introduction.qmd` (section « Modalités pratiques »). **Les parcours doivent être complètement revisités** ; à traiter avec l'utilisateur, après la décision n° 1 (évaluation) et avant les PR `evaluation` et `galerie`, qui en dépendent.
 
 - [ ] **#121** **[P0]** Redéfinir l'ensemble des parcours (nombre, contenu, objectifs) : 4 dans les slides, 3 dans `evaluation.qmd` et `galerie.qmd`, 4 dans `projets.yml` (parcours « Publication »).
 - [ ] **#122** **[P0]** Aligner partout une fois la refonte faite : slides FR et EN, chapitre `introduction`, `evaluation.qmd`, `galerie.qmd`, `projets.yml` et le script de galerie.
@@ -280,6 +280,6 @@ Fichiers : `chapters/evaluation.qmd` (FR seulement), slides `introduction.qmd:19
 
 ## PR `galerie`
 
-Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/gallery.ejs`.
+Fichiers : `chapters/galerie.qmd`, `chapters/galerie/projets.yml`, `scripts/galerie.py`, `chapters/galerie/galerie.ejs`.
 
 - [ ] **#128** **[P2]** Relire les liens de la galerie (non vérifiés par l'audit).
