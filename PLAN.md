@@ -120,16 +120,20 @@ Fichiers : `chapters/yaml101.qmd`, `slides/sections/yaml101.qmd` et `en/`.
 
 Fichiers : `chapters/code-quality.qmd`, `chapters/en/code-quality.qmd` (existe, 390 lignes vs 719), `slides/sections/code-quality.qmd` et `en/`.
 
-- [ ] **#40** **[P0]** `:83`, EN `:61` URL tidyverse tronquée (`/googl`).
-- [ ] **#41** **[P0]** `:502`, EN `:328` indice « colonnes `e` et `g` » alors que le jeu n'a que a–f.
-- [ ] **#42** **[P0]** ~`:662` `def calcul_moyenne(...) -> pd.DataFrame` renvoie un scalaire : `-> float`.
-- [ ] **#43** **[P1]** Outillage : remplacer Pylint + Black (`pip install pylint`, `:213-256` et slides `:30-36`) par Ruff (`uv add --dev ruff`, `ruff check`, `ruff format`) ; Pylint en option. Le chapitre décrit mal Ruff (« intègre des diagnostics à Black »). Ajouter pre-commit, CI et (selon la décision) un vérificateur de types. La section sur les type hints s'arrête à « indicatif ».
-- [ ] **#44** **[P1]** Notes sur les environnements (`:340-344`, EN `:221`) : uniquement `requirements.txt` et conda ; aligner sur `pyproject.toml` + `uv` (voir PR `portability`).
-- [ ] **#45** **[P1]** `fix_missing` modifie son entrée et `df['a'] = fix_missing(df['a'])` est signalé par pandas : utiliser `x.replace(-99, np.nan)` ou `x.mask(x == -99)`.
-- [ ] **#46** **[P1]** « monades » (`:328`, EN `:223`) est un terme mal employé ; note sur R (« Python bien plus fiable que R ») exagérée.
-- [ ] **#47** **[P1]** Ajouter l'ère de l'IA : revue de diffs générés (PR petites, tests exigés, secrets), `README` / `AGENTS.md` comme documentation lue par les agents, tests comme spécification donnée à l'assistant. Nuancer « Git ne sait pas diffé les notebooks » (`jupytext`, `nbstripout`, `marimo`).
-- [ ] **#48** **[P2]** Typos : « recontre » (note FR 2), « formater » (`:244`), « guidestyle » (EN `:107`), `description-en` encore en français, « Thanks _ChatGPT_ » (EN `:257`).
-- [ ] **#9.4** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/code-quality.qmd` et EN (1 chacun).
+**Priorités utilisateur (2026-12)** : passer à `uv` et oublier complètement conda ; `requirements.txt` mentionné à titre d'information seulement, plus comme standard pertinent. Ruff recommandé comme outil principal ; Black mentionné uniquement pour l'historique. Traduction EN et impacts de l'IA traités dans d'autres PR.
+
+**Désynchros chapitre / slides constatées** : les slides FR/EN et le chapitre FR/EN mentionnent tous Pylint + Black comme outils de référence, sans Ruff. Le chapitre FR enseigne conda en note de bas de page alors que le fil rouge utilise `uv`. Les slides sont plus synthétiques (normal) mais doivent rester cohérentes sur les outils recommandés.
+
+- [x] **#40** **[P0]** `:83`, EN `:61` URL tidyverse tronquée (`/googl`). **Fait** : URLs vérifiées, elles sont correctes dans les versions actuelles (`https://style.tidyverse.org/` et `https://google.github.io/styleguide/Rguide.html`).
+- [x] **#41** **[P0]** `:502`, EN `:328` indice « colonnes `e` et `g` » alors que le jeu n'a que a–f. **Fait** : corrigé en « colonnes `e` et `f` » (l'erreur de copier-coller est sur la colonne `f` qui utilise `'e'`).
+- [x] **#42** **[P0]** ~`:662` `def calcul_moyenne(...) -> pd.DataFrame` renvoie un scalaire : `-> float`. **Fait** : type de retour corrigé en `-> float` et explication ajustée.
+- [ ] **#43** **[P1]** Outillage : remplacer Pylint + Black (`pip install pylint`, `:213-256` et slides `:30-36`) par Ruff (`uv add --dev ruff`, `ruff check`, `ruff format`) comme outil principal ; Pylint et Black mentionnés uniquement pour l'historique. Le chapitre décrit mal Ruff (« intègre des diagnostics à Black »). Ajouter pre-commit, CI et (selon la décision n° 2) un vérificateur de types. La section sur les type hints s'arrête à « indicatif » — à étendre si un vérificateur de types est retenu.
+- [x] **#44** **[P1]** Notes sur les environnements (`:340-344`, EN `:221`) : uniquement `requirements.txt` et conda ; aligner sur `pyproject.toml` + `uv`. **Fait (FR)** : note de bas de page `[^environnement]` réécrite pour présenter `pyproject.toml` + `uv` comme standard, `requirements.txt` mentionné à titre d'information historique, conda non mentionné. **Reste (EN)** : à répercuter lors de la retraduction.
+- [x] **#45** **[P1]** `fix_missing` modifie son entrée et `df['a'] = fix_missing(df['a'])` est signalé par pandas : utiliser `x.replace(-99, np.nan)` ou `x.mask(x == -99)`. **Fait** : fonction réécrite avec `x.replace(-99, np.nan)` dans les trois versions de l'exemple progressif.
+- [x] **#46** **[P1]** « monades » (`:328`, EN `:223`) est un terme mal employé. **Fait (FR)** : remplacé par « modules » / « petites unités cohérentes ». **Reste (EN)** : à répercuter.
+- [x] **#48** **[P2]** Typos. **Fait (FR)** : « recontre » → « rencontre » (note 2), « formater » → « formatter », « quelques peu » → « quelque peu », « On créé » → « On crée », « au moins deux trois » → « au moins trois », « Limite les risques » → « Limitent les risques » (accord, ×2), « Merci _ChatGPT_ » retiré. **Reste (EN)** : « guidestyle » (`:107`), `description-en` encore en français, « Thanks _ChatGPT_ » (`:257`) — à traiter lors de la retraduction EN.
+- [x] **#9.4** **[P2]** Texte alternatif. **Fait** : l'image `berk.png` (strip « Les joies du code ») a été **supprimée de partout** (décision utilisateur) — remplacée dans `code-quality.qmd` FR et EN par la citation du Tidyverse Style Guide en ouverture, simplement retirée de `portability.qmd`. Le fichier `static/berk.png` a été supprimé.
+- [ ] **#140** **[P1]** Slides FR/EN : section « Outils » mentionne uniquement Pylint et Black. **À faire** : ajouter Ruff comme outil recommandé (cohérent avec #43), mentionner Black/Pylint pour l'historique. À traiter en même temps que #43 pour garder chapitre et slides synchronisés.
 
 ---
 
