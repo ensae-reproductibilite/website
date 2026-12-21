@@ -82,25 +82,27 @@ body.quarto-dark pre code.bash::before {
 /* Terminal theme: palette per color scheme */
 /* One set of rules (below) serves both schemes; only these variables change. */
 body.quarto-dark {
-  --term-bg: #000000;
-  --term-line: #447099;
-  --term-glow: 0 1px 12px rgba(68,112,153,.35);
-  --term-fg: #b8c0cc;
-  --term-accent: #7fd4a0;
-  --term-accent-soft: rgba(127,212,160,.08);
+  /* Dimmed CRT: blue-grey glass instead of pure black, amber phosphor instead of neon green,
+     no glow (halos blur the text). --term-phosphor keeps its name: it is the phosphor colour. */
+  --term-bg: #101216;
+  --term-line: #3d5a78;
+  --term-glow: none;
+  --term-fg: #b9bfc8;
+  --term-accent: #e0b062;
+  --term-accent-soft: rgba(224,176,98,.06);
   --term-prompt: #8fb3d9;
-  --term-dim: #5c6773;
-  --term-heading: #e6e9ee;
-  --term-h2: #dfe2e7;
-  --term-h3: #c9ced6;
-  --term-rule: #2c2c2c;
-  --term-border: #262626;
-  --term-bar: #141414;
-  --term-window-shadow: 0 4px 18px rgba(0,0,0,.35);
-  --term-glow-text: rgba(127,212,160,.25);
-  --term-glow-strong: rgba(127,212,160,.5);
-  --term-phosphor: #33ff66;
-  --term-phosphor-glow: rgba(51,255,102,.55);
+  --term-dim: #6b7380;
+  --term-heading: #eef0f3;
+  --term-h2: #e4e7eb;
+  --term-h3: #cdd2d9;
+  --term-rule: #2a2e35;
+  --term-border: #2a2e35;
+  --term-bar: #1b1e24;
+  --term-window-shadow: 0 2px 10px rgba(0,0,0,.3);
+  --term-glow-text: transparent;
+  --term-glow-strong: transparent;
+  --term-phosphor: #e0b062;
+  --term-phosphor-glow: transparent;
 }
 
 body.quarto-light {
@@ -384,7 +386,7 @@ body:is(.quarto-light, .quarto-dark) .code-with-filename div.sourceCode::before 
   content: none;
 }
 
-/* Dark mode only: CRT scanlines on the navbar (they do not suit the paper look of the light theme) */
+/* Dark mode only: static CRT scanlines on the navbar (no flicker: it tires the eyes) (they do not suit the paper look of the light theme) */
 /* #quarto-header is already position: fixed (fixed-top), which is the containing block */
 body.quarto-dark #quarto-header::after {
   content: "";
@@ -392,19 +394,7 @@ body.quarto-dark #quarto-header::after {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 3px);
-  animation: term-scanline-flicker 4s ease-in-out infinite;
-}
-
-@keyframes term-scanline-flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .9; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.quarto-dark #quarto-header::after {
-    animation: none;
-  }
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.02) 0, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px);
 }
 
 /* Faint glow on hovered or active links */
@@ -584,6 +574,7 @@ body:is(.quarto-light, .quarto-dark) .quarto-title-block .description::before {
    ========================================================================== */
 
 /* Typography: airier line height and paragraph spacing (text stays left-aligned) */
+
 body:is(.quarto-light, .quarto-dark) main.content {
   line-height: 1.7;
 }
@@ -678,4 +669,30 @@ iframe.slides-embed {
   aspect-ratio: 16 / 9;
   border: 1px solid var(--bs-border-color, #dee2e6);
   border-radius: 6px;
+}
+
+/* ==========================================================================
+   Dark mode reading comfort
+   ========================================================================== */
+
+/* Light text on a dark background looks heavier: thinner rendering of the glyphs */
+body.quarto-dark {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Images and diagrams (often on a white background) slightly dimmed, full brightness on hover */
+body.quarto-dark main.content img:not(.navbar img) {
+  filter: brightness(.88);
+  transition: filter .2s;
+}
+
+body.quarto-dark main.content img:hover {
+  filter: none;
+}
+
+/* Text selection in reverse video, like a terminal selection */
+body.quarto-dark ::selection {
+  background: var(--term-phosphor);
+  color: #16181d;
 }
