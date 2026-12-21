@@ -484,9 +484,25 @@ def calcul_moyenne(df: pd.DataFrame, col: str = "y") -> float:
     return df[col].mean()
 ```
 
-propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour detecter ce genre d'écart).
+propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour détecter ce genre d'écart).
 
 Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit.
+:::
+
+::: {.callout-tip collapse="true"}
+## Aller plus loin : les vérificateurs de types
+
+Les _type hints_ ne servent pas qu'à documenter : des outils comme [`mypy`](https://mypy.readthedocs.io/) ou [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff` et `uv`) les exploitent pour **vérifier statiquement** la cohérence du code, sans l'exécuter. Prenons un exemple simple :
+
+```python
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+
+calcul_moyenne([1.0, 2.0, 3.0])   # OK
+calcul_moyenne("pas une liste")   # erreur détectée par mypy / ty
+```
+
+Sans exécuter le code, le vérificateur signale que l'argument fourni n'est pas du type annoncé. Ces outils s'intègrent dans la CI et dans les _pre-commit hooks_, au même titre que `Ruff` : ils permettent de détecter toute une classe de bugs (argument de mauvais type, valeur de retour incohérente avec l'annonce) avant même l'exécution. `ty` est encore récent mais très prometteur, notamment par sa vitesse (écrit en Rust, comme `Ruff`).
 :::
 
 
