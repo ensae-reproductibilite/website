@@ -22,76 +22,71 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 ::::: {.content-visible when-profile="fr"}
 
-Ce chapitre constitue une introduction à la question de la qualité du code, premier niveau dans l'échelle des bonnes pratiques. Celui-ci présente les enjeux de la qualité du code, les principes généraux pour améliorer celui-ci et quelques outils ou gestes faciles à mettre en œuvre pour améliorer la qualité du code. Ceux-ci sont approfondis dans l'[application fil rouge](/chapters/application.qmd).
-
 # Introduction
 
-![Image empruntée à la page "Les joies du code"](/static/berk.png){fig-align="center"}
+> _"Good coding style is like correct punctuation: you can manage without it, butitsuremakesthingseasiertoread."_
+>
+> [Tidyverse Style Guide](https://style.tidyverse.org/)
+
+Ce chapitre constitue une introduction à la question de la qualité du code, premier niveau dans l'échelle des bonnes pratiques. Celui-ci présente les enjeux de la qualité du code, les principes généraux pour améliorer celui-ci et quelques outils ou gestes faciles à mettre en œuvre pour améliorer la qualité du code. Ceux-ci sont approfondis dans l'[application fil rouge](/chapters/application.qmd).
 
 ## L'enjeu d'un code lisible et maintenable
 
-> _"The code is read much more often than it is written."_
->
-> Guido Van Rossum[^1]
-
-[^1]: Guido Van Rossum est le créateur de {{< fa brands python >}}, c'est donc quelqu'un qu'il est pertinent d'écouter.
-
 Lorsqu'on s'initie à la pratique de la *data science*, il est assez naturel de voir le code d'une manière très fonctionnelle : je veux réaliser une tâche donnée — par exemple un algorithme de classification — et je vais donc assembler dans un *notebook* des bouts de code, souvent trouvés sur internet, jusqu'à obtenir un projet qui réalise la tâche voulue. La structure du projet importe assez peu, tant qu'elle permet d'importer correctement les données nécessaires à la tâche en question.
 
-Si cette approche flexible et minimaliste fonctionne très bien lors de la phase d'apprentissage, il est malgré tout indispensable de s'en détacher progressivement à mesure que l'on progresse et que l'on est amené à réaliser des projets plus professionnels ou bien à intégrer des projets collaboratifs. Autrement, on risque de __produire un code complexe à reprendre et à faire évoluer, ce qui pourrait conduire inévitablement à son abandon__.
+Si cette approche flexible et minimaliste fonctionne très bien lors de la phase d'apprentissage, il est malgré tout indispensable de s'en détacher progressivement à mesure que l'on progresse et que l'on est amené à réaliser des projets plus professionnels ou bien à intégrer des projets collaboratifs. Autrement, on risque de **produire un code complexe à reprendre et à faire évoluer, ce qui pourrait conduire inévitablement à son abandon**.
 
-En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Le code est en effet lu bien plus souvent qu'il n'est écrit, c'est donc avant tout un __outil de communication__. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et la structure de son projet de sorte à le rendre maintenable dans le temps.
+En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Comme l'explique Guido van Rossum[^guido], **le code est lu bien plus souvent qu'il n'est écrit**, c'est donc avant tout un **outil de communication**. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et la structure de son projet de sorte à le rendre maintenable dans le temps.
+
+[^guido]: Guido van Rossum est le créateur de `Python` {{< fa brands python >}}, c'est donc quelqu'un qu'il est pertinent d'écouter.
 
 Afin de faciliter la communication et réduire la douleur d'avoir à faire évoluer un code obscur, des tentatives plus ou moins institutionnalisées de définir des conventions ont émergé. Ces conventions dépendent naturellement du langage utilisé, mais les principes sous-jacents s'appliquent de manière universelle à tout projet basé sur du code.
 
 ## De l'importance de suivre les conventions
 
-`Python` est un langage très __lisible__. Avec un peu d’effort sur le nom des objets, sur la gestion des dépendances et sur la structure du programme, on peut très bien comprendre un script sans avoir besoin de l’exécuter. C'est l'une des principales forces du langage `Python` qui permet ainsi une acquisition rapide des bases et facilite l'appropriation d'un script.
+`Python` est un langage très **lisible**. Avec un peu d’effort sur le nom des objets, sur la gestion des dépendances et sur la structure du programme, on peut très bien comprendre un script sans avoir besoin de l’exécuter. C'est l'une des principales forces du langage `Python` qui permet ainsi une acquisition rapide des bases et facilite l'appropriation d'un script.
 
 La communauté `Python` a abouti à un certain nombre de normes, dites `PEP` (_Python Enhancement Proposal_), qui constituent un standard dans l’écosystème Python. Les deux normes les plus connues sont :
 
-- la __norme [`PEP8`](https://peps.python.org/pep-0008/)__ qui définit un certain nombre de conventions
-relatives au code ;
+- la **norme [`PEP8`](https://peps.python.org/pep-0008/)** qui définit un certain nombre de conventions relatives au code ;
 
-- la __norme [`PEP257`](https://peps.python.org/pep-0257/)__ consacrée à la documentation (_docstrings_).
+- la **norme [`PEP257`](https://peps.python.org/pep-0257/)** consacrée à la documentation (_docstrings_).
 
-Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordées dans le [prochain chapitre](/chapters/projects-architecture.html).
+Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordés dans le [prochain chapitre](/chapters/projects-architecture.qmd).
 
 :::: {.callout-note collapse="true"}
 ## Comparaison avec {{< fa brands r-project >}}
 
-Dans l'univers {{< fa brands r-project >}}, la formalisation a été moins organisée. Ce langage est plus permissif que `Python` sur certains aspects[^2]. Néanmoins, des standards ont émergé récemment, à travers un certain nombre de _style guides_ dont les plus connus sont le [_tidyverse style guide_](https://style.tidyverse.org/) et le [_google style guide_](https://google.github.io/styleguide/Rguide.html), [MLR style guide](https://github.com/mlr-org/mlr3/wiki/Style-Guide#theoretical-style-guide)...
+Dans l'univers {{< fa brands r-project >}}, la formalisation a été moins organisée. Ce langage est plus permissif que `Python` sur certains aspects[^r-permissif]. Néanmoins, des standards ont émergé récemment, à travers un certain nombre de _style guides_ dont les plus connus sont le [_tidyverse style guide_](https://style.tidyverse.org/) et le [_google style guide_](https://google.github.io/styleguide/Rguide.html), [MLR style guide](https://github.com/mlr-org/mlr3/wiki/Style-Guide#theoretical-style-guide)...
 
-Pour aller plus loin sur {{< fa brands r-project >}}:
+Pour aller plus loin sur {{< fa brands r-project >}} :
 
 * La formation Insee [aux bonnes pratiques avec `Git` et {{< fa brands r-project >}}](https://inseefrlab.github.io/formation-bonnes-pratiques-git-R/) dont le parcours est très proche de celui de ce cours ;
 * Des éléments complémentaires dans la [documentation collaborative `utilitR`](https://www.book.utilitr.org/02_bonnes_pratiques/01-qualite-code) ;
-* [Ce post](https://blog.r-hub.io/2022/03/21/code-style/) qui pointe vers
-un certain nombre de ressources sur le sujet.
+* [Ce post](https://blog.r-hub.io/2022/03/21/code-style/) qui pointe vers un certain nombre de ressources sur le sujet.
 ::::
 
-[^2]: Par exemple, en {{< fa brands r-project >}}, il est possible d'utiliser `<-` ou `=`
-pour l'assignation, on ne rencontre pas d'erreur en cas de mauvaise indentation...
+[^r-permissif]: Par exemple, en {{< fa brands r-project >}}, il est possible d'utiliser `<-` ou `=` pour l'assignation, on ne rencontre pas d'erreur en cas de mauvaise indentation...
 
 Ces conventions sont arbitraires, dans une certaine mesure. Il est tout à fait possible de trouver certaines conventions moins esthétiques que d'autres.
 
 Ces conventions ne sont pas non plus immuables : les langages et leurs usages évoluent, ce qui nécessite de mettre à jour les conventions. Cependant, adopter dans la mesure du possible certains des réflexes préconisés par ces conventions devrait améliorer la capacité à être compris par la communauté, augmenter les chances de bénéficier d'apport de celle-ci pour adapter le code, mais aussi réduire la difficulté à faire évoluer un code.
 
-Il existe beaucoup de philosophies différentes sur le style de codage et, en fait, le plus important est la __cohérence__ : si on choisit une convention, par exemple _snake case_ (`toto_a_la_plage`) plutôt que _camel case_ (`totoALaPlage`), le mieux est de s'y tenir.
+Il existe beaucoup de philosophies différentes sur le style de codage et, en fait, le plus important est la **cohérence** : si on choisit une convention, par exemple _snake case_ (`toto_a_la_plage`) plutôt que _camel case_ (`totoALaPlage`), le mieux est de s'y tenir.
 
-# Principe 1️⃣ : Adopter les standards communautaires
+# Principe 1️⃣ : Adopter les standards de qualité du code
 
 Dans la lignée de la vision des bonnes pratiques comme continuum proposée en [introduction](/chapters/introduction.qmd), il n'est pas nécessairement souhaitable d'appliquer toutes les recommandations présentées dans ce chapitre à chaque projet. Sur certains projets, le coût marginal d'adopter certaines pratiques peut excéder les bénéfices induits. Nous recommandons plutôt de voir ces bonnes pratiques comme de bonnes habitudes à acquérir en opérant un va-et-vient régulier entre la pratique et la théorie. Les outils que nous allons proposer seront là pour accélérer la mise en œuvre des bonnes pratiques.
 
-Les éléments exposés dans ce chapitre n'ont pas vocation à être exhaustifs. Ils visent à pointer vers quelques ressources utiles tout en proposant des conseils pratiques. L'apprentissage par cœur de ces règles ou faire des aller-retour en continu entre le code et les manuels de règles serait quelques peu rébarbatif.
+Les éléments exposés dans ce chapitre n'ont pas vocation à être exhaustifs. Ils visent à pointer vers quelques ressources utiles tout en proposant des conseils pratiques. L'apprentissage par cœur de ces règles ou les allers-retours en continu entre le code et les manuels de règles seraient quelque peu rébarbatifs.
 
-Pour faire le parallèle avec le langage naturel, on n'a pas toujours le bescherelle ou le dictionnaire sous les yeux. Les éditeurs de texte ou les smartphones embarquent des correcteurs orthographiques qui identifient, voire corrigent directement le texte écrit.
+Pour faire le parallèle avec le langage naturel, on n'a pas toujours le Bescherelle ou le dictionnaire sous les yeux. Les éditeurs de texte ou les smartphones embarquent des correcteurs orthographiques qui identifient, voire corrigent directement le texte écrit.
 
 ## Un bon IDE, un premier pas vers la qualité
 
-Sans les outils automatisés de mise en forme du code, l'adoption des bonnes pratiques serait coûteuse en temps et donc difficile à mettre en œuvre au quotidien. Ces outils, que ce soit par le biais de diagnostics ou de mise aux normes automatisée du code rendent de précieux services. Adopter les standards minimaux de qualité est plus ou moins instantané et économise un temps précieux dans la vie d'un projet de _data science_. C'est un préalable indispensable à la mise en production, sur laquelle nous reviendrons ultérieurement.
+Sans les outils automatisés de mise en forme du code, l'adoption des bonnes pratiques serait coûteuse en temps et donc difficile à mettre en œuvre au quotidien. Ces outils, que ce soit par le biais de diagnostics ou de mise aux normes automatisée du code, rendent de précieux services. Adopter les standards minimaux de qualité est plus ou moins instantané et économise un temps précieux dans la vie d'un projet de _data science_. C'est un préalable indispensable à la mise en production, sur laquelle nous reviendrons ultérieurement.
 
-Le premier pas vers les bonnes pratiques est d'adopter un environnement de développement adapté. `VSCode` est un très bon environnement comme nous le découvrirons dans la [partie pratique](/chapters/application.qmd). Il propose tous les outils d'autocomplétion et de diagnostics usuels (contrairement à `Jupyter`) et propose une grande gamme d'extensions pour enrichir les fonctionnalités de l'IDE de manière contributive :
+Le premier pas vers les bonnes pratiques est d'adopter un environnement de développement adapté. `VSCode` est un très bon environnement comme nous le découvrirons dans la [partie pratique](/chapters/application.qmd). Il propose tous les outils d'autocomplétion et de diagnostics usuels (contrairement à `Jupyter`), ainsi qu'une grande gamme d'extensions pour enrichir les fonctionnalités de l'IDE de manière contributive :
 
 ![Exemple de diagnostics et d'actions proposés par `VSCode`](https://code.visualstudio.com/assets/docs/python/editing/packageAbbreviations.gif)
 
@@ -103,7 +98,7 @@ Néanmoins, les outils de détection de code au niveau des IDE ne suffisent pas.
 
 Les deux principaux types d'outils sont les suivants :
 
-1. **_Linter_** : programme qui vérifie que le code est __formellement__ conforme à un certain _guide de style_
+1. **_Linter_** : programme qui vérifie que le code est **formellement** conforme à un certain _guide de style_
     + signale des problèmes formels, sans corriger
 2. **_Formatter_** : programme qui reformate un code pour le rendre conforme à un certain _guide de style_
     + modifie directement le code
@@ -113,7 +108,7 @@ Les deux principaux types d'outils sont les suivants :
 
 - Exemples d’erreurs repérées par un _linter_ :
     + lignes de code trop longues ou mal indentées, parenthèses non équilibrées, noms de fonctions mal construits…
-- Exemples d’erreurs __non__ repérées par un _linter_ :
+- Exemples d’erreurs **non** repérées par un _linter_ :
     + fonctions mal utilisées, arguments mal spécifiés, structure du code incohérente, code insuffisamment documenté…
 ::::
 
@@ -121,7 +116,7 @@ Les deux principaux types d'outils sont les suivants :
 
 Les _linters_ sont des outils qui permettent d'évaluer la qualité du code et son risque de provoquer une erreur (explicite ou silencieuse).
 
-Voici quelques exemples de problèmes que peuvent rencontrer les `linters`:
+Voici quelques exemples de problèmes que peuvent rencontrer les `linters` :
 
 * les variables sont utilisées mais n'existent pas (erreur)
 * les variables inutilisées (inutiles)
@@ -131,30 +126,103 @@ Voici quelques exemples de problèmes que peuvent rencontrer les `linters`:
 
 La plupart des logiciels de développement embarquent des fonctionnalités de diagnostic (voire de suggestion de correctif). Il faut parfois les paramétrer dans les options (ils sont désactivés pour ne pas effrayer l'utilisateur avec des croix rouges partout). Néanmoins, si on n'a pas appliqué les correctifs au fil de l'eau la masse des modifications à mettre en œuvre peut être effrayante.
 
-En `Python`, les deux principaux _linters_ sont [`PyLint`](https://pylint.readthedocs.io/en/latest/) et [`Flake8`](https://flake8.pycqa.org/en/latest/). Dans les exercices, nous proposons d'utiliser `PyLint` qui est pratique et pédagogique. Celui-ci s'utilise en ligne de commande, de la manière suivante :
+En `Python`, le _linter_ de référence aujourd'hui est [`Ruff`](https://docs.astral.sh/ruff/). Extrêmement rapide (écrit en Rust), il remplace avantageusement les anciens outils comme [`Pylint`](https://pylint.readthedocs.io/en/latest/) ou [`Flake8`](https://flake8.pycqa.org/en/latest/) que l'on rencontre encore dans de nombreux projets existants. Dans ce cours, nous utilisons `Ruff`. Prenons un fichier `monscript.py` contenant deux erreurs classiques : un import inutilisé et une variable non définie.
 
-````bash
-pip install pylint
-pylint monscript.py #pour un fichier
-pylint src #pour tous les fichiers du dossier src
-````
+```python
+import os
+
+print(message)
+```
+
+```{.bash filename="terminal"}
+ruff check monscript.py  # pour un fichier
+```
+
+```{.bash}
+F401 [*] `os` imported but unused
+ --> monscript.py:1:8
+  |
+1 | import os
+  |        ^^
+2 |
+3 | print(message)
+  |
+help: Remove unused import: `os`
+  |
+  - import os
+1 |
+  |
+
+F821 Undefined name `message`
+ --> monscript.py:3:7
+  |
+1 | import os
+2 |
+3 | print(message)
+  |       ^^^^^^^
+
+Found 2 errors.
+[*] 1 fixable with `--fix`.
+```
+
+`Ruff` indique la règle enfreinte (`F401`, `F821`), la ligne concernée et parfois une suggestion de correction. Les erreurs précédées de `[*]` sont corrigeables automatiquement avec `--fix` :
+
+```{.bash filename="terminal"}
+ruff check --fix monscript.py
+```
+
+```{.bash}
+F821 Undefined name `message`
+ --> monscript.py:2:7
+  |
+2 | print(message)
+  |       ^^^^^^^
+
+Found 2 errors (1 fixed, 1 remaining).
+```
+
+L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas deviner ce que vaut `message` : cette erreur-là doit être corrigée à la main. Sur un fichier sans erreur, la commande affiche simplement `All checks passed!`. On peut également analyser tout un dossier : `ruff check src`.
 
 :::: {.callout-tip collapse="true"}
-L'un des intérêts d'utiliser `PyLint` est qu'on obtient une note, ce qui est assez instructif. Nous l'utiliserons dans l'application fil rouge pour comprendre la manière dont chaque étape améliore la qualité du code.
+`Ruff` est configurable via le fichier `pyproject.toml` (section `[tool.ruff]`), ce qui permet de définir les règles à activer ou ignorer au niveau du projet. C'est l'approche que nous privilégions dans le fil rouge.
 
-Il est possible de mettre en œuvre des [_pre commit hooks_](https://pylint.readthedocs.io/en/latest/user_guide/installation/pre-commit-integration.html) qui empêchent un _commit_ n'ayant pas une note minimale.
+Il est utile de mettre en œuvre des [_pre-commit hooks_](https://pre-commit.com/) qui exécutent `Ruff` automatiquement à chaque _commit_ et bloquent celui-ci en cas d'erreur. Nous verrons comment les mettre en place dans le chapitre [Déploiement](/chapters/deployment.qmd).
 ::::
 
 ### Les _formatters_ pour nettoyer en masse ses scripts
 
 Le _formatter_ modifie directement le code. On peut faire un parallèle avec le correcteur orthographique. Cet outil peut donc induire un changement substantiel du script afin de le rendre plus lisible.
 
-Le _formater_ le plus utilisé est [`Black`](https://black.readthedocs.io/en/stable/). Récemment, [`Ruff`](https://github.com/astral-sh/ruff), qui est à la fois un _linter_ et un _formatter_ a émergé pour intégrer à `Black` des diagnostics supplémentaires, issus d'autres _packages_.
+Historiquement, le _formatter_ le plus utilisé était [`Black`](https://black.readthedocs.io/en/stable/), qui impose un style unique et opinionated. Aujourd'hui, [`Ruff`](https://docs.astral.sh/ruff/) fait à la fois office de _linter_ et de _formatter_ (`ruff format`, compatible avec le style Black). C'est l'outil que nous recommandons dans ce cours :
+
+```{.bash filename="terminal"}
+ruff format monscript.py  # formater un fichier
+```
+
+```{.bash}
+1 file reformatted
+```
+
+Par exemple, ce script mal formaté :
+
+```python
+def calcul_moyenne(nombres: list[float])->float:
+    return sum(nombres)/len(nombres)
+```
+
+devient après passage de `ruff format` :
+
+```python
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+```
+
+On peut également formater tout un dossier : `ruff format src`.
 
 :::: {.callout-note collapse="true"}
-Pour signaler sur `Github` la qualité d'un projet utilisant `Black`, il est possible d'ajouter un badge dans le `README`:
+Pour signaler sur `GitHub` la qualité d'un projet utilisant `Ruff`, il est possible d'ajouter un badge dans le `README` :
 
-[![](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
+[![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 ::::
 
 Il est assez instructif de regarder le code modifié par les outils pour comprendre et corriger certains problèmes dans sa manière de développer. Par exemple, à la lecture de ce chapitre, vous allez certainement retenir en particulier certaines règles qui tranchent avec vos pratiques actuelles. Vous pouvez alors essayer d'appliquer ces nouvelles règles pendant un certain temps puis, lorsque celles-ci seront devenues naturelles, revenir à ce guide et appliquer le processus à nouveau. En procédant ainsi de manière incrémentale, vous améliorerez progressivement la qualité de vos projets sans avoir l'impression de passer trop de temps sur des micro-détails, au détriment des objectifs globaux du projet.
@@ -163,37 +231,34 @@ Il est assez instructif de regarder le code modifié par les outils pour compren
 
 ### L'_opensource_ comme moyen pour améliorer la qualité
 
-En ouvrant son code sur des forges _opensource_ (cf. [chapitre `Git`](/chapters/git.qmd)), il est possible de recevoir des suggestions voire, des contributions de ré-utilisateurs du code. Cependant, les vertus de l'ouverture vont au-delà. En effet, l'ouverture se traduit généralement par des codes de meilleure qualité, mieux documentés pour pouvoir être réutilisés ou ayant simplement bénéficié d'une attention accrue sur la qualité pour ne pas paraître ridicule. Même en l'absence de retour de (ré)utilisateurs du code, le partage de code améliore la qualité des projets.
+En ouvrant son code sur des forges _opensource_ (cf. [chapitre `Git`](/chapters/git.qmd)), il est possible de recevoir des suggestions voire des contributions de réutilisateurs du code. Cependant, les vertus de l'ouverture vont au-delà. En effet, l'ouverture se traduit généralement par des codes de meilleure qualité, mieux documentés pour pouvoir être réutilisés ou ayant simplement bénéficié d'une attention accrue sur la qualité pour ne pas paraître ridicule. Même en l'absence de retour de (ré)utilisateurs du code, le partage de code améliore la qualité des projets.
 
 ### La revue de code
 
 La revue de code s'inspire de la méthode du _peer reviewing_ du monde académique pour améliorer la qualité du code `Python`. Dans une revue de code, le code écrit par une personne est relu et évalué par un ou plusieurs autres développeurs afin d'identifier les erreurs et les améliorations possibles. Cette pratique permet de détecter les erreurs avant qu'elles ne deviennent des problèmes majeurs, d'assurer une cohérence dans le code, de garantir le respect des bonnes pratiques mais aussi d'améliorer la qualité du code en identifiant les parties du code qui peuvent être simplifiées, optimisées ou refactorisées pour en améliorer la lisibilité et la maintenabilité.
 
-Un autre avantage de cette approche est qu'elle permet le partage de connaissances entre des personnes expérimentées et des personnes plus débutantes ce qui permet à ces dernières de monter en compétence. `Github` {{< fa brands github >}} et `Gitlab` {{< fa brands gitlab >}} proposent des fonctionnalités très pratiques pour la revue de code : discussions, suggestions de modifications...
+Un autre avantage de cette approche est qu'elle permet le partage de connaissances entre des personnes expérimentées et des personnes plus débutantes, ce qui permet à ces dernières de monter en compétence. `GitHub` {{< fa brands github >}} et `GitLab` {{< fa brands gitlab >}} proposent des fonctionnalités très pratiques pour la revue de code : discussions, suggestions de modifications...
 
 # Principe 2️⃣ : favoriser une structure modulaire
 
 ## Objectifs
 
-- Favoriser la __concision__ pour réduire le risque d'erreur
-et rendre la démarche plus claire ;
+- Favoriser la **concision** pour réduire le risque d'erreur et rendre la démarche plus claire ;
 
-- Améliorer la __lisibilité__ ce qui est indispensable pour
-rendre la démarche intelligible par d'autres mais aussi pour soi, lorsqu'on reprend un code écrit il y a quelques temps ;
+- Améliorer la **lisibilité**, ce qui est indispensable pour rendre la démarche intelligible par d'autres mais aussi pour soi, lorsqu'on reprend un code écrit il y a quelque temps ;
 
-- Limiter la __redondance__ ce qui permet de simplifier
-un code (paradigme du _don't repeat yourself_) ;
+- Limiter la **redondance**, ce qui permet de simplifier un code (paradigme du _don't repeat yourself_) ;
 
-- Limite les risques d’__erreurs liées aux copier/coller__
+- Limiter les risques d'**erreurs liées aux copier/coller** ;
 
 ## Avantages des fonctions
 
 Les fonctions ont de nombreux avantages par rapport à de longs scripts :
 
-- Limite les risques d'erreurs liés aux copier/coller
-- Rend le code plus lisible et plus compact
+- Limitent les risques d'erreurs liés aux copier/coller
+- Rendent le code plus lisible et plus compact
 - Un seul endroit du code à modifier lorsqu'on souhaite modifier le traitement
-- Facilite la réutilisation et la documentation du code !
+- Facilitent la réutilisation et la documentation du code !
 
 ::: {.callout-important}
 ## Règle d'or
@@ -211,84 +276,11 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 
 :::
 
-En ce qui concerne l'installation des packages, nous allons voir dans les parties [Structure de code](/chapters/projects-architecture.html) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^environnement]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne __doivent jamais être inscrites dans un code__.
+En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Structure de code](/chapters/projects-architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
 
-[^environnement]: Nous présenterons les deux approches principales en `Python`,
-        leurs points commun et les points par lesquels ils diffèrent :
-        les environnements virtuels (gérés par un fichier `requirements.txt`)
-        et les environnements conda (gérés par un fichier `environment.yml`)
+[^env-projet]: Nous présenterons dans ces chapitres les fichiers qui déclarent les dépendances du projet (`pyproject.toml`, `requirements.txt`) et, dans le chapitre [Portabilité](/chapters/portability.qmd), les outils qui gèrent l'environnement d'exécution — plutôt que d'installer les packages à la main dans le script.
 
-
-Les scripts trop longs ne sont pas une bonne pratique. Il est préférable de diviser l'ensemble des scripts exécutant une chaîne de production en _"monades"_, c'est-à-dire en petites unités cohérentes. Les fonctions sont un outil privilégié pour cela (en plus de limiter la redondance, et d'être un outil privilégié pour documenter un code).
-
-
-::: {.callout-caution collapse="true"}
-## Exemple: privilégier les _list comprehensions_
-
-En `Python`, il est recommandé de privilégier les _list comprehensions_ à l'utilisation de boucles `for` indentées. Ces dernières sont en général moins efficaces et surtout impliquent un nombre important de ligne de codes là où les compréhensions de listes sont beaucoup plus concises
-
-```python
-liste_nombres = range(10)
-
-# très mauvais
-y = []
-for x in liste_nombres:
-    if x % 2 == 0:
-        y.append(x*x)
-
-# mieux
-y = [x*x for x in liste_nombres if x % 2 == 0]
-```
-
-
-:::
-
-
-### Conseils pour la programmation
-
-Dans le monde de la programmation en `Python`, il existe deux paradigmes différents :
-
-* La __programmation fonctionnelle__ est une approche qui construit un
-code en enchaînant des fonctions, c'est-à-dire des opérations plus ou moins standardisées ;
-
-* La __programmation orientée objet (POO)__ consiste
-à construire son code en définissant des objets d'une certaine _classe_ ayant des _attributs_ (les caractéristiques intrinsèques de l'objet) et sur lequel on effectue des opérations _ad hoc_ par le biais de _méthodes_ qui encapsulent des opérations propres à chaque classe.
-
-
-<details>
-
-<summary>
-Exemple de comparaison des deux paradigmes
-</summary>
-
-Merci _ChatGPT_ pour l'exemple :
-
-```{python}
-#| eval: true
-class AverageCalculator:
-    def __init__(self, numbers):
-        self.numbers = numbers
-
-    def calculate_average(self):
-        return sum(self.numbers) / len(self.numbers)
-
-# Utilisation
-calculator = AverageCalculator([1, 2, 3, 4, 5])
-print("Moyenne (POO):", calculator.calculate_average())
-
-def calculate_average(numbers):
-    return sum(numbers) / len(numbers)
-
-# Utilisation
-numbers = [1, 2, 3, 4, 5]
-print("Moyenne (PF):", calculate_average(numbers))
-```
-
-</details>
-
-La programmation fonctionnelle est plus intuitive que la POO et permet souvent de développer du code plus rapidement. La POO est une approche plus formaliste. Celle-ci est intéressante lorsqu'une fonction doit s'adapter au type d'objet en entrée (par exemple aller chercher des poids différents selon le type de modèle [`Pytorch`](https://pytorch.org/vision/0.9/models.html)). Cela évite les codes _spaghetti_ 🍝 inutilement complexes qui sont impossibles à débugger.
-
-Néanmoins, il convient d'être pragmatique. La programmation orientée objet peut être plus complexe à mettre en œuvre que la programmation fonctionnelle. Dans de nombreuses situations, cette dernière, si elle est bien faite, suffit largement. Il est utile lorsqu'on développe dans le cadre d'un projet important d'adopter une approche dite de __programmation défensive__. Il s'agit d'un principe de précaution dans le paradigme de la programmation fonctionnelle qui vise à limiter les situations imprévues en étant capable de gérer, par exemple, un argument d'une fonction inattendu ou un objet à la structure différente de celle pour lequel le code a été pensé.
+Les scripts trop longs ne sont pas une bonne pratique. Il est préférable de diviser l'ensemble des scripts exécutant une chaîne de production en modules, c'est-à-dire en petites unités cohérentes. Les fonctions sont un outil privilégié pour cela (en plus de limiter la redondance, et d'être un outil privilégié pour documenter un code).
 
 ::: {.callout-note}
 
@@ -312,14 +304,14 @@ Voici un code `Python` qui permet de se placer dans ce cas qui, malheureusement,
 # On fixe la racine pour être sûr de tous avoir le même dataset
 np.random.seed(1234)
 
-# On créé un dataframe
-a = np.random.randint(1, 10, size = (5,6))
+# On crée un dataframe
+a = np.random.randint(1, 10, size=(5, 6))
 df = np.insert(
     a,
     np.random.choice(len(a), size=6),
     -99,
 )
-df = pd.DataFrame(df.reshape((6,6)), columns=[chr(x) for x in range(97, 103)])
+df = pd.DataFrame(df.reshape((6, 6)), columns=[chr(x) for x in range(97, 103)])
 ```
 
 
@@ -341,15 +333,15 @@ Quelles sont les choses qui vous dérangent dans le code ci-dessus ?
 
 <details>
 <summary>
-Indice 💡 Regardez précisément le code et le `DataFrame`, notamment les colonnes `e` et `g`.
+Indice 💡 Regardez précisément le code et le `DataFrame`, notamment les colonnes `e` et `f`.
 </summary>
-Il y a deux erreurs, difficiles à détecter:
+Il y a deux erreurs, difficiles à détecter :
 
 - `df2.loc[df2['e'] == -98,'e'] = np.nan`: une erreur de copier-coller sur la valeur de l'erreur ;
 - `df2.loc[df2['f'] == -99,'e'] = np.nan`: une erreur de copier-coller sur les colonnes en question
 </details>
 
-On peut noter au moins deux trois :
+On peut noter au moins trois problèmes :
 
 * Le code est long et répétitif, ce qui nuit à sa lisibilité ;
 * Le code est très dépendant de la structure des données (nom et nombre de colonnes) et doit être adapté dès que celle-ci évolue ;
@@ -359,8 +351,7 @@ On voit dans la première version de notre code qu'il y a une structure commune 
 
 ```python
 def fix_missing(x: pd.Series):
-    x[x == -99] = np.nan
-    return x
+    return x.replace(-99, np.nan)
 
 df2 = df.copy()
 df2['a'] = fix_missing(df['a'])
@@ -381,15 +372,14 @@ Mais voyez-vous le problème qui persiste ?
 Le code reste long et répétitif, et n'élimine pas encore toute possibilité d'erreur, car il est toujours possible de se tromper dans le nom des variables.
 </details>
 
-La prochaine étape consiste à éliminer ce risque d'erreur en combinant deux fonctions (ce qu'on appelle la combinaison de fonctions).
+La prochaine étape consiste à éliminer ce risque d'erreur en appliquant la fonction à **toutes les colonnes d'un coup**, grâce à `apply`.
 
-La première fonction `fix_missing()` sert à régler le problème sur un vecteur. La seconde généralisera ce procédé à toutes les colonnes. Comme `Pandas` permet une approche vectorielle, il est fréquent de construire des fonctions sur des vecteurs et les appliquer ensuite à plusieurs colonnes.
+La fonction `fix_missing()` traite un vecteur (une colonne) ; `apply` la généralise à tout le DataFrame. Comme `Pandas` permet une approche vectorielle, il est fréquent de construire des fonctions sur des vecteurs et les appliquer ensuite à plusieurs colonnes.
 
 
 ```python
 def fix_missing(x: pd.Series):
-    x[x == -99] = np.nan
-    return x
+    return x.replace(-99, np.nan)
 
 df2 = df.copy()
 df2 = df2.apply(fix_missing)
@@ -413,14 +403,14 @@ df2[['a','b','e']] = df2[['a','b','e']].apply(fix_missing)
 ```
 :::
 
-Un certain nombre de conseils sont présents dans le [Hitchhiker's Guide to Python](https://docs.python-guide.org/writing/style/) qui vise à faire connaître les préceptes du _"Zen of Python"_ (PEP 20). [Ce post de blog](https://towardsdatascience.com/the-zen-of-python-a-guide-to-pythons-design-principles-93f3f76d088a) illustre quelques uns de ces principes avec des exemples.
+Un certain nombre de conseils sont présents dans le [Hitchhiker's Guide to Python](https://docs.python-guide.org/writing/style/) qui vise à faire connaître les préceptes du _"Zen of Python"_ (PEP 20). [Ce post de blog](https://towardsdatascience.com/the-zen-of-python-a-guide-to-pythons-design-principles-93f3f76d088a) illustre quelques-uns de ces principes avec des exemples.
 
 ::: {.callout-note collapse="true"}
 ## Le _Zen de Python_
 
 Le _"Zen de Python"_ est une collection de principes pour la programmation en `Python`, écrite par Tim Peters en 2004 sous la forme d'aphorismes. Ceux-ci mettent en lumière la philosophie de conception du langage `Python`.
 
-Vous pouvez retrouver ces conseils dans `Python` en tapant le code suivant:
+Vous pouvez retrouver ces conseils dans `Python` en tapant le code suivant :
 
 :::: {.python}
 
@@ -460,16 +450,15 @@ Namespaces are one honking great idea -- let's do more of those!
 
 # Principe 3️⃣ : (auto)documenter son code
 
-Un code écrit avec des __noms de variables et de fonctions explicites__ est autant, voire plus, informatif que les commentaires qui l’accompagnent. C’est pourquoi il est essentiel de respecter des conventions, et de s'y tenir, pour le choix des noms des objets afin d’assurer la lisibilité des programmes.
+Un code écrit avec des **noms de variables et de fonctions explicites** est autant, voire plus, informatif que les commentaires qui l’accompagnent. C’est pourquoi il est essentiel de respecter des conventions, et de s'y tenir, pour le choix des noms des objets afin d’assurer la lisibilité des programmes.
 
-Il est recommandé de privilégier l'__autodocumentation__ à la multiplication de commentaires dans un document. Trop de commentaires fait que ceux-ci ne seront jamais lus. Ils risquent d'ailleurs de ne pas être actualisés en même temps que le code qu'ils accompagnent, ce qui est une source d'erreur potentielle. Une documentation est inutile si elle décrit ce qui est intelligible par ailleurs en lisant le code : il est donc important de documenter le pourquoi plutôt que le comment.
+Il est recommandé de privilégier l'**autodocumentation** à la multiplication de commentaires dans un document. Mettre trop de commentaires fait que ceux-ci ne seront jamais lus. Ils risquent d'ailleurs de ne pas être actualisés en même temps que le code qu'ils accompagnent, ce qui est une source d'erreur potentielle. Une documentation est inutile si elle décrit ce qui est intelligible par ailleurs en lisant le code : il est donc important de documenter le pourquoi plutôt que le comment.
 
 En résumé, les deux grands principes de la documentation au sein d'un script sont les suivants :
 
-- Il est préférable de __documenter le pourquoi plutôt que le comment__. Le _"comment"_ devrait
-être compréhensible à la lecture du code ;
+- Il est préférable de **documenter le pourquoi plutôt que le comment**. Le _"comment"_ devrait être compréhensible à la lecture du code ;
 
-- Privilégier l'autodocumentation via des __nommages pertinents__.
+- Privilégier l'autodocumentation via des **nommages pertinents**.
 
 
 ::: {.callout-tip}
@@ -490,33 +479,198 @@ En résumé, les deux grands principes de la documentation au sein d'un script s
 Cette approche permet d'indiquer le type d'argument attendu par une fonction et celui qui sera renvoyé par la fonction. Par exemple, la personne ayant écrit la fonction suivante
 
 ```python
-def calcul_moyenne(df: pd.DataFrame, col : str = "y") -> pd.DataFrame:
+def calcul_moyenne(df: pd.DataFrame, col: str = "y") -> float:
     return df[col].mean()
 ```
 
-propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaine de caractère) et indique qu'elle renverra un `DataFrame Pandas`. A noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()`.
+propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour détecter ce genre d'écart).
 
-Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit.
+Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-appliquer-des-tests-et-des-contrôles-de-validité) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
 :::
 
 
 La documentation vise à présenter la démarche générale, éventuellement à travers des exemples, mais aussi à expliciter certains éléments du code (une opération qui n'est pas évidente, des arguments de fonction, etc.). La documentation se mélange donc aux instructions visant à être exécutées mais s'en distingue. Ces principes sont hérités du paradigme de la **"programmation lettrée"** (_Literate programming_) dont l'un des avocats était Donald Knuth.
 
+::: {.callout-note collapse="true"}
+## _Literate Programming_ (Donald Knuth)
 
 > _"Je crois que le temps est venu pour une amélioration significative de la documentation des programmes, et que le meilleur moyen d'y arriver est de considérer les programmes comme des œuvres littéraires. D'où mon titre, « programmation lettrée »._
 >
 > _Nous devons changer notre attitude traditionnelle envers la construction des programmes : au lieu de considérer que notre tâche principale est de dire à un ordinateur ce qu'il doit faire, appliquons-nous plutôt à expliquer à des êtres humains ce que nous voulons que l'ordinateur fasse._
 >
-> _Celui qui pratique la programmation lettrée peut être vu comme un essayiste, qui s'attache principalement à exposer son sujet dans un style visant à l'excellence. Tel un auteur, il choisit , avec soin, le dictionnaire à la main, les noms de ses variables et en explique la signification pour chacune d'elles. Il cherche donc à obtenir un programme compréhensible parce que ses concepts sont présentés dans le meilleur ordre possible. Pour cela, il utilise un mélange de méthodes formelles et informelles qui se complètent"_
+> _Celui qui pratique la programmation lettrée peut être vu comme un essayiste, qui s'attache principalement à exposer son sujet dans un style visant à l'excellence. Tel un auteur, il choisit, avec soin, le dictionnaire à la main, les noms de ses variables et en explique la signification pour chacune d'elles. Il cherche donc à obtenir un programme compréhensible parce que ses concepts sont présentés dans le meilleur ordre possible. Pour cela, il utilise un mélange de méthodes formelles et informelles qui se complètent"_
 >
 > Donald Knuth, _Literate Programming_ ([source](https://fr.wikipedia.org/wiki/Programmation_lettr%C3%A9e))
 
+:::
+
 Cela peut amener à distinguer deux types de documentation :
 
-1. Une documentation générale de type `Jupyter Notebook` ou `Quarto Markdown` qui
-présente certes du code exécuté mais dont l'objet principal est de présenter une démarche ou des résultats ;
-2. Une documentation de la démarche plus proche du code dont l'un des
-exemples sont les _docstrings_ `Python` (ou son équivalent `R`, la documentation `Roxygen`).
+1. Une documentation générale de type `Jupyter Notebook` ou `Quarto Markdown` qui présente certes du code exécuté mais dont l'objet principal est de présenter une démarche ou des résultats ;
+2. Une documentation de la démarche plus proche du code dont l'un des exemples est les _docstrings_ `Python` (ou son équivalent `R`, la documentation `Roxygen`).
+
+# Principe 4️⃣ : Appliquer des tests et des contrôles de validité
+
+Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe concerne les contrôles **automatisés** : des outils qui vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression.
+
+On distingue trois familles de contrôles complémentaires :
+
+- les **tests**, qui vérifient que le code **produit le bon résultat** en l'exécutant ;
+- la **vérification de types** (_type checking_), qui vérifie la **cohérence des types** sans exécuter le code ;
+- le **linting** et le **formatage** (vus dans le [principe 1](#principe-1-adopter-les-standards-de-qualité-du-code)), qui vérifient la **forme** du code.
+
+## Les tests avec `pytest`
+
+Un test est un programme qui exécute une portion du code et vérifie que le résultat est celui attendu. On distingue classiquement :
+
+- les **tests unitaires**, qui testent une fonction isolément, avec des entrées contrôlées ;
+- les **tests d'intégration**, qui vérifient que plusieurs composants fonctionnent correctement **ensemble** (par exemple, qu'un script de bout en bout produit bien le fichier attendu).
+
+Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
+
+L'organisation d'un projet minimal est la suivante :
+
+```
+mon-projet/
+├── pyproject.toml      # configuration du projet et de pytest
+├── conftest.py         # vide : rend la racine importable par les tests
+├── stats.py            # le code à tester
+└── tests/
+    └── test_stats.py   # les tests
+```
+
+Le `conftest.py` (même vide) à la racine permet aux tests d'importer les modules du projet. Le code à tester et les tests vivent dans des fichiers séparés :
+
+```{.python filename="stats.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+```
+
+```{.python filename="tests/test_stats.py"}
+import pytest
+
+from stats import calcul_moyenne
+
+
+def test_calcul_moyenne():
+    assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
+
+
+def test_calcul_moyenne_liste_vide():
+    with pytest.raises(ZeroDivisionError):
+        calcul_moyenne([])
+```
+
+La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
+
+```{.toml filename="pyproject.toml"}
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+```
+
+Le lancement des tests se fait dans le terminal :
+
+```{.bash filename="terminal"}
+pytest
+```
+
+```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+configfile: pyproject.toml
+testpaths: tests
+collected 2 items
+
+tests/test_stats.py ..                                                   [100%]
+
+============================== 2 passed in 0.02s ===============================
+```
+
+Les deux tests passent. En cas d'échec — ici, on a modifié l'assertion pour attendre `3.0` alors que la fonction renvoie `2.0` —, `pytest` affiche le détail :
+
+```{.bash}
+=================================== FAILURES ===================================
+_____________________________ test_calcul_moyenne ______________________________
+
+    def test_calcul_moyenne():
+>       assert calcul_moyenne([1.0, 2.0, 3.0]) == 3.0
+E       assert 2.0 == 3.0
+E        +  where 2.0 = calcul_moyenne([1.0, 2.0, 3.0])
+
+tests/test_stats.py:7: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_stats.py::test_calcul_moyenne - assert 2.0 == 3.0
+========================= 1 failed, 1 passed in 0.03s ==========================
+```
+
+::: {.callout-tip collapse="true"}
+## Bonnes pratiques pour les tests
+
+- **Un test = un comportement vérifié** : des tests courts et ciblés, qui échouent pour une raison identifiable ;
+- **Tester les cas limites** : liste vide, valeurs nulles, types inattendus — c'est là que se cachent les bugs ;
+- **Des tests indépendants** : chaque test doit pouvoir être exécuté seul, sans dépendre de l'ordre d'exécution ;
+- **Des tests rapides** : un test lent finit par ne plus être exécuté. Pour les traitements lourds (gros volumes de données, appels réseau), on utilise des _fixtures_ ou des simulations (_mocks_).
+
+Les tests constituent également une **documentation exécutable** : ils montrent concrètement comment utiliser une fonction et quel résultat en attendre.
+:::
+
+## La vérification de types avec `ty`
+
+Nous avons vu dans le [principe 3](#principe-3-autodocumenter-son-code) que les _type hints_ documentent le code. Des outils comme [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff`) ou [`mypy`](https://mypy.readthedocs.io/) exploitent ces annotations pour **vérifier statiquement** la cohérence du code, **sans l'exécuter** :
+
+```{.python filename="monscript.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+
+calcul_moyenne([1.0, 2.0, 3.0])   # OK
+calcul_moyenne("pas une liste")   # erreur détectée par ty / mypy
+```
+
+Sans exécuter le code, le vérificateur signale que l'argument fourni n'est pas du type annoncé. Ces outils s'intègrent dans la CI et dans les _pre-commit hooks_, au même titre que `Ruff` et `pytest` : ils détectent toute une classe de bugs (argument de mauvais type, valeur de retour incohérente avec l'annonce) avant même l'exécution. `ty` est encore récent mais très prometteur, notamment par sa vitesse (écrit en Rust, comme `Ruff`) ; à ce jour, `mypy` reste néanmoins l'outil le plus établi et le plus répandu.
+
+Le lancement du contrôle des types se fait via le terminal : 
+
+```{.bash filename="terminal"}
+ty check
+```
+
+```{.bash}
+error[invalid-argument-type]: Argument to function `calcul_moyenne` is incorrect
+ --> monscript.py:5:16
+  |
+5 | calcul_moyenne("pas une liste")   # erreur détectée par ty / mypy
+  |                ^^^^^^^^^^^^^^^ Expected `list[float]`, found `Literal["pas une liste"]`
+info: Function defined here
+ --> monscript.py:1:5
+  |
+1 | def calcul_moyenne(nombres: list[float]) -> float:
+  |     ^^^^^^^^^^^^^^ -------------------- Parameter declared here
+
+Found 1 diagnostic
+```
+
+Le vérificateur signale la ligne fautive, le type attendu (`list[float]`) et le type réellement fourni, sans avoir exécuté le code.
+
+::: {.callout-note collapse="true"}
+## Tests et type checking : complémentaires, pas interchangeables
+
+Les tests et la vérification de types ne se remplacent pas l'un l'autre :
+
+- le **type checking** vérifie des propriétés **générales** (tous les appels possibles) mais ne sait pas si le **résultat est métier correct** ;
+- les **tests** vérifient le **comportement** sur des cas précis, mais ne peuvent pas explorer toutes les entrées possibles.
+
+Un projet solide combine les deux, ainsi que le linting : chaque famille de contrôles attrape des erreurs que les autres laissent passer.
+:::
+
+# Conclusion
+
+Les grands messages de ce chapitre peuvent se résumer en quatre points :
+
+- **Le code est un outil de communication** : il est lu bien plus souvent qu'il n'est écrit. Se soucier de sa qualité, c'est penser au soi du futur qui reprendra ce code, et aux personnes qui vont maintenir le projet ;
+- **Des standards communautaires ont été définis** dans les différents langages (`PEP8`, `PEP257` en `Python`, _style guides_ en `R`...) : il faut de préférence les suivre, car ils permettent une normalisation des projets qui favorise la lisibilité — même si la **cohérence intra-projet** doit toujours primer en dernière instance ;
+- **Il est impossible de retenir toutes les règles que définissent ces standards par cœur** : des outils comme `Ruff` ou `ty` permettent de les appliquer à peu de frais ;
+- **La vraie valeur de ces standards apparaît lorsqu'ils deviennent des contrôles automatisés** : vus dans ce chapitre en utilisation manuelle, ces outils deviennent un filet de sécurité permanent lorsqu'ils sont lancés systématiquement à chaque _commit_ (via des _pre-commit hooks_) ou à chaque modification du dépôt (via l'**intégration continue**), sans reposer sur la discipline de chacun. Le chapitre [Déploiement](/chapters/deployment.qmd) présente l'approche CI/CD et l'automatisation de ces contrôles, et l'[application fil rouge](/chapters/application.qmd) montre des exemples pratiques de mise en place, étape par étape.
 
 :::::
 
