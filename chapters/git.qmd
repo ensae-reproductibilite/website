@@ -48,7 +48,7 @@ Pourtant, il existe un outil informatique puissant afin de répondre à tous ces
 - proposer des modifications, les discuter, sans pour autant modifier la dernière version existante
 - identifier les auteurs et la date des modifications
 
-En outre, ces outils fonctionnent avec tous les langages informatiques car ils reposent sur la comparaison des lignes et des caractères des programmes, indépendamment du langage. En bref, c'est la bonne manière pour partager des codes et travailler à plusieurs sur un projet de *data science*. En réalité, il ne serait pas exagéré de dire que **l'utilisation du contrôle de version est la bonne pratique la plus fondamentale de tout projet faisant intervenir du code**, et qu'elle conditionne largement toutes les autres.
+En outre, ces outils fonctionnent avec tous les langages informatiques : ils comparent les fichiers texte ligne par ligne, indépendamment du langage de programmation. En bref, c'est la bonne manière pour partager des codes et travailler à plusieurs sur un projet de *data science*. En réalité, il ne serait pas exagéré de dire que **l'utilisation du contrôle de version est la bonne pratique la plus fondamentale de tout projet faisant intervenir du code**, et qu'elle conditionne largement toutes les autres.
 
 ## Pourquoi `Git` <i class="fab fa-git-alt"></i> ?
 
@@ -62,7 +62,7 @@ Travailler de manière collaborative avec Git implique de synchroniser son répe
 
 # Des bases de `Git` <i class="fab fa-git-alt"></i>
 
-Ce cours part du principe que les lecteurs sont déjà familiers avec l'utilisation de Git, au travers de projets individuels ou collectifs. Aussi, nous rappelons dans cette section les notions essentielles de Git, mais nous ne présenterons pas leur implémentation pratique. Le lecteur souhaitant un rappel plus complet peut par exemple se référer à la [formation au travail collaboratif avec Git et R](https://inseefrlab.github.io/formation-bonnes-pratiques-git-R/slides/complete.html#/title-slide) donnée à l'Insee, dont sont issues de nombreuses ressources utilisées dans ce chapitre.
+Ce cours part du principe que les lecteurs sont déjà familiers avec l'utilisation de Git, au travers de projets individuels ou collectifs. Aussi, nous rappelons dans cette section les notions essentielles et les commandes usuelles de Git. Le lecteur souhaitant un rappel plus complet peut par exemple se référer à la [formation au travail collaboratif avec Git et R](https://inseefrlab.github.io/formation-bonnes-pratiques-git-R/slides/complete.html#/title-slide) donnée à l'Insee, dont sont issues de nombreuses ressources utilisées dans ce chapitre.
 
 ## Principes et commandes usuelles
 
@@ -78,7 +78,7 @@ En théorie, sur un projet individuel, il est même possible de réaliser l'ense
 - `git status` : affiche les modifications du projet par rapport à la version précédente ;
 - `git add chemin_du_fichier` : ajoute un fichier nouveau ou modifié à la zone de *staging* de Git en vue d'un commit ;
 - `git add -A` : ajoute tous les fichiers nouveaux ou modifiés à la zone de *staging* ;
-- `git commit -m "message de commit"` : crée un commit, i.e. une photographie des modifications (ajouts, modifications, suppressions) apportées au projet depuis la dernière version, et lui assigne un message décrivant ces changements. Les commits sont l'unité de base de l'historique du projet construit par Git.
+- `git commit -m "message de commit"` : crée un commit, i.e. une photographie de l'état complet du projet à cet instant (*snapshot*), et lui assigne un message décrivant les changements apportés depuis la version précédente. Les commits sont l'unité de base de l'historique du projet construit par Git.
 
 En pratique, travailler uniquement en local n'est pas très intéressant. Pour pouvoir travailler de manière collaborative, on va vouloir **synchroniser les différentes copies locales du projet à un répertoire centralisé**, qui maintient de fait la "source de vérité" (*single source of truth*). Même sur un projet individuel, il fait sens de synchroniser son répertoire local à une copie distante pour assurer l'intégrité du code de son projet en cas de problème matériel.
 
@@ -93,7 +93,7 @@ Le projet cloné est un projet Git — il contient le dossier `.git` — synchro
 git remote -v
 ```
 
-```{.python}
+```{.bash}
 origin  https://github.com/ensae-reproductibilite/website.git (fetch)
 origin  https://github.com/ensae-reproductibilite/website.git (push)
 ```
@@ -105,7 +105,7 @@ Le projet local est bien lié au répertoire distant sur GitHub, auquel Git donn
 
 ## Authentification
 
-Dans l'exemple précédent, le `git clone` a fonctionné sans problème car le dépôt [website](https://github.com/ensae-reproductibilite/website) est en *open-source*. N'importe qui peut ainsi cloner un dépôt ouvert sur GitHub, et le modifier à sa guise. En revanche, il est évident que des permissions d'écriture sur le dépôt sont nécessaires pour pouvoir `push` les changements effectués en local sur le dépôt distant. Et même en supposant que l'utilisateur qui désire `push` les changements a bien les permissions sur le dépôt associées à son compte GitHub, il faut malgré tout **authentifier** la demande : le serveur GitHub qui reçoit la requête de `push` n'a aucune moyen de savoir a priori que l'utilisateur qui l'émet -- depuis un autre serveur, par exemple sur un service du SSP Cloud -- est bien celui qui dispose du compte GitHub avec les permissions sur le dépôt.
+Dans l'exemple précédent, le `git clone` a fonctionné sans problème car le dépôt [website](https://github.com/ensae-reproductibilite/website) est en *open-source*. N'importe qui peut ainsi cloner un dépôt ouvert sur GitHub, et le modifier à sa guise. En revanche, il est évident que des permissions d'écriture sur le dépôt sont nécessaires pour pouvoir `push` les changements effectués en local sur le dépôt distant. Et même en supposant que l'utilisateur qui désire `push` les changements a bien les permissions sur le dépôt associées à son compte GitHub, il faut malgré tout **authentifier** la demande : le serveur GitHub qui reçoit la requête de `push` n'a aucun moyen de savoir a priori que l'utilisateur qui l'émet -- depuis un autre serveur, par exemple sur un service du SSP Cloud -- est bien celui qui dispose du compte GitHub avec les permissions sur le dépôt.
 
 ### HTTPS avec jeton d'accès personnel
 
@@ -119,7 +119,7 @@ Pour créer un jeton, rendez-vous sur GitHub dans **Settings → Developer setti
 ::: {.callout-warning}
 ## L'authentification par mot de passe est dépréciée
 
-Depuis août 2021, GitHub a **supprimé l'authentification par mot de passe** pour les opérations Git en ligne de commande. Un mot de passe doit en effet être vu comme un "super jeton", qui donne accès à tous les droits du compte de l'utilisateur. Dans la plupart des requêtes `Git` du quotidien, il est pas du tout nécessaire d'avoir autant de droits. L'utilisation de jetons -- et en particulier de jetons *scopés* à certains dépôts ou droits précis -- permet de **limiter les risques en cas de fuite du jeton**. Par ailleurs, les jetons ont la propriété d'être **facilement révocables** en cas de fuite avérée, là où un changement de mot de passe est plus engageant.
+Depuis août 2021, GitHub a **supprimé l'authentification par mot de passe** pour les opérations Git en ligne de commande. Un mot de passe doit en effet être vu comme un "super jeton", qui donne accès à tous les droits du compte de l'utilisateur. Dans la plupart des requêtes `Git` du quotidien, il n'est pas du tout nécessaire d'avoir autant de droits. L'utilisation de jetons -- et en particulier de jetons *scopés* à certains dépôts ou droits précis -- permet de **limiter les risques en cas de fuite du jeton**. Par ailleurs, les jetons ont la propriété d'être **facilement révocables** en cas de fuite avérée, là où un changement de mot de passe est plus engageant.
 :::
 
 Pour éviter de ressaisir le jeton à chaque interaction avec le dépôt distant, Git s'appuie sur des **gestionnaires d'identifiants** (*credential helpers*) qui stockent les identifiants de manière sécurisée. Sur les services du SSP Cloud, cette configuration est généralement déjà en place si vous avez authentifié votre compte GitHub sur l'interface. Les commandes `push / pull` fonctionnent donc nativement avec les permissions associées au compte GitHub de l'utilisateur, mais **il est important de se rappeler qu'un échange de *token* a bien lieu de manière cachée pour que l'authentification de l'utilisateur soit possible**.
@@ -128,7 +128,7 @@ Pour éviter de ressaisir le jeton à chaque interaction avec le dépôt distant
 
 Git permet également une authentification par clé **SSH** : une paire de clés publique/privée est générée localement, la clé publique étant enregistrée sur GitHub. Cette méthode dispense de saisir un jeton à chaque opération.
 
-Cependant, **nous ne la recommendons pas dans ce cours** car on travaille sur des conteneurs éphémères (services du SSP Cloud) détruits et recréés régulièrement. Une clé SSH générée dans un conteneur serait perdue à sa destruction, imposant de régénérer et ré-enregistrer la clé à chaque session. Le HTTPS avec jeton est plus adapté à ce contexte.
+Cependant, **nous ne la recommandons pas dans ce cours** car on travaille sur des conteneurs éphémères (services du SSP Cloud) détruits et recréés régulièrement. Une clé SSH générée dans un conteneur serait perdue à sa destruction, imposant de régénérer et ré-enregistrer la clé à chaque session. Le HTTPS avec jeton est plus adapté à ce contexte.
 
 ### Configuration de l'auteur des commits
 
@@ -159,11 +159,11 @@ Le contrôle de version est une bonne pratique de développement en soi... mais 
 
 #### Uniquement des fichiers texte
 
-À chaque commit, Git calcule les *différences* entre les versions successives du projet, afin de ne pas avoir à stocker une image complète de ce dernier à chaque fois. C'est ce qui permet aux projets Git de rester très légers par défaut, et donc aux différentes opérations impliquant le *remote* (`clone`, `push`, `pull`..) d'être très rapides.
+À chaque commit, Git enregistre un **instantané complet** (*snapshot*) de l'état du projet : c'est l'unité de base de l'historique. Les *différences* entre versions ne sont calculées qu'à la volée, au moment de les afficher (`git diff`, `git log`) ou de fusionner des historiques. Pour les fichiers texte, ces différences sont petites et lisibles ligne par ligne : c'est ce qui rend Git particulièrement adapté au versionnage de code source.
 
-La contrepartie de cette légèreté est une contrainte sur les types d'objets que l'on doit versionner. Les différences sont calculables uniquement sur des fichiers de type texte : codes source, fichiers texte, fichiers de configuration non-sensibles... Voici donc une liste non-exhaustive des extensions de fichier que l'on retrouve fréquemment dans un dépôt Git d'un projet `R` ou `Python` : `.py`, `.R`, `.Rmd`, `.txt`, `.json`, `.xml`, `.yaml`, `.toml`, et bien d'autres.
+Cette organisation impose une contrainte sur les types d'objets que l'on doit versionner : les différences ligne à ligne n'ont de sens que sur des fichiers de type texte : codes source, fichiers texte, fichiers de configuration non-sensibles... Voici donc une liste non-exhaustive des extensions de fichier que l'on retrouve fréquemment dans un dépôt Git d'un projet `R` ou `Python` : `.py`, `.R`, `.Rmd`, `.txt`, `.json`, `.xml`, `.yaml`, `.toml`, et bien d'autres.
 
-En revanche tous les fichiers binaires — pour faire simple, tous les fichiers qui ne peuvent pas être ouverts dans un éditeur de texte basique sans produire une suite inintelligible de caractères — n'ont généralement pas destination à se retrouver sur un dépôt Git. Du fait de leur formatage (binaire), Git ne peut pas calculer les différences entre versions pour ces fichiers et c'est donc le fichier entier qui est sauvegardé dans l'historique à chaque changement, ce qui peut très rapidement faire croître la taille du dépôt. Pour éviter de versionner ces fichiers par erreur, on va les ajouter au fichier `.gitignore` (cf. [supra](#gitignore)).
+En revanche tous les fichiers binaires — pour faire simple, tous les fichiers qui ne peuvent pas être ouverts dans un éditeur de texte basique sans produire une suite inintelligible de caractères — n'ont généralement pas destination à se retrouver sur un dépôt Git. Git ne peut pas calculer de différences ligne à ligne pertinentes entre deux versions d'un fichier binaire : chaque nouvelle version coûte donc presque aussi cher en espace que le fichier entier, ce qui peut très rapidement faire croître la taille du dépôt. Pour éviter de versionner ces fichiers par erreur, on va les ajouter au fichier `.gitignore` (cf. [supra](#gitignore)).
 
 ::: {.callout-warning}
 ## Le cas particulier des notebooks Jupyter
@@ -208,13 +208,13 @@ On a listé précédemment un large éventail de fichiers qui n'ont, par nature,
 
 De manière générale, il y a pour chaque langage des fichiers que l'on ne souhaitera jamais versionner. Pour en tenir compte, une première bonne pratique est de choisir le `.gitignore` associé au langage du projet lors de la création du dépôt sur GitHub. Ce faisant, le projet est initialisé avec un `gitignore` déjà existant et pré-rempli de chemins et de types de fichiers qui ne sont pas à versionner. Regardons un extrait du `gitignore Python` pour comprendre sa structure et son fonctionnement.
 
-```{.python}
+```
 pip-log.txt
 __pycache__/
 *.log
 ```
 
-Chaque ligne du `gitignore` spécifie un élément à ignorer du contrôle de version, élément qui peut être un fichier/dossier ou bien une règle concernant un ensemble de fichiers/dossiers. Sauf si spécifié explicitement, les chemins sont relatifs à la racine du projet.  L'extrait du `gitignore Python` illustre les différentes possibilités :
+Chaque ligne du `gitignore` spécifie un élément à ignorer du contrôle de version, élément qui peut être un fichier/dossier ou bien une règle concernant un ensemble de fichiers/dossiers. Sauf si spécifié explicitement, les chemins sont relatifs à la racine du projet. L'extrait du `gitignore Python` illustre les différentes possibilités :
 
 - ligne 1 : ignore le fichier `pip-log.txt` ;
 - ligne 2 : ignore le dossier `__pycache__/` ;
@@ -249,7 +249,7 @@ La spécification [Conventional Commits](https://www.conventionalcommits.org/) p
 - `refactor(data): extraction de la fonction de nettoyage`
 - `test(utils): ajout de tests unitaires pour le parsing`
 
-Les types courants sont `feat` (fonctionnalité), `fix` (bug), `docs` (documentation), `refactor` (refactorisation), `test` (tests), `chore` (maintenance). Le principal avantage de cette convention est de rendre plus **lisible** l'historique (nature du changement visible en un coup d'œil) et une automatisation possible du changelog dans une *pull request* contenant de nombreux commits.
+Les types courants sont `feat` (fonctionnalité), `fix` (bug), `docs` (documentation), `refactor` (refactorisation), `test` (tests), `chore` (maintenance). Le principal avantage de cette convention est de rendre plus **lisible** l'historique (nature du changement visible en un coup d'œil) et de permettre une automatisation du changelog dans une *pull request* contenant de nombreux commits.
 :::
 
 ### Fréquence des commits {#freq}
@@ -284,7 +284,7 @@ Pour comprendre comment fonctionnent les branches, il nous faut revenir un peu p
 git log
 ```
 
-```{.python}
+```{.bash}
 commit e58b004d3b68bdf28093fe6ad6036b5d13216e55 (HEAD -> main, origin/main, origin/HEAD)
 Author: Lino Galiana <xxx@xxx.fr>
 Date:   Tue Mar 22 14:34:04 2022 +0100
@@ -307,7 +307,7 @@ git branch  #<2>
 1. Crée une nouvelle branche
 2. Liste les branches existantes
 
-```{.python}
+```{.bash}
 * main  #<1>
   testing  #<2>
 ```
@@ -326,7 +326,7 @@ Pour savoir sur quelle branche on se situe à un instant donné — et donc sur 
 git switch testing
 ```
 
-```{.python}
+```{.bash}
 Switched to branch 'testing'
 ```
 
@@ -346,7 +346,7 @@ Rappelons que toutes les opérations que nous avons effectuées sur les branches
 git push origin testing
 ```
 
-```{.python}
+```{.bash}
 Counting objects: 24, done.
 Delta compression using up to 8 threads.
 Compressing objects: 100% (15/15), done.
@@ -373,7 +373,7 @@ Si l'un des deux historiques est simplement une extension linéaire de l'autre (
 ![Diagramme d'une fusion fast-forward : un historique a un commit d'avance (zyx911) sur l'autre, la fusion rappatrie simplement le commit supplémentaire en local](/static/fast-forward.png)
 
 ```{.bash filename="terminal"}
-# Entre branches locales :
+# Entre branches locales (main n'a pas bougé : la fusion est un fast-forward) :
 git switch main
 git merge testing
 
@@ -381,7 +381,7 @@ git merge testing
 git pull
 ```
 
-### Merge : quand les deux historique ont divergé
+### Merge : quand les deux historiques ont divergé
 
 ![Diagramme montrant une divergence entre deux historiques : chacun a un commit que l'autre n'a pas (dg34mp d'un côté, zyx911 de l'autre), à partir d'un ancêtre commun](/static/divergence-local-remote.png)
 
@@ -543,7 +543,7 @@ Il peut arriver que l'on veuille contribuer à un projet sur lequel on n'est pas
 
 ## Utiliser les *issues*
 
-La manière la plus simple de contribuer à un projet open-source est d'ouvrir une *issue*. Sur GitHub, cela se fait sur la page du projet, sous l'onglet *Issue* (cf. [documentation officielle](https://docs.github.com/en/issues/tracking-your-work-with-issues/quickstart)). Les *issues* peuvent avoir différentes nature :
+La manière la plus simple de contribuer à un projet open-source est d'ouvrir une *issue*. Sur GitHub, cela se fait sur la page du projet, sous l'onglet *Issue* (cf. [documentation officielle](https://docs.github.com/en/issues/tracking-your-work-with-issues/quickstart)). Les *issues* peuvent avoir différentes natures :
 
 - suggestion d'amélioration (sans code)
 - notification de bug
@@ -562,4 +562,4 @@ La procédure pour proposer une *pull request* à un projet sur lequel on n'a au
 
 Vouloir contribuer à un projet open-source est très louable, mais ne peut pas pour autant se faire n'importe comment. Un projet est constitué de personnes, qui ont développé ensemble une manière de travailler, des standards de bonnes pratiques, etc. Pour s'assurer que sa contribution ne reste pas lettre morte, il est indispensable de s'imprégner un minimum de la culture du projet.
 
-Pour faciliter les contributions, les projets open-source spécifient bien souvent la manière dont les utilisateurs peuvent contribuer ainsi que le format attendu. En général, ces règles de contribution sont spécifiées dans un fichier `CONTRIBUTING.md` situé à la racine du projet GitHub, ou a défaut dans le `README` du projet. Il est essentiel de bien lire ce document s'il existe afin de s'assurer de proposer des contributions pertinentes.
+Pour faciliter les contributions, les projets open-source spécifient bien souvent la manière dont les utilisateurs peuvent contribuer ainsi que le format attendu. En général, ces règles de contribution sont spécifiées dans un fichier `CONTRIBUTING.md` situé à la racine du projet GitHub, ou à défaut dans le `README` du projet. Il est essentiel de bien lire ce document s'il existe afin de s'assurer de proposer des contributions pertinentes.
