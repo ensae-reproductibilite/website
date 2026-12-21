@@ -145,10 +145,11 @@ Ces informations sont enregistrées dans chaque commit et visibles dans l'histor
 
 Git est un logiciel, qui peut être téléchargé sur le [site officiel](https://git-scm.com/downloads) pour différents systèmes d'exploitation. Il existe cependant différentes manières d'utiliser Git :
 
-- le **client en ligne de commande** : c'est l'implémentation standard, et donc la plus complète. C'est celle qu'on utilisera dans ce cours. Le client Git est installé par défaut sur les différents services du SSP Cloud (VSCode, RStudio, Jupyter, etc.) et peut donc être utilisé via n'importe quel terminal. La [documentation](https://docs.sspcloud.fr/onyxia-guide/controle-de-version) du SSP Cloud détaille la procédure ;
+- le **client en ligne de commande** : c'est l'implémentation standard, et donc la plus complète. **C'est celle à laquelle ce cours forme en priorité**, via le terminal. Le client Git est installé par défaut sur les différents services du SSP Cloud (VSCode, RStudio, Jupyter, etc.) et peut donc être utilisé via n'importe quel terminal. La [documentation](https://docs.sspcloud.fr/onyxia-guide/controle-de-version) du SSP Cloud détaille la procédure ;
 - des **interfaces graphiques** : elles facilitent la prise en main de Git via des guides visuels, mais ne permettent pas de réaliser toutes les opérations permises par Git
-  - l'interface native de `RStudio` pour les utilisateurs de `R` : très complète et stable. La [formation au travail collaboratif avec Git et R](https://inseefrlab.github.io/formation-bonnes-pratiques-git-R/slides/complete.html#/title-slide) présente son utilisation de manière détaillée ;
-  - le plugin `Jupyter-git` pour les utilisateurs de `Python` : elle implémente les principales *features* de Git, mais s'avère assez instable à l'usage.
+  - l'interface **Source Control** de `VSCode` (icône de branche dans la barre latérale) : la plus aboutie des interfaces graphiques, et **celle que nous recommandons parmi les interfaces graphiques**. Elle permet de visualiser les changements, de committer, de gérer les branches et de résoudre les conflits directement depuis l'éditeur ;
+  - l'interface native de `RStudio` pour les utilisateurs de `R` : assez complète et stable. La [formation au travail collaboratif avec Git et R](https://inseefrlab.github.io/formation-bonnes-pratiques-git-R/slides/complete.html#/title-slide) présente son utilisation de manière détaillée ;
+  - l'extension [`jupyterlab-git`](https://github.com/jupyterlab/jupyterlab-git) pour les utilisateurs de `Python` sous `JupyterLab` : elle implémente les principales *features* de Git, mais s'avère assez limitée à l'usage.
 
 ## Bonnes pratiques
 
@@ -178,16 +179,28 @@ Comme expliqué en introduction, le fil rouge de ce cours sur les bonnes pratiqu
 
 Enfin, la structure même de Git n'est techniquement pas faite pour le stockage de données. Si des petits *datasets* dans un format texte ne poseront pas de problème, des données volumineuses (à partir de plusieurs Mo) vont faire croître la taille du dépôt et donc ralentir significativement les opérations de synchronisation avec le *remote*.
 
-#### Pas d'informations locales
-
-Là encore en vertu du principe de séparation données / code/ environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductibilité pour les futurs utilisateurs du projet.
-
 #### Pas d'*outputs*
 
 Les *outputs* d'un projet (graphiques, publications, modèle entraîné...) n'ont pas vocation à être versionnés, en vertu des différents arguments présentés ci-dessus :
 
 - il ne s'agit généralement pas de fichiers de type texte ;
 - le code source du projet doit dans tous les cas permettre de les régénérer à l'identique.
+
+#### Pas d'informations locales ni de secrets
+
+Là encore en vertu du principe de séparation données / code/ environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductibilité pour les futurs utilisateurs du projet.
+
+Les **secrets** (mots de passe, jetons d'API, clés d'accès à des services) sont le cas le plus sensible de cette catégorie : ils ne doivent **jamais** apparaître en dur dans le code ni être versionnés. La bonne pratique est de les passer au code sous forme de **variables d'environnement**, regroupées dans un fichier d'environnement (`.env`) à la racine du projet, lu par exemple via la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/).
+
+::: {.callout-warning}
+## Un secret commité ne se supprime pas
+
+En cas de *leak* -- un secret qui se retrouve par erreur sur un dépôt public -- **la suppression de l'information ou du fichier concerné du dépôt ne suffit pas** : la version antérieure reste dans l'**historique** Git, lisible par quiconque clone le dépôt — ou l'a déjà cloné. En cas de leak, la marche à suivre est :
+
+- **révoquer et renouveler le secret** (rotation des credentials) sans attendre : c'est la seule protection vraiment efficace, car on ne peut pas garantir que personne n'a copié l'historique ;
+- **déclarer l'incident** (responsable du projet, propriétaire du service concerné) et surveiller les journaux d'accès aux ressources auxquelles le secret donnait accès ;
+- s'il ne s'agit pas d'un secret révocable mais d'une **donnée confidentielle** que l'on ne peut pas révoquer : soit **nettoyer l'historique** (`git filter-repo`, BFG) — opération complexe et dangereuse, qui impose un *force push* et la resynchronisation de tous les collaborateurs, sans garantie contre les copies externes ; soit, plus sûr, **repartir sur un nouveau dépôt** avec un historique propre.
+:::
 
 #### Utiliser un `.gitignore` {#gitignore}
 
@@ -207,7 +220,13 @@ Chaque ligne du `gitignore` spécifie un élément à ignorer du contrôle de ve
 - ligne 2 : ignore le dossier `__pycache__/` ;
 - ligne 3 : ignore tous les fichiers dont l'extension est `.log`.
 
-De nombreuses autres possibilités existent, et sont détaillées par exemple dans la [documentation de Git](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository#_ignoring).
+Le fichier `.env` évoqué précédemment pour stocker les secrets doit être impérativement déclaré dans le `.gitignore` **dès la création du dépôt** ; on versionne à la place un fichier `.env.example` contenant les mêmes variables avec des valeurs factices, qui documente la configuration attendue sans révéler les secrets.
+
+::: {.callout-note}
+## Les `.gitignore` standards des langages
+
+Plutôt que d'écrire son `.gitignore` à la main, GitHub maintient des modèles prêts à l'emploi pour la plupart des langages et outils dans le dépôt [`github/gitignore`](https://github.com/github/gitignore). Ils sont proposés dans le menu déroulant *Add `.gitignore`* lors de la création du dépôt : c'est le moyen le plus simple de ne rien oublier. Exemple : le [`.gitignore` Python](https://github.com/github/gitignore/blob/main/Python.gitignore) ignore notamment `__pycache__/`, les environnements virtuels (`.venv`, `env/`, `venv/`)... et le fichier `.env` (section *Environments*), ce qui protège par construction les secrets évoqués plus haut.
+:::
 
 ### Messages des commits
 
