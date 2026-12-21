@@ -111,7 +111,7 @@ Le projet local est bien lié au répertoire distant sur GitHub, auquel Git donn
 
 ## Authentification
 
-Dans l'exemple précédent, le `git clone` a fonctionné sans problème car le dépôt [website](https://github.com/ensae-reproductibilite/website) est en *open-source*. N'importe qui peut ainsi cloner un dépôt ouvert sur GitHub, et le modifier à sa guise. En revanche, il est évident que des permissions d'écriture sur le dépôt sont nécessaires pour pouvoir `push` les changements effectués en local sur le dépôt distant. Et même en supposant que l'utilisateur qui désire `push` les changements a bien les permissions sur le dépôt associées à son compte GitHub, il faut malgré tout **authentifier** la demande : le serveur GitHub qui reçoit la requête de `push` n'a aucun moyen de savoir a priori que l'utilisateur qui l'émet -- depuis un autre serveur, par exemple sur un service du SSP Cloud -- est bien celui qui dispose du compte GitHub avec les permissions sur le dépôt.
+Dans l'exemple précédent, le `git clone` a fonctionné sans problème car le dépôt [website](https://github.com/ensae-reproductibilite/website) est en *open-source*. N'importe qui peut ainsi cloner un dépôt ouvert sur GitHub, et le modifier à sa guise. En revanche, il est évident que des permissions d'écriture sur le dépôt sont nécessaires pour pouvoir `push` les changements effectués en local sur le dépôt distant. Et même en supposant que l'utilisateur qui désire `push` les changements a bien les permissions sur le dépôt associées à son compte GitHub, il faut malgré tout **authentifier** la demande : le serveur GitHub qui reçoit la requête de `push` n'a aucun moyen de savoir a priori que l'utilisateur qui l'émet — depuis un autre serveur, par exemple sur un service du SSP Cloud — est bien celui qui dispose du compte GitHub avec les permissions sur le dépôt.
 
 ### HTTPS avec jeton d'accès personnel
 
@@ -125,7 +125,7 @@ Pour créer un jeton, rendez-vous sur GitHub dans **Settings → Developer setti
 ::: {.callout-warning}
 ## L'authentification par mot de passe est dépréciée
 
-Depuis août 2021, GitHub a **supprimé l'authentification par mot de passe** pour les opérations Git en ligne de commande. Un mot de passe doit en effet être vu comme un "super jeton", qui donne accès à tous les droits du compte de l'utilisateur. Dans la plupart des requêtes `Git` du quotidien, il n'est pas du tout nécessaire d'avoir autant de droits. L'utilisation de jetons -- et en particulier de jetons *scopés* à certains dépôts ou droits précis -- permet de **limiter les risques en cas de fuite du jeton**. Par ailleurs, les jetons ont la propriété d'être **facilement révocables** en cas de fuite avérée, là où un changement de mot de passe est plus engageant.
+Depuis août 2021, GitHub a **supprimé l'authentification par mot de passe** pour les opérations Git en ligne de commande. Un mot de passe doit en effet être vu comme un "super jeton", qui donne accès à tous les droits du compte de l'utilisateur. Dans la plupart des requêtes `Git` du quotidien, il n'est pas du tout nécessaire d'avoir autant de droits. L'utilisation de jetons — et en particulier de jetons *scopés* à certains dépôts ou droits précis — permet de **limiter les risques en cas de fuite du jeton**. Par ailleurs, les jetons ont la propriété d'être **facilement révocables** en cas de fuite avérée, là où un changement de mot de passe est plus engageant.
 :::
 
 Pour éviter de ressaisir le jeton à chaque interaction avec le dépôt distant, Git s'appuie sur des **gestionnaires d'identifiants** (*credential helpers*) qui stockent les identifiants de manière sécurisée. Sur les services du SSP Cloud, cette configuration est généralement déjà en place si vous avez authentifié votre compte GitHub sur l'interface. Les commandes `push / pull` fonctionnent donc nativement avec les permissions associées au compte GitHub de l'utilisateur, mais **il est important de se rappeler qu'un échange de *token* a bien lieu de manière cachée pour que l'authentification de l'utilisateur soit possible**.
@@ -159,7 +159,7 @@ Git est un logiciel, qui peut être téléchargé sur le [site officiel](https:/
 
 ## Bonnes pratiques
 
-Le contrôle de version est une bonne pratique de développement en soi... mais son utilisation admet elle même des bonnes pratiques qui, lorsqu'elles sont appliquées, permettent d'en tirer le plus grand profit.
+Le contrôle de version est une bonne pratique de développement en soi... mais son utilisation admet elle-même des bonnes pratiques qui, lorsqu'elles sont appliquées, permettent d'en tirer le plus grand profit.
 
 ### Que versionne-t-on ?
 
@@ -194,14 +194,14 @@ Les *outputs* d'un projet (graphiques, publications, modèle entraîné...) n'on
 
 #### Pas d'informations locales ni de secrets
 
-Là encore en vertu du principe de séparation données / code/ environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductibilité pour les futurs utilisateurs du projet.
+Là encore en vertu du principe de séparation données / code / environnement, les données locales, i.e. spécifiques à l'environnement de travail sur lequel le code a été exécuté, n'ont pas vocation à être versionnées. Par exemple, des fichiers de configuration spécifiques à un poste de travail, des chemins d'accès spécifiques à un ordinateur donné, etc. Cela demande une plus grande rigueur lors de la construction du projet, mais garantit par là même une meilleure reproductibilité pour les futurs utilisateurs du projet.
 
 Les **secrets** (mots de passe, jetons d'API, clés d'accès à des services) sont le cas le plus sensible de cette catégorie : ils ne doivent **jamais** apparaître en dur dans le code ni être versionnés. La bonne pratique est de les passer au code sous forme de **variables d'environnement**, regroupées dans un fichier d'environnement (`.env`) à la racine du projet, lu par exemple via la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/).
 
 ::: {.callout-warning}
 ## Un secret commité ne se supprime pas
 
-En cas de *leak* -- un secret qui se retrouve par erreur sur un dépôt public -- **la suppression de l'information ou du fichier concerné du dépôt ne suffit pas** : la version antérieure reste dans l'**historique** Git, lisible par quiconque clone le dépôt — ou l'a déjà cloné. En cas de leak, la marche à suivre est :
+En cas de *leak* — un secret qui se retrouve par erreur sur un dépôt public — **la suppression de l'information ou du fichier concerné du dépôt ne suffit pas** : la version antérieure reste dans l'**historique** Git, lisible par quiconque clone le dépôt — ou l'a déjà cloné. En cas de leak, la marche à suivre est :
 
 - **révoquer et renouveler le secret** (rotation des credentials) sans attendre : c'est la seule protection vraiment efficace, car on ne peut pas garantir que personne n'a copié l'historique ;
 - **déclarer l'incident** (responsable du projet, propriétaire du service concerné) et surveiller les journaux d'accès aux ressources auxquelles le secret donnait accès ;
@@ -281,7 +281,7 @@ De manière générale, il est conseillé de réaliser des commits réguliers lo
 
 
 
-# `Git` <i class="fab fa-git-alt"></i>  avancé
+# `Git` <i class="fab fa-git-alt"></i> avancé
 
 Dans la section précédente, on a présenté une manière de travailler assez basique : dès lors que l'on a réalisé un ensemble de modifications cohérent sur le projet, on produit un commit, ce qui permet de construire progressivement l'historique du projet. Si cette méthode peut tout à fait convenir à des petits projets, elle montre rapidement ses limites dès lors que les projets gagnent en maturité ou deviennent collaboratifs :
 
@@ -531,7 +531,7 @@ Déclarer des rôles ne suffit pas : encore faut-il que la plateforme les fasse 
 
 ### Développement sur des branches de court-terme
 
-Les contributeurs développent uniquement sur des branches. Il est d'usage de créer une branche par fonctionnalité, en lui donnant un nom reflétant la fonctionnalité en cours de développement (ex : `ajout-tests-unitaires`). Les différents contributeurs à la fonctionnalité en cours de développement font des commits sur la branche, en prenant bien soin de `pull` régulièrement les éventuels changements pour ne pas risquer de conflits de version. Pour la même raison, il est préférable de faire des branches dites de court-terme, c'est à dire propres à une petite fonctionnalité, quitte à diviser une fonctionnalité en séries d'implémentations. Cela permet de limiter les éventuels conflits à gérer lors de la fusion finale de la branche avec `main`.
+Les contributeurs développent uniquement sur des branches. Il est d'usage de créer une branche par fonctionnalité, en lui donnant un nom reflétant la fonctionnalité en cours de développement (ex : `ajout-tests-unitaires`). Les différents contributeurs à la fonctionnalité en cours de développement font des commits sur la branche, en prenant bien soin de `pull` régulièrement les éventuels changements pour ne pas risquer de conflits de version. Pour la même raison, il est préférable de faire des branches dites de court-terme, c'est-à-dire propres à une petite fonctionnalité, quitte à diviser une fonctionnalité en séries d'implémentations. Cela permet de limiter les éventuels conflits à gérer lors de la fusion finale de la branche avec `main`.
 
 ### Pull Request
 
