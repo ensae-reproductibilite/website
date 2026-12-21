@@ -228,6 +228,18 @@ Le fichier `.env` évoqué précédemment pour stocker les secrets doit être im
 Plutôt que d'écrire son `.gitignore` à la main, GitHub maintient des modèles prêts à l'emploi pour la plupart des langages et outils dans le dépôt [`github/gitignore`](https://github.com/github/gitignore). Ils sont proposés dans le menu déroulant *Add `.gitignore`* lors de la création du dépôt : c'est le moyen le plus simple de ne rien oublier. Exemple : le [`.gitignore` Python](https://github.com/github/gitignore/blob/main/Python.gitignore) ignore notamment `__pycache__/`, les environnements virtuels (`.venv`, `env/`, `venv/`)... et le fichier `.env` (section *Environments*), ce qui protège par construction les secrets évoqués plus haut.
 :::
 
+::: {.callout-warning}
+## `.gitignore` n'agit que sur les fichiers non suivis
+
+Le `.gitignore` ne concerne que les fichiers que Git ne suit **pas encore** : ajouter au `.gitignore` un fichier qui a déjà été commité ne change rien — Git continue de le suivre et de signaler ses modifications. C'est précisément pourquoi le `.env` doit être déclaré **dès la création du dépôt**. Si un fichier a déjà été versionné par erreur, il faut d'abord le retirer de l'index de Git sans le supprimer du disque :
+
+```{.bash filename="terminal"}
+git rm --cached <fichier>
+```
+
+puis committer ce retrait. Attention : le fichier reste lisible dans l'historique des commits précédents (cf. note « Un secret commité ne se supprime pas » ci-dessus).
+:::
+
 ### Messages des commits
 
 **Le commit est l'unité de temps de Git**, et donc fondamentalement ce qui permet de remonter dans l'historique d'un projet. Afin de pouvoir bénéficier à plein de cet avantage de Git, il est capital d'accompagner ses commits de **messages pertinents**, en se plaçant dans la perspective que l'on peut être amené plusieurs semaines ou mois plus tard à vouloir retrouver du code dans l'historique de son projet. Les quelques secondes prises à chaque commit pour réfléchir à une description pertinente du bloc de modifications que l'on apporte au projet peuvent donc faire gagner un temps précieux à la longue.
