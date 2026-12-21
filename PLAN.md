@@ -83,10 +83,10 @@ Fichiers : `chapters/linux101.qmd` (pas de slides dédiées, pas de version EN).
 
 Fichiers : `chapters/git.qmd`, `slides/sections/git.qmd` et `en/` (slides EN existent).
 
-- [ ] **#22** **[P0]** `:12,17` ancre `#/git-rappels` → `#/le-travail-collaboratif-avec-git`.
-- [ ] **#23** **[P0]** `:182` shortcode Hugo `{{< ref "/content/deployment.md" >}}` → `[mise en production](/chapters/deployment.qmd)`.
+- [x] **#22** **[P0]** `:12,17` ancre `#/git-rappels` → `#/le-travail-collaboratif-avec-git`. Fait : lien « cliquer ici » et shortcode `{{< slides >}}` mis à jour.
+- [x] **#23** **[P0]** `:182` shortcode Hugo `{{< ref "/content/deployment.md" >}}` → `[mise en production](/chapters/deployment.qmd)`. Fait.
 - [ ] **#24** **[P0]** `:121,125` « Git calcule les différences… » contredit `:200` (commit = instantané). Dire : instantanés, diffs calculés à l'affichage et à la fusion, binaires qui gonflent le dépôt.
-- [ ] **#25** **[P1]** `master` → `main` partout (`:198,207,216,230,240,242,292,310,316,324`) et dans les sorties `git log` / `git branch`.
+- [x] **#25** **[P1]** `master` → `main` partout et dans les sorties `git log` / `git branch`. Fait : toutes les occurrences remplacées (prose, blocs de code, sorties de commandes) ; la mention « terme tendant à disparaître au profit de `main` » simplifiée en `main` directement.
 - [ ] **#26** **[P1]** `:260` « ne pas fusionner manuellement en local » vs `:316` `git merge master` : réconcilier ; montrer `git fetch` + `git merge origin/main`, mentionner `rebase` et « Rebase and merge » (`:323`).
 - [ ] **#27** **[P1]** `:87-88` authentification : seul le jeton HTTPS est présenté. Ajouter SSH, jetons fine-grained, `gh auth login`, credential helpers, `git config user.name/email`, et rappeler que le mot de passe est supprimé depuis 2021.
 - [ ] **#28** **[P1]** `:292-294` rôles et protection de branche « réservés aux organisations payantes » : périmé. Ajouter règles de branche, CODEOWNERS, status checks requis, lien vers la CI.
@@ -94,8 +94,8 @@ Fichiers : `chapters/git.qmd`, `slides/sections/git.qmd` et `en/` (slides EN exi
 - [ ] **#30** **[P1]** `:123,133,137` rien sur les `.ipynb` (sorties, diffs bruyants : `nbstripout`, `jupytext`), ni sur un secret ou `.env` déjà commité (`git rm --cached`, réécriture d'historique, rotation de la clé, secret scanning / push protection), ni sur la limite de 100 Mo, Git LFS, DVC.
 - [ ] **#31** **[P1]** `:107-111` `Jupyter-git` → `jupyterlab-git` ; ajouter la vue Source Control de VS Code et `gh` ; `git checkout` → `git switch` / `git restore` (`:242,245,315`).
 - [ ] **#32** **[P1]** Ajouter une section « commits d'un agent » : relire le diff, petits commits atomiques, trailer `Co-authored-by`, `.gitignore` avant la première session, fichiers d'instructions (`AGENTS.md`).
-- [ ] **#33** **[P2]** Typos : `:56` « En principe… hégémonique » (« En pratique ? »), « les application », `:75` « intéragissant », `:77` « vous pouvez utilisez », `:137` « reproductiblité », `:143` « des les regénérer », `:149` « initialité », `:179` « régulièreemnt », `:252` « impacer », `:256` « réconcillier », `:264` « Rappellons », `:292` « porjet », `:298` « quite à », `:340` « contributer » et « couteuse », `:157` « ficher/dossier ».
-- [ ] **#9.3** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/git.qmd` (5 figures) ; slides `git.qmd` (1).
+- [x] **#33** **[P2]** Typos. Fait : « En principe » → « En pratique », « les application » → « les applications », « vous pouvez utilisez » → « vous pouvez utiliser », « des les regénérer » → « de les régénérer », « ficher/dossier » → « fichier/dossier », « Rappellons » → « Rappelons », « quite à » → « quitte à », « se sont passés » → « se sont passées », « à instant donné » → « à un instant donné », « A cause » → « À cause », « A chaque » → « À chaque », « A priori » → « À priori », « s'est accompagnée » → « s'est accompagné », « versionné » → « versionnés » (accord). Les coquilles « intéragissant », « reproductiblité », « initialité », « régulièreemnt », « impacer », « réconcillier », « porjet », « contributer » et « couteuse » étaient déjà corrigées dans le fichier.
+- [x] **#9.3** **[P2]** Texte alternatif. Fait : alt-text descriptif ajouté sur les 5 figures de `chapters/git.qmd` (`fichiers_multiples.png`, `gitallinone.png`, `newbranch.png`, `divergence.png`, `ghflow.png`) et sur la figure `ghflow.png` des slides `git.qmd`.
 
 ---
 
