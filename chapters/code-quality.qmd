@@ -76,7 +76,7 @@ Ces conventions ne sont pas non plus immuables : les langages et leurs usages é
 
 Il existe beaucoup de philosophies différentes sur le style de codage et, en fait, le plus important est la __cohérence__ : si on choisit une convention, par exemple _snake case_ (`toto_a_la_plage`) plutôt que _camel case_ (`totoALaPlage`), le mieux est de s'y tenir.
 
-# Principe 1️⃣ : Adopter les standards communautaires
+# Principe 1️⃣ : Adopter les standards de qualité du code
 
 Dans la lignée de la vision des bonnes pratiques comme continuum proposée en [introduction](/chapters/introduction.qmd), il n'est pas nécessairement souhaitable d'appliquer toutes les recommandations présentées dans ce chapitre à chaque projet. Sur certains projets, le coût marginal d'adopter certaines pratiques peut excéder les bénéfices induits. Nous recommandons plutôt de voir ces bonnes pratiques comme de bonnes habitudes à acquérir en opérant un va-et-vient régulier entre la pratique et la théorie. Les outils que nous allons proposer seront là pour accélérer la mise en œuvre des bonnes pratiques.
 
@@ -486,23 +486,7 @@ def calcul_moyenne(df: pd.DataFrame, col: str = "y") -> float:
 
 propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour détecter ce genre d'écart).
 
-Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit.
-:::
-
-::: {.callout-tip collapse="true"}
-## Aller plus loin : les vérificateurs de types
-
-Les _type hints_ ne servent pas qu'à documenter : des outils comme [`mypy`](https://mypy.readthedocs.io/) ou [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff` et `uv`) les exploitent pour **vérifier statiquement** la cohérence du code, sans l'exécuter. Prenons un exemple simple :
-
-```python
-def calcul_moyenne(nombres: list[float]) -> float:
-    return sum(nombres) / len(nombres)
-
-calcul_moyenne([1.0, 2.0, 3.0])   # OK
-calcul_moyenne("pas une liste")   # erreur détectée par mypy / ty
-```
-
-Sans exécuter le code, le vérificateur signale que l'argument fourni n'est pas du type annoncé. Ces outils s'intègrent dans la CI et dans les _pre-commit hooks_, au même titre que `Ruff` : ils permettent de détecter toute une classe de bugs (argument de mauvais type, valeur de retour incohérente avec l'annonce) avant même l'exécution. `ty` est encore récent mais très prometteur, notamment par sa vitesse (écrit en Rust, comme `Ruff`).
+Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-appliquer-des-tests-et-des-contrôles-de-validité) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
 :::
 
 
@@ -523,6 +507,91 @@ Cela peut amener à distinguer deux types de documentation :
 présente certes du code exécuté mais dont l'objet principal est de présenter une démarche ou des résultats ;
 2. Une documentation de la démarche plus proche du code dont l'un des
 exemples sont les _docstrings_ `Python` (ou son équivalent `R`, la documentation `Roxygen`).
+
+# Principe 4️⃣ : Appliquer des tests et des contrôles de validité
+
+Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe concerne les contrôles **automatisés** : des outils qui vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression.
+
+On distingue trois familles de contrôles complémentaires :
+
+- les **tests**, qui vérifient que le code **produit le bon résultat** en l'exécutant ;
+- la **vérification de types** (_type checking_), qui vérifie la **cohérence des types** sans exécuter le code ;
+- le **linting** et le **formatage** (vus dans le [principe 1](#principe-1-adopter-les-standards-de-qualité-du-code)), qui vérifient la **forme** du code.
+
+## Les tests avec `pytest`
+
+Un test est un programme qui exécute une portion du code et vérifie que le résultat est celui attendu. On distingue classiquement :
+
+- les **tests unitaires**, qui testent une fonction isolément, avec des entrées contrôlées ;
+- les **tests d'intégration**, qui vérifient que plusieurs composants fonctionnent correctement **ensemble** (par exemple, qu'un script de bout en bout produit bien le fichier attendu).
+
+Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
+
+```python
+# tests/test_stats.py
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+
+def test_calcul_moyenne():
+    assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
+
+def test_calcul_moyenne_liste_vide():
+    try:
+        calcul_moyenne([])
+        assert False, "une erreur aurait dû être levée"
+    except ZeroDivisionError:
+        pass
+```
+
+Le lancement des tests se fait dans le terminal :
+
+```bash
+# uv add pytest
+uv run pytest
+```
+
+::: {.callout-tip collapse="true"}
+## Bonnes pratiques pour les tests
+
+- **Un test = un comportement vérifié** : des tests courts et ciblés, qui échouent pour une raison identifiable ;
+- **Tester les cas limites** : liste vide, valeurs nulles, types inattendus — c'est là que se cachent les bugs ;
+- **Des tests indépendants** : chaque test doit pouvoir être exécuté seul, sans dépendre de l'ordre d'exécution ;
+- **Des tests rapides** : un test lent finit par ne plus être exécuté. Pour les traitements lourds (gros volumes de données, appels réseau), on utilise des _fixtures_ ou des simulations (_mocks_).
+
+Les tests constituent également une **documentation exécutable** : ils montrent concrètement comment utiliser une fonction et quel résultat en attendre.
+:::
+
+## La vérification de types avec `ty`
+
+Nous avons vu dans le [principe 3](#principe-3-autodocumenter-son-code) que les _type hints_ documentent le code. Des outils comme [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff` et `uv`) ou [`mypy`](https://mypy.readthedocs.io/) exploitent ces annotations pour **vérifier statiquement** la cohérence du code, **sans l'exécuter** :
+
+```python
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+
+calcul_moyenne([1.0, 2.0, 3.0])   # OK
+calcul_moyenne("pas une liste")   # erreur détectée par ty / mypy
+```
+
+Sans exécuter le code, le vérificateur signale que l'argument fourni n'est pas du type annoncé. Ces outils s'intègrent dans la CI et dans les _pre-commit hooks_, au même titre que `Ruff` et `pytest` : ils détectent toute une classe de bugs (argument de mauvais type, valeur de retour incohérente avec l'annonce) avant même l'exécution. `ty` est encore récent mais très prometteur, notamment par sa vitesse (écrit en Rust, comme `Ruff`).
+
+Le lancement du contrôle des types se fait via le terminal : 
+
+```bash
+# uv add ty
+uv run ty check
+```
+
+::: {.callout-note collapse="true"}
+## Tests et type checking : complémentaires, pas interchangeables
+
+Les tests et la vérification de types ne se remplacent pas l'un l'autre :
+
+- le **type checking** vérifie des propriétés **générales** (tous les appels possibles) mais ne sait pas si le **résultat est métier correct** ;
+- les **tests** vérifient le **comportement** sur des cas précis, mais ne peuvent pas explorer toutes les entrées possibles.
+
+Un projet solide combine les deux, ainsi que le linting : chaque famille de contrôles attrape des erreurs que les autres laissent passer.
+:::
 
 :::::
 
