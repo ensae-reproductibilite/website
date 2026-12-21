@@ -101,7 +101,6 @@ body.quarto-dark {
   --term-glow-strong: rgba(127,212,160,.5);
   --term-phosphor: #33ff66;
   --term-phosphor-glow: rgba(51,255,102,.55);
-  --term-strong: #ffb547;
 }
 
 body.quarto-light {
@@ -124,7 +123,6 @@ body.quarto-light {
   --term-glow-strong: transparent;
   --term-phosphor: #1d7a3a;
   --term-phosphor-glow: transparent;
-  --term-strong: #9c4a12;
 }
 
 /* Terminal theme: old-school terminal navbar */
@@ -282,12 +280,17 @@ body:is(.quarto-light, .quarto-dark) .navbar .navbar-nav > .nav-item > a.nav-lin
 }
 
 /* Terminal theme: terminal-style headings */
-body:is(.quarto-light, .quarto-dark) #quarto-content main h1,
-body:is(.quarto-light, .quarto-dark) #quarto-content main h2,
-body:is(.quarto-light, .quarto-dark) #quarto-content main h3,
+/* Only the page title is monospace: headings inside the content use the body font,
+   which reads faster when scanning a long page */
 body:is(.quarto-light, .quarto-dark) .quarto-title h1.title {
   font-family: "JetBrains Mono", "Fira Code", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+body:is(.quarto-light, .quarto-dark) #quarto-content main h1,
+body:is(.quarto-light, .quarto-dark) #quarto-content main h2,
+body:is(.quarto-light, .quarto-dark) #quarto-content main h3 {
   font-weight: 600;
 }
 
@@ -298,15 +301,14 @@ body:is(.quarto-light, .quarto-dark) main.content > section > h1 {
   margin-bottom: 1rem;
 }
 
-/* Level-1 headings and the title get a "$ " shell prompt */
-body:is(.quarto-light, .quarto-dark) main.content section.level1 > h1::before,
+/* The title gets a "$ " shell prompt */
 body:is(.quarto-light, .quarto-dark) .quarto-title h1.title::before {
   content: "$ ";
   color: var(--term-accent);
   font-weight: 600;
 }
 
-/* h2: "## " prefix, bottom rule, direct children of level-2 sections only (never callouts, cards, TOC or sidebar) */
+/* h2: bottom rule, direct children of level-2 sections only (never callouts, cards, TOC or sidebar) */
 body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2 {
   color: var(--term-h2);
   border-bottom: 1px dashed var(--term-rule);
@@ -315,23 +317,11 @@ body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2 {
   margin-bottom: .9rem;
 }
 
-body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2::before {
-  content: "## ";
-  color: var(--term-dim);
-  font-weight: 400;
-}
-
-/* h3: "### " prefix, dim and lighter */
+/* h3: dim and lighter */
 body:is(.quarto-light, .quarto-dark) main.content section.level3 > h3 {
   color: var(--term-h3);
   margin-top: 1.6rem;
   margin-bottom: .7rem;
-}
-
-body:is(.quarto-light, .quarto-dark) main.content section.level3 > h3::before {
-  content: "### ";
-  color: var(--term-dim);
-  font-weight: 400;
 }
 
 /* Terminal theme: code blocks as terminal windows */
@@ -579,11 +569,8 @@ body:is(.quarto-light, .quarto-dark) .quarto-title-block .description::before {
   opacity: 0.7;
 }
 
-/* Bold text in the content: amber, the second colour of old terminals, so it stands out
-   from the body text. Bold inside links keeps the link colour. */
-body:is(.quarto-light, .quarto-dark) main.content strong:not(a strong) {
-  color: var(--term-strong);
-}
+/* Bold text keeps the body colour: in dense pages, coloured bold competed with links
+   and headings for attention. Colour is reserved for links and .colorized. */
 
 /* ==========================================================================
    Readability pass for long pages (site-wide, main.content only)
