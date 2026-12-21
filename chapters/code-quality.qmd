@@ -187,7 +187,7 @@ L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas d
 :::: {.callout-tip collapse="true"}
 `Ruff` est configurable via le fichier `pyproject.toml` (section `[tool.ruff]`), ce qui permet de définir les règles à activer ou ignorer au niveau du projet. C'est l'approche que nous privilégions dans le fil rouge.
 
-Comme on le verra, il est utile de mettre en œuvre des [_pre-commit hooks_](https://pre-commit.com/) qui exécutent `Ruff` automatiquement à chaque _commit_ et bloquent celui-ci en cas d'erreur.
+Il est utile de mettre en œuvre des [_pre-commit hooks_](https://pre-commit.com/) qui exécutent `Ruff` automatiquement à chaque _commit_ et bloquent celui-ci en cas d'erreur. Nous verrons comment les mettre en place dans le chapitre [Déploiement](/chapters/deployment.qmd).
 ::::
 
 ### Les _formatters_ pour nettoyer en masse ses scripts
@@ -306,13 +306,13 @@ Voici un code `Python` qui permet de se placer dans ce cas qui, malheureusement,
 np.random.seed(1234)
 
 # On crée un dataframe
-a = np.random.randint(1, 10, size = (5,6))
+a = np.random.randint(1, 10, size=(5, 6))
 df = np.insert(
     a,
     np.random.choice(len(a), size=6),
     -99,
 )
-df = pd.DataFrame(df.reshape((6,6)), columns=[chr(x) for x in range(97, 103)])
+df = pd.DataFrame(df.reshape((6, 6)), columns=[chr(x) for x in range(97, 103)])
 ```
 
 
@@ -373,9 +373,9 @@ Mais voyez-vous le problème qui persiste ?
 Le code reste long et répétitif, et n'élimine pas encore toute possibilité d'erreur, car il est toujours possible de se tromper dans le nom des variables.
 </details>
 
-La prochaine étape consiste à éliminer ce risque d'erreur en combinant deux fonctions (ce qu'on appelle la combinaison de fonctions).
+La prochaine étape consiste à éliminer ce risque d'erreur en appliquant la fonction à **toutes les colonnes d'un coup**, grâce à `apply`.
 
-La première fonction `fix_missing()` sert à régler le problème sur un vecteur. La seconde généralisera ce procédé à toutes les colonnes. Comme `Pandas` permet une approche vectorielle, il est fréquent de construire des fonctions sur des vecteurs et les appliquer ensuite à plusieurs colonnes.
+La fonction `fix_missing()` traite un vecteur (une colonne) ; `apply` la généralise à tout le DataFrame. Comme `Pandas` permet une approche vectorielle, il est fréquent de construire des fonctions sur des vecteurs et les appliquer ensuite à plusieurs colonnes.
 
 
 ```python
@@ -525,26 +525,50 @@ Un test est un programme qui exécute une portion du code et vérifie que le ré
 
 Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
 
-```python
-# tests/test_stats.py
+L'organisation d'un projet minimal est la suivante :
+
+```
+mon-projet/
+├── pyproject.toml      # configuration du projet et de pytest
+├── conftest.py         # vide : rend la racine importable par les tests
+├── stats.py            # le code à tester
+└── tests/
+    └── test_stats.py   # les tests
+```
+
+Le `conftest.py` (même vide) à la racine permet aux tests d'importer les modules du projet. Le code à tester et les tests vivent dans des fichiers séparés :
+
+```{.python filename="stats.py"}
 def calcul_moyenne(nombres: list[float]) -> float:
     return sum(nombres) / len(nombres)
+```
+
+```{.python filename="tests/test_stats.py"}
+import pytest
+
+from stats import calcul_moyenne
+
 
 def test_calcul_moyenne():
     assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
 
+
 def test_calcul_moyenne_liste_vide():
-    try:
+    with pytest.raises(ZeroDivisionError):
         calcul_moyenne([])
-        assert False, "une erreur aurait dû être levée"
-    except ZeroDivisionError:
-        pass
+```
+
+La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
+
+```{.toml filename="pyproject.toml"}
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 ```
 
 Le lancement des tests se fait dans le terminal :
 
 ```{.bash filename="terminal"}
-# uv add pytest
+# uv add --dev pytest
 uv run pytest
 ```
 
@@ -553,6 +577,7 @@ uv run pytest
 platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/onyxia/work/mon-projet
 configfile: pyproject.toml
+testpaths: tests
 collected 2 items
 
 tests/test_stats.py ..                                                   [100%]
@@ -560,7 +585,7 @@ tests/test_stats.py ..                                                   [100%]
 ============================== 2 passed in 0.02s ===============================
 ```
 
-Les deux tests passent. En cas d'échec, `pytest` affiche le détail de l'assertion qui n'a pas été vérifiée — ici, le test attendait `3.0` alors que la fonction renvoie `2.0` :
+Les deux tests passent. En cas d'échec — ici, on a modifié l'assertion pour attendre `3.0` alors que la fonction renvoie `2.0` —, `pytest` affiche le détail :
 
 ```{.bash}
 =================================== FAILURES ===================================
@@ -571,7 +596,7 @@ _____________________________ test_calcul_moyenne ______________________________
 E       assert 2.0 == 3.0
 E        +  where 2.0 = calcul_moyenne([1.0, 2.0, 3.0])
 
-tests/test_stats.py:6: AssertionError
+tests/test_stats.py:7: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_stats.py::test_calcul_moyenne - assert 2.0 == 3.0
 ========================= 1 failed, 1 passed in 0.03s ==========================
