@@ -51,3 +51,10 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 - **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
 - **Bold syntax**: Prefer `**mot**` over `__mot__` for bold text. Both are valid Pandoc markdown, but `**` is the more common convention and avoids confusion with italic markers.
 - **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
+
+
+## Do not co-sign commits
+
+Never add a `Co-Authored-By` trailer or any other agent attribution (such as "Generated with ...") to commit messages, merge requests or pull requests. Commits are authored by the user alone.
+
+Use a separate branch except user asks you to go for current active branch. 
