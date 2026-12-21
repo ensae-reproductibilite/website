@@ -75,10 +75,16 @@ Lorsqu'on utilise Git, il est important de **bien distinguer ce qui se passe en 
 
 En théorie, sur un projet individuel, il est même possible de réaliser l'ensemble du contrôle de version en mode hors-ligne. Pour cela, il suffit d'indiquer à Git le projet (dossier) que l'on souhaite versionner en utilisant la commande `git init`. Cette commande a pour effet de créer un dossier `.git` à la racine du projet, dans lequel Git va stocker tout l'historique du projet (commits, branches, etc.) et permettre de naviguer entre les versions. À cause du `.` qui préfixe son nom, ce dossier est généralement caché par défaut, ce qui n'est pas problématique dans la mesure où il n'y a jamais besoin de le parcourir ou de le modifier à la main en pratique. Retenez simplement que **c'est la présence de ce dossier `.git` qui fait qu'un dossier est considéré comme un projet Git**, et donc que vous pouvez utiliser les commandes usuelles de Git dans ce dossier à l'aide d'un terminal :
 
-- `git status` : affiche les modifications du projet par rapport à la version précédente ;
+- `git status` : affiche l'état du dépôt — branche courante, fichiers modifiés, fichiers en *staging*, fichiers non suivis (cf. callout ci-dessous) ;
 - `git add chemin_du_fichier` : ajoute un fichier nouveau ou modifié à la zone de *staging* de Git en vue d'un commit ;
 - `git add -A` : ajoute tous les fichiers nouveaux ou modifiés à la zone de *staging* ;
 - `git commit -m "message de commit"` : crée un commit, i.e. une photographie de l'état complet du projet à cet instant (*snapshot*), et lui assigne un message décrivant les changements apportés depuis la version précédente. Les commits sont l'unité de base de l'historique du projet construit par Git.
+
+::: {.callout-note}
+## `git status` : une commande particulièrement utile
+
+`git status` répond à la question « où en est-on ? » : sur quelle branche on se trouve, quels fichiers ont été modifiés, lesquels sont dans la zone de *staging* en vue du prochain commit, lesquels ne sont pas suivis par Git. C'est une commande à utiliser **le plus fréquemment possible** — avant un `git add`, avant un `git commit`, après un `git pull` — pour savoir précisément dans quel état se trouve le dépôt avant d'agir, et éviter les mauvaises surprises (fichier oublié dans le *staging*, modification inattendue, etc.).
+:::
 
 En pratique, travailler uniquement en local n'est pas très intéressant. Pour pouvoir travailler de manière collaborative, on va vouloir **synchroniser les différentes copies locales du projet à un répertoire centralisé**, qui maintient de fait la "source de vérité" (*single source of truth*). Même sur un projet individuel, il fait sens de synchroniser son répertoire local à une copie distante pour assurer l'intégrité du code de son projet en cas de problème matériel.
 
