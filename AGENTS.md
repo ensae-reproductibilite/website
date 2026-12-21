@@ -81,6 +81,7 @@ Every lecture chapter in `chapters/` (not the slides) opens with a box that tell
 
 - **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
 - **Work on a separate branch.** Before making changes, create a new branch from the current one. Only commit directly to the active branch when the user explicitly asks for it.
+- **NO PUSH !!** You cannot push code. Only user can.  
 
 ## Orchestrate, do not implement
 
