@@ -9,8 +9,7 @@ href: chapters/git.html
 
 <details>
 <summary>
-Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/le-travail-collaboratif-avec-git)
-pour afficher les slides en plein écran.
+Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/le-travail-collaboratif-avec-git) pour afficher les slides en plein écran.
 </summary>
 
 
@@ -75,6 +74,7 @@ Le graphique suivant illustre les principes fondamentaux de Git.
 Lorsqu'on utilise Git, il est important de **bien distinguer ce qui se passe en local** (sur son poste, sur le serveur sur lequel on travaille...) **de ce qui se passe en *remote***, i.e. en interagissant avec un serveur distant. Comme le montre le graphique, l'essentiel du contrôle de version se passe en réalité en local.
 
 En théorie, sur un projet individuel, il est même possible de réaliser l'ensemble du contrôle de version en mode hors-ligne. Pour cela, il suffit d'indiquer à Git le projet (dossier) que l'on souhaite versionner en utilisant la commande `git init`. Cette commande a pour effet de créer un dossier `.git` à la racine du projet, dans lequel Git va stocker tout l'historique du projet (commits, branches, etc.) et permettre de naviguer entre les versions. À cause du `.` qui préfixe son nom, ce dossier est généralement caché par défaut, ce qui n'est pas problématique dans la mesure où il n'y a jamais besoin de le parcourir ou de le modifier à la main en pratique. Retenez simplement que **c'est la présence de ce dossier `.git` qui fait qu'un dossier est considéré comme un projet Git**, et donc que vous pouvez utiliser les commandes usuelles de Git dans ce dossier à l'aide d'un terminal :
+
 - `git status` : affiche les modifications du projet par rapport à la version précédente ;
 - `git add chemin_du_fichier` : ajoute un fichier nouveau ou modifié à la zone de *staging* de Git en vue d'un commit ;
 - `git add -A` : ajoute tous les fichiers nouveaux ou modifiés à la zone de *staging* ;
@@ -83,6 +83,7 @@ En théorie, sur un projet individuel, il est même possible de réaliser l'ense
 En pratique, travailler uniquement en local n'est pas très intéressant. Pour pouvoir travailler de manière collaborative, on va vouloir **synchroniser les différentes copies locales du projet à un répertoire centralisé**, qui maintient de fait la "source de vérité" (*single source of truth*). Même sur un projet individuel, il fait sens de synchroniser son répertoire local à une copie distante pour assurer l'intégrité du code de son projet en cas de problème matériel.
 
 En général, on va donc initialiser le projet dans l'autre sens :
+
 - créer un nouveau projet sur GitHub
 - générer un [jeton d'accès](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token) (*personal access token*)
 - cloner le projet en local via la méthode HTTPS : `git clone https://github.com/<username>/<project_name>.git`
@@ -99,12 +100,14 @@ origin  https://github.com/linogaliana/ensae-reproductibilite-website.git (push)
 ```
 
 Le projet local est bien lié au répertoire distant sur GitHub, auquel Git donne par défaut le nom `origin`. Ce lien permet d'utiliser les commandes de synchronisation usuelles :
+
 - `git pull` : récupérer les changements (*fetch*) sur le *remote* et les appliquer au projet local
 - `git push` : envoyer les changements locaux sur le *remote*
 
 ## Implémentations
 
 Git est un logiciel, qui peut être téléchargé sur le [site officiel](https://git-scm.com/downloads) pour différents systèmes d'exploitation. Il existe cependant différentes manières d'utiliser Git :
+
 - le **client en ligne de commande** : c'est l'implémentation standard, et donc la plus complète. C'est celle qu'on utilisera dans ce cours. Le client Git est installé par défaut sur les différents services du SSP Cloud (VSCode, RStudio, Jupyter, etc.) et peut donc être utilisé via n'importe quel terminal. La [documentation](https://docs.sspcloud.fr/onyxia-guide/controle-de-version) du SSP Cloud détaille la procédure ;
 - des **interfaces graphiques** : elles facilitent la prise en main de Git via des guides visuels, mais ne permettent pas de réaliser toutes les opérations permises par Git
   - l'interface native de `RStudio` pour les utilisateurs de `R` : très complète et stable. La [formation au travail collaboratif avec Git et RStudio](https://collaboratif-git-formation-insee.netlify.app/index.html) présente son utilisation de manière détaillée ;
@@ -139,6 +142,7 @@ Là encore en vertu du principe de séparation données / code/ environnement, l
 #### Pas d'*outputs*
 
 Les *outputs* d'un projet (graphiques, publications, modèle entraîné...) n'ont pas vocation à être versionnés, en vertu des différents arguments présentés ci-dessus :
+
 - il ne s'agit généralement pas de fichiers de type texte ;
 - le code source du projet doit dans tous les cas permettre de les régénérer à l'identique.
 
@@ -186,6 +190,7 @@ De manière générale, il est conseillé de réaliser des commits réguliers lo
 # `Git` <i class="fab fa-git-alt"></i>  avancé
 
 Dans la section précédente, on a présenté une manière de travailler assez basique : dès lors que l'on a réalisé un ensemble de modifications cohérent sur le projet, on produit un commit, ce qui permet de construire progressivement l'historique du projet. Si cette méthode peut tout à fait convenir à des petits projets, elle montre rapidement ses limites dès lors que les projets gagnent en maturité ou deviennent collaboratifs :
+
 - on va généralement vouloir garder une version "propre" du projet (ex : une application fonctionnelle), et expérimenter par ailleurs pour développer de nouvelles fonctionnalités ;
 - on peut être amené à travailler à plusieurs sur les mêmes fichiers et ce de façon simultanée, ce qui peut générer des conflits complexes à gérer
 
@@ -254,6 +259,7 @@ On se situe désormais sur la branche `testing`, sur laquelle on peut laisser li
 ![Diagramme de l'historique Git montrant une divergence entre deux branches : la branche main et la branche testing ont chacune des commits différents à partir d'un ancêtre commun](/static/divergence.png)
 
 Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La difficulté est de savoir comment réconcilier les différents changements si l'on décide que la branche `testing` doit être intégrée dans `main`. Deux situations peuvent survenir :
+
 - les modifications opérées en parallèle sur les deux branches ne concernent pas les mêmes fichiers ou les mêmes parties des fichiers. Dans ce cas, Git est capable de fusionner (*merge*) les changements automatiquement et tout se passe sans encombre ;
 - dans le cas contraire, survient un *merge conflict* : les branches ont divergé de telle sorte qu'il n'est pas possible pour Git de fusionner les changements automatiquement. Il faut alors résoudre les conflits manuellement.
 
@@ -320,6 +326,7 @@ Dans le cas d'un conflit à gérer, le conflit doit être résolu dans la branch
 ### Fusion de la branche
 
 Si tout est en ordre, la branche peut être fusionnée. Seuls les *mainteneurs*, qui ont les droits sur `main`, peuvent fusionner la *pull request*. En termes d'historique du projet, deux choix sont possibles :
+
 - "*Create a merge commit*" : tous les commits réalisés sur la branche apparaîtront dans l'historique du projet ;
 - "*Squash and merge*" : les différents commits réalisés sur la branche seront rassemblés en un commit unique. Cette option est généralement préférable lorsqu'on utilise des branches de court-terme : elles permettent de garder l'historique plus lisible.
 
@@ -332,6 +339,7 @@ Il peut arriver que l'on veuille contribuer à un projet sur lequel on n'est pas
 ## Utiliser les *issues*
 
 La manière la plus simple de contribuer à un projet open-source est d'ouvrir une *issue*. Sur GitHub, cela se fait sur la page du projet, sous l'onglet *Issue* (cf. [documentation officielle](https://docs.github.com/en/issues/tracking-your-work-with-issues/quickstart)). Les *issues* peuvent avoir différentes nature :
+
 - suggestion d'amélioration (sans code)
 - notification de bug
 - rapports d'expérience

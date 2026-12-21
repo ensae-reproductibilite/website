@@ -9,8 +9,7 @@ href: chapters/portability.html
 
 <details>
 <summary>
-Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/portabilité)
-pour afficher les slides en plein écran.
+Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/portabilité) pour afficher les slides en plein écran.
 </summary>
 
 
@@ -33,21 +32,13 @@ La raison principale est qu'un code ne vit pas dans une bulle isolée, il contie
 - des __dépendances `Python`__ propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
 - des __dépendances dans d'autres langages__ nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `Pytorch` a quant à lui besoin de `C++` ;
 - des __dépendances à des librairies systèmes__ nécessaires pour installer certains _packages_
-qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies
-de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels].
+qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels].
 
 [^wheels]: Nous reviendrons plus tard sur la manière dont la mise à disposition de _packages_ sous forme précompilée par le biais de _wheels_ offre une solution à ce problème.
 
-Le premier problème peut être géré relativement facilement en adoptant une structure de projet ([chapitre précédent](/chapters/projects-architecture.qmd)) avec un fichier
-`requirements.txt` bien structuré et versionné.
-Les deux autres nécessitent en général des outils plus avancés.
+Le premier problème peut être géré relativement facilement en adoptant une structure de projet ([chapitre précédent](/chapters/projects-architecture.qmd)) avec un fichier `requirements.txt` bien structuré et versionné. Les deux autres nécessitent en général des outils plus avancés.
 
-Nous allons progresser dans la démarche de reproductibilité en visant un projet
-portable, c'est-à-dire qui peut être
-exécuté dans un environnement différent de celui dans lequel il a été développé.
-Nous allons avoir besoin de nouveaux outils qui
-seront, chacun, des avancées sur l'échelle de la
-reproductibilité:
+Nous allons progresser dans la démarche de reproductibilité en visant un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé. Nous allons avoir besoin de nouveaux outils qui seront, chacun, des avancées sur l'échelle de la reproductibilité:
 
 * Les [environnements virtuels](#virtualenv) ;
 * Les [conteneurs](#conteneurs).
@@ -56,13 +47,7 @@ Ces outils vont nous permettre de **normaliser l'environnement afin de produire 
 
 ![Image empruntée à [devrant.com](https://devrant.com/rants/174386/when-i-say-but-it-works-on-my-machine)](https://img.devrant.com/devrant/rant/r_174386_yx6zV.jpg){fig-align="center"}
 
-Le choix de la méthode à privilégier dépend d'un arbitrage temps-opportunité. Tous les projets
-n'ont pas vocation à être mis à disposition par
-le biais de conteneurs. Néanmoins,
-l'intérêt d'adopter une démarche de bonnes
-pratiques est que si le projet gagne en ambition
-et que la conteneurisation s'avère adéquate, celle-ci
-sera peu coûteuse à mettre en oeuvre.
+Le choix de la méthode à privilégier dépend d'un arbitrage temps-opportunité. Tous les projets n'ont pas vocation à être mis à disposition par le biais de conteneurs. Néanmoins, l'intérêt d'adopter une démarche de bonnes pratiques est que si le projet gagne en ambition et que la conteneurisation s'avère adéquate, celle-ci sera peu coûteuse à mettre en oeuvre.
 
 # Les environnements virtuels {{< fa brands python >}} {#virtualenv}
 
@@ -72,9 +57,7 @@ Pour illustrer l'importance de travailler avec des environnements virtuels, mett
 
 Selon toute vraisemblance, on va commencer par installer une distribution de `Python` — souvent, via `Anaconda` — sur son poste et commencer à développer, projet après projet. S'il est nécessaire d'installer une librairie supplémentaire, on le fera sans trop se poser de question. Puis, on passera au projet suivant en adoptant la même démarche. Et ainsi de suite.
 
-Cette démarche naturelle présentera l'avantage de permettre d'aller vite dans les expérimentations.
-Néanmoins, elle deviendra problématique s'il devient
-nécessaire de partager son projet, ou de reprendre celui-ci dans le futur.
+Cette démarche naturelle présentera l'avantage de permettre d'aller vite dans les expérimentations. Néanmoins, elle deviendra problématique s'il devient nécessaire de partager son projet, ou de reprendre celui-ci dans le futur.
 
 Dans cette approche, les différents *packages* qu'on va être amené à utiliser vont être installés au même endroit. Ceci peut apparaître secondaire, après tout nous utilisons `Python` pour sa simplicité d'usage qui ne nécessite pas de passer des heures à se poser des questions avant d'écrire la moindre ligne de code, mais cela va finir par nous poser plusieurs problèmes :
 
@@ -86,18 +69,14 @@ Dans cette approche, les différents *packages* qu'on va être amené à utilise
 Les environnements virtuels constituent une solution à ces différents problèmes.
 
 [^release]: S'il est impossible de suivre les évolutions de tous les _packages_ de la _data science_,
-il est recommandé de faire une veille sur les principaux comme `Pandas` ou `Scikit` en suivant
-les _release notes_ des versions majeures qui introduisent
-généralement des non-compatibilités.
+il est recommandé de faire une veille sur les principaux comme `Pandas` ou `Scikit` en suivant les _release notes_ des versions majeures qui introduisent généralement des non-compatibilités.
 
 ## Fonctionnement
 
-Le concept d'environnement virtuel est techniquement très simple.
-On peut lui donner la définition suivante pour `Python` :
+Le concept d'environnement virtuel est techniquement très simple. On peut lui donner la définition suivante pour `Python` :
 
 > _"dossier auto-suffisant qui contient une installation de `Python`
-pour une version particulière de `Python` ainsi que des *packages* additionnels
-et qui est isolé des autres environnements existants."_
+pour une version particulière de `Python` ainsi que des *packages* additionnels et qui est isolé des autres environnements existants."_
 
 On peut donc simplement voir les environnements virtuels comme un moyen de faire cohabiter sur un même système différentes installations de `Python` avec chacune leur propre liste de packages installés et leurs versions. Développer dans des environnements virtuels vierges à chaque début de projet est une très bonne pratique pour accroître la reproductibilité des analyses.
 
@@ -110,8 +89,7 @@ Il existe différentes implémentations des environnements virtuels en `Python`,
 
 En pratique pour les utilisateurs, ces implémentations sont relativement proches. La différence conceptuelle majeure est que `conda` est à la fois un *package manager* (comme `pip`) et un gestionnaire d'environnements virtuels (comme `venv`).
 
-Pendant longtemps, `conda` en tant que *package manager* s'est avéré très pratique en *data science*, dans la mesure où il gérait non seulement les dépendances `Python` mais aussi dans d'autres langages, comme des dépendances `C`, très utilisées
-par les principales librairies de _data science_ et dont l'installation peut être complexe sur certains systèmes d'exploitation. Néanmoins, depuis quelques années, l'installation de _packages_ par `pip` se fait de plus en plus par le biais de [_wheels_](https://pythonwheels.com/) qui sont des versions pré-compilées des librairies systèmes, propres à chaque configuration système.
+Pendant longtemps, `conda` en tant que *package manager* s'est avéré très pratique en *data science*, dans la mesure où il gérait non seulement les dépendances `Python` mais aussi dans d'autres langages, comme des dépendances `C`, très utilisées par les principales librairies de _data science_ et dont l'installation peut être complexe sur certains systèmes d'exploitation. Néanmoins, depuis quelques années, l'installation de _packages_ par `pip` se fait de plus en plus par le biais de [_wheels_](https://pythonwheels.com/) qui sont des versions pré-compilées des librairies systèmes, propres à chaque configuration système.
 
 ::: {.callout-note collapse="true"}
 ## Une différence conceptuelle entre `pip` et `conda`
@@ -122,17 +100,9 @@ En effet, différents packages peuvent spécifier différentes versions d'un mê
 :::
 
 [^2]: Le _solver_ de `conda`, qui est un algorithme de recherche de chemin optimal dans des graphes pour gérer
-les (in)compatibilités de versions, est
-lourd à mettre en oeuvre. Le projet [`mamba`](https://mamba.readthedocs.io/en/latest/) a permis d'offrir
-une réimplémentation de `Conda` en `C++` par le biais d'un _solver_ plus efficace. Cela a permis de franchement accélérer la vitesse d'installation des _packages_ par le biais de `conda`. Néanmoins,
-l'accès de plus en plus fréquent à des [_wheels_](https://pythonwheels.com/) a permis un retour en grâce des environnements virtuels implémentés par `venv` au cours des dernières années.
+les (in)compatibilités de versions, est lourd à mettre en oeuvre. Le projet [`mamba`](https://mamba.readthedocs.io/en/latest/) a permis d'offrir une réimplémentation de `Conda` en `C++` par le biais d'un _solver_ plus efficace. Cela a permis de franchement accélérer la vitesse d'installation des _packages_ par le biais de `conda`. Néanmoins, l'accès de plus en plus fréquent à des [_wheels_](https://pythonwheels.com/) a permis un retour en grâce des environnements virtuels implémentés par `venv` au cours des dernières années.
 
-`pip+venv` présente l'avantage de la simplicité, `conda` de la fiabilité. Selon les projets, on
-privilégiera l'un ou l'autre. Néanmoins, si
-le projet est amené à fonctionner de manière isolée
-dans un conteneur, `venv` suffira amplement car
-l'isolation sera fournie par le conteneur comme
-nous le verrons ultérieurement.
+`pip+venv` présente l'avantage de la simplicité, `conda` de la fiabilité. Selon les projets, on privilégiera l'un ou l'autre. Néanmoins, si le projet est amené à fonctionner de manière isolée dans un conteneur, `venv` suffira amplement car l'isolation sera fournie par le conteneur comme nous le verrons ultérieurement.
 
 ::: {.callout-note collapse="true"}
 ## C'est différent en {{< fa brands r-project >}} ?
@@ -185,10 +155,7 @@ Le choix de la distribution importe assez peu en pratique, dans la mesure où no
 
 ## `venv`
 
-Pour commencer à utiliser `venv`, commençons par créer un environnement vierge, nommé `dev`. Pour créer
-un environnement virtuel, cela se fait en ligne de commande par le biais de
-`Python`. Cela signifie que la version de `Python` utilisée
-par cet environnement sera celle utilisée lors de la création de celui-ci.
+Pour commencer à utiliser `venv`, commençons par créer un environnement vierge, nommé `dev`. Pour créer un environnement virtuel, cela se fait en ligne de commande par le biais de `Python`. Cela signifie que la version de `Python` utilisée par cet environnement sera celle utilisée lors de la création de celui-ci.
 
 ```{.bash filename="terminal"}
 python -m venv dev #<1>
@@ -204,9 +171,7 @@ Exemple sur un système `Linux`
 ![Exemple sur un système `Linux`](/static/venv_local.png)
 </details>
 
-Celle-ci est de la version de `Python` enregistrée par défaut dans le `PATH`, en l'occurrence
-`Python 3.11`. Pour créer un environnement virtuel avec une autre version de `Python`, il faudra
-définir le chemin de manière formelle, par exemple:
+Celle-ci est de la version de `Python` enregistrée par défaut dans le `PATH`, en l'occurrence `Python 3.11`. Pour créer un environnement virtuel avec une autre version de `Python`, il faudra définir le chemin de manière formelle, par exemple:
 
 ```{.bash filename="terminal"}
 /chemin_local/python3.8 -m venv dev-old #<1>
@@ -248,12 +213,7 @@ Downloading and Extracting Packages
 ```
 
 
-Comme indiqué dans les _logs_,
-`Conda` a créé notre environnement et nous indique son emplacement sur le *filesystem*.
-En réalité, l'environnement n'est jamais vraiment vierge :
-`Conda` nous demande — et il faut répondre oui en tapant `y` —
-d'installer un certain nombre de packages,
-qui sont ceux qui viennent avec la distribution `Miniconda`.
+Comme indiqué dans les _logs_, `Conda` a créé notre environnement et nous indique son emplacement sur le *filesystem*. En réalité, l'environnement n'est jamais vraiment vierge : `Conda` nous demande — et il faut répondre oui en tapant `y` — d'installer un certain nombre de packages, qui sont ceux qui viennent avec la distribution `Miniconda`.
 
 On peut vérifier que l'environnement a bien été créé en listant les environnements installés sur le système.
 
@@ -274,11 +234,7 @@ dev                      /opt/mamba/envs/dev
 
 ### Activer un environnement
 
-Comme plusieurs environnements peuvent coexister sur un même système,
-il faut dire à notre gestionnaire d'environnement d'activer celui-ci.
-Dès lors, ce sera celui-ci qui sera utilisé implicitement lorsqu'on
-utilisera `python`, `pip`, etc. dans
-la ligne de commande active[^sourceactivate].
+Comme plusieurs environnements peuvent coexister sur un même système, il faut dire à notre gestionnaire d'environnement d'activer celui-ci. Dès lors, ce sera celui-ci qui sera utilisé implicitement lorsqu'on utilisera `python`, `pip`, etc. dans la ligne de commande active[^sourceactivate].
 
 [^sourceactivate]: Cela signifie que si on ouvre un nouveau terminal, il faudra à nouveau activer cet environnement si on désire l'utiliser. Si on désire activer par défaut un environnement,
 il est possible de configurer le terminal pour qu'il active automatiquement un environnement spécifique lors de son ouverture. Cela peut être réalisé en modifiant les fichiers de configuration du shell, par le biais par exemple du script `.bashrc` sur `Linux`.
@@ -307,10 +263,7 @@ which python
 conda activate dev
 ```
 
-`Conda` nous indique que l'on travaille à partir de maintenant dans l'environnement `dev` en indiquant son nom entre parenthèses au début de la ligne de commandes. Autrement dit, `dev` devient pour un temps notre
-environnement par défaut.
-Pour s'en assurer,
-vérifions avec la commande `which` l'emplacement de l'interpréteur Python qui sera utilisé si on lance une commande du type `python mon-script.py`.
+`Conda` nous indique que l'on travaille à partir de maintenant dans l'environnement `dev` en indiquant son nom entre parenthèses au début de la ligne de commandes. Autrement dit, `dev` devient pour un temps notre environnement par défaut. Pour s'en assurer, vérifions avec la commande `which` l'emplacement de l'interpréteur Python qui sera utilisé si on lance une commande du type `python mon-script.py`.
 
 ```{.bash filename="terminal" env=dev}
 which python
@@ -327,8 +280,7 @@ On travaille bien dans l'environnement attendu : l'interpréteur qui se lance n'
 
 ### Lister les packages installés
 
-Une fois l'environnement activé, on peut lister les packages installés et leur version.
-Cela confirme qu'un certain nombre de packages sont installés par défaut lors de la création d'un environnement virtuel.
+Une fois l'environnement activé, on peut lister les packages installés et leur version. Cela confirme qu'un certain nombre de packages sont installés par défaut lors de la création d'un environnement virtuel.
 
 ::: {.panel-tabset group="language"}
 
@@ -351,8 +303,7 @@ wheel      0.42.0
 
 ## `conda`
 
-L'environnement est assez minimaliste, quoique plus garni que lors
-de la création d'un environnement virtuel par `venv`
+L'environnement est assez minimaliste, quoique plus garni que lors de la création d'un environnement virtuel par `venv`
 
 ```{.bash filename="terminal" env="dev"}
 conda list
@@ -370,8 +321,7 @@ ca-certificates           2023.11.17           hbcca054_0    conda-forge
 
 :::
 
-Pour se convaincre, on peut vérifier que `Numpy`
-est bien absent de notre environnement:
+Pour se convaincre, on peut vérifier que `Numpy` est bien absent de notre environnement:
 
 ```{.bash filename="terminal" env="dev"}
 python -c "import numpy as np"
@@ -385,24 +335,18 @@ ModuleNotFoundError: No module named 'numpy'
 
 ### Installer un package
 
-Notre environnement peut être enrichi, lorsque nécessaire,
-avec l'installation d'un _package_ par le biais de la ligne
-de commande. La procédure
-est très similaire entre `pip` (pour les environnements `venv`) et `conda`.
+Notre environnement peut être enrichi, lorsque nécessaire, avec l'installation d'un _package_ par le biais de la ligne de commande. La procédure est très similaire entre `pip` (pour les environnements `venv`) et `conda`.
 
 ::: {.callout-caution collapse="true"}
 ## Mélanger `pip` et `conda`
 
-Il est techniquement possible d'installer des _packages_ par le biais de `pip`
-en étant situé dans un environnement virtuel `conda`[^sspcloud-note].
-Ce n'est pas un problème pour de l'expérimentation et ça permet de développer
-rapidement.
+Il est techniquement possible d'installer des _packages_ par le biais de `pip` en étant situé dans un environnement virtuel `conda`[^sspcloud-note]. Ce n'est pas un problème pour de l'expérimentation et ça permet de développer rapidement.
 
-Néanmoins, dans un environnement
-de production c'est une [pratique à éviter](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#using-pip-in-an-environment).
+Néanmoins, dans un environnement de production c'est une [pratique à éviter](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#using-pip-in-an-environment).
 
 - Soit on initialise un environnement
 `conda` autosuffisant avec un `env.yml` (voir plus bas) ;
+
 - Soit on crée un environnement `venv` et on fait exclusivement des `pip install`.
 :::
 
@@ -430,11 +374,7 @@ La différence est que là où `pip install` va installer un package à partir d
 Installons par exemple le package phare de *machine learning* `scikit-learn`.
 
 [^1]: Ces répertoires sont, dans le langage `conda`, les _canaux_.
-Le canal par défaut est maintenu par les développeurs d`Anaconda`.
-Cependant, pour en assurer la stabilité, ce canal a une forte inertie.
-La `conda-forge` a émergé pour offrir plus de flexibilité aux développeurs
-de _package_ qui peuvent ainsi mettre à disposition des versions plus
-récentes de leurs packages, comme sur  [PyPI](https://pypi.org/).
+Le canal par défaut est maintenu par les développeurs d`Anaconda`. Cependant, pour en assurer la stabilité, ce canal a une forte inertie. La `conda-forge` a émergé pour offrir plus de flexibilité aux développeurs de _package_ qui peuvent ainsi mettre à disposition des versions plus récentes de leurs packages, comme sur  [PyPI](https://pypi.org/).
 
 ::: {.panel-tabset group="language"}
 
@@ -454,8 +394,7 @@ Collecting numpy<2.0,>=1.19.5 (from scikit-learn)
 ...
 ```
 
-Les dépendances nécessaires (par exemple `Numpy` sont automatiquement installées).
-L'environnement s'enrichit donc:
+Les dépendances nécessaires (par exemple `Numpy` sont automatiquement installées). L'environnement s'enrichit donc:
 
 ```{.bash filename="terminal" env="dev"}
 pip list
@@ -598,14 +537,9 @@ zlib                      1.2.13               hd590300_5    conda-forge
 
 ### Exporter les spécifications de l'environnement
 
-Développer à partir d'un environnement vierge est une bonne pratique de reproductibilité :  
-en partant d'une base minimale, on s'assure que seuls les packages effectivement nécessaires  
-au bon fonctionnement de notre application ont été installés au fur et à mesure du projet.
+Développer à partir d'un environnement vierge est une bonne pratique de reproductibilité : en partant d'une base minimale, on s'assure que seuls les packages effectivement nécessaires au bon fonctionnement de notre application ont été installés au fur et à mesure du projet.
 
-Cela rend également notre projet plus aisé à rendre portable.  
-On peut exporter les spécifications de l'environnement  
-dans un fichier spécial qui peut permettre de créer un nouvel environnement similaire  
-à celui ayant servi initialement.
+Cela rend également notre projet plus aisé à rendre portable. On peut exporter les spécifications de l'environnement dans un fichier spécial qui peut permettre de créer un nouvel environnement similaire à celui ayant servi initialement.
 
 ::: {.panel-tabset group="language"}
 
@@ -640,15 +574,13 @@ conda env export > environment.yml
 
 :::
 
-Ce fichier est mis par convention à la racine du dépôt `Git` du projet.  
-Ainsi, les personnes souhaitant tester l'application peuvent recréer le même environnement Conda que celui qui a servi au développement via la commande suivante.
+Ce fichier est mis par convention à la racine du dépôt `Git` du projet. Ainsi, les personnes souhaitant tester l'application peuvent recréer le même environnement Conda que celui qui a servi au développement via la commande suivante.
 
 ::: {.panel-tabset group="language"}
 
 ## `venv`
 
-On refait la démarche précédente de création d'un  
-environnement vierge puis un `pip install -r requirements.txt`
+On refait la démarche précédente de création d'un environnement vierge puis un `pip install -r requirements.txt`
 
 ```{.bash filename="terminal"}
 python -m venv newenv
@@ -757,16 +689,13 @@ La technologie des conteneurs permet de répondre à ces différents problèmes.
 
 ## Introduction
 
-Avec les environnements virtuels,  
-l'idée était de permettre à chaque utilisateur potentiel de notre projet d'installer sur son environnement d'exécution les packages nécessaires à la bonne exécution du projet.
+Avec les environnements virtuels, l'idée était de permettre à chaque utilisateur potentiel de notre projet d'installer sur son environnement d'exécution les packages nécessaires à la bonne exécution du projet.
 
 Néanmoins, comme on l'a vu, cette approche ne garantit pas une reproductibilité parfaite et a l'inconvénient de demander beaucoup de gestion manuelle.
 
 Changeons de perspective : _au lieu de distribuer une recette permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur une machine contenant l'environnement pré-configuré ?_
 
-Bien entendu, on ve pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet.  
-On va donc essayer de livrer une version virtuelle  
-de notre ordinateur. Il existe deux approches principales pour cela:
+Bien entendu, on ve pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre ordinateur. Il existe deux approches principales pour cela:
 
 - Les __machines virtuelles__. Cette approche n'est pas nouvelle.  Elle consiste à recréer, sur un serveur, un environnement informatique complet (matériel et système d'exploitation) qui réplique le comportement d'un véritable ordinateur.
 - Les __conteneurs__, une solution plus légère pour empaqueter un environnement informatique afin de répliquer le comportement d'une machine réelle.
@@ -775,16 +704,13 @@ de notre ordinateur. Il existe deux approches principales pour cela:
 
 Les machines virtuelles ont l'inconvénient d'être assez lourdes, et complexes à répliquer et distribuer. Pour pallier ces différentes limites, les conteneurs se sont imposés au cours de la dernière décennie. Toutes les infrastructures _cloud_ modernes ont progressivement abandonné les machines virtuelles pour privilégier des conteneurs pour les raisons que nous allons évoquer ultérieurement.
 
-Comme les machines virtuelles, les conteneurs permettent d'empaqueter complètement l'environnement (librairies systèmes, application, configuration) qui permet de faire tourner l'application.  
-Mais à l'inverse d'une machine virtuelle, le conteneur n'inclut pas de système d'exploitation propre, il utilise celui de la machine hôte qui l'exécute.  
-Cela signifie que si on désire reproduire le comportement d'une machine Windows, il n'est pas nécessaire d'avoir un gros serveur avec Windows. Il est tout à fait possible d'avoir un serveur Linux, ce qui est la norme, et de répliquer le comportement d'une machine Windows à l'intérieur. A l'inverse, cela peut permettre de tester des configurations Linux ou Mac sur un ordinateur Windows. C'est le rôle du logiciel de conteneurisation qui fera la traduction entre les instructions voulues par le _software_ et le système d'exploitation du _hardware_.
+Comme les machines virtuelles, les conteneurs permettent d'empaqueter complètement l'environnement (librairies systèmes, application, configuration) qui permet de faire tourner l'application. Mais à l'inverse d'une machine virtuelle, le conteneur n'inclut pas de système d'exploitation propre, il utilise celui de la machine hôte qui l'exécute. Cela signifie que si on désire reproduire le comportement d'une machine Windows, il n'est pas nécessaire d'avoir un gros serveur avec Windows. Il est tout à fait possible d'avoir un serveur Linux, ce qui est la norme, et de répliquer le comportement d'une machine Windows à l'intérieur. A l'inverse, cela peut permettre de tester des configurations Linux ou Mac sur un ordinateur Windows. C'est le rôle du logiciel de conteneurisation qui fera la traduction entre les instructions voulues par le _software_ et le système d'exploitation du _hardware_.
 
 La technologie des conteneurs permet ainsi de garantir une très forte reproductibilité tout en restant suffisamment légère pour permettre une distribution et un déploiement simple aux utilisateurs. En effet, l'adhérence forte entre un système d'exploitation et un logiciel dans l'approche des machines virtuelles rend plus complexe la montée en charge d'un serveur. Si plus d'utilisateurs commencent à utiliser l'application, il est nécessaire de s'assurer que des serveurs correspondant aux besoins de l'application (système d'exploitation, configurations techniques, etc.) soient disponibles. Avec les conteneurs, la montée en charge est plus simple puisque les restrictions matérielles sont moins fortes: ajouter un serveur Linux avec les logiciels adéquats peut être suffisant.
 
 ![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/docker-vm.png)
 
-Du point de vue de l'utilisateur, la différence n'est pas toujours perceptible pour des besoins standards.  
-L'utilisateur accédera à son application par une application dédiée (un navigateur, un logiciel spécialisé...) et les calculs issus des opérations effectuées seront déportés sur les serveurs où est hébergée cette application. Néanmoins, pour l'organisation qui gère cette application, les conteneurs offriront plus de liberté et de flexibilité comme nous l'avons évoqué.
+Du point de vue de l'utilisateur, la différence n'est pas toujours perceptible pour des besoins standards. L'utilisateur accédera à son application par une application dédiée (un navigateur, un logiciel spécialisé...) et les calculs issus des opérations effectuées seront déportés sur les serveurs où est hébergée cette application. Néanmoins, pour l'organisation qui gère cette application, les conteneurs offriront plus de liberté et de flexibilité comme nous l'avons évoqué.
 
 ## `Docker` {{< fa brands docker >}}, l'implémentation standard
 
@@ -794,9 +720,7 @@ Comme pour les environnements virtuels, il existe différentes implémentations 
 
 ### Installation et environnements bacs à sable
 
-`Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents système d'exploitation.  
-Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/).  
-Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
+`Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents système d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
 
 ::: {.callout-warning collapse="true"}
 ## Besoins en espace disque
@@ -806,8 +730,7 @@ Il est également recommandé d'avoir de l'espace disque libre car certaines ima
 Ceci est néanmoins à comparer à l'espace disque monstrueux que peut prendre un système d'exploitation complet (autour de 15GB pour Ubuntu ou Mac OS, 20GB par exemple pour Windows...). La distribution Linux la plus minimaliste ([Alpine](https://hub.docker.com/_/alpine/tags)) ne fait que 3Mo compressée et 5Mo une fois décompressée.
 :::
 
-Il existe également des environnements en ligne gratuits pouvant servir de bacs à sable s'il n'est pas possible pour vous d'installer `Docker`.  
-_[Play with Docker](https://labs.play-with-docker.com)_ permet de tester en ligne `Docker` comme on pourrait le faire sur une installation personnelle. Néanmoins, ces services sont limités: la taille maximale des images décompressées est limitée à 2Go, les services connaissent des coupures en cas d'utilisation massive...
+Il existe également des environnements en ligne gratuits pouvant servir de bacs à sable s'il n'est pas possible pour vous d'installer `Docker`. _[Play with Docker](https://labs.play-with-docker.com)_ permet de tester en ligne `Docker` comme on pourrait le faire sur une installation personnelle. Néanmoins, ces services sont limités: la taille maximale des images décompressées est limitée à 2Go, les services connaissent des coupures en cas d'utilisation massive...
 
 Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est pratique pour apprendre et expérimenter. Néanmoins, en pratique, on utilise principalement `Docker` par le biais de l'intégration continue via `Github Actions` ou `Gitlab CI`.
 
@@ -817,8 +740,7 @@ Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif e
 
 Un conteneur Docker est mis à disposition sous la forme d'une **image**, c'est à dire d'un fichier binaire qui contient l'environnement nécessaire à l'exécution de l'application. Celui-ci est mis à disposition de tous sous une forme compressée sur un dépôt d'images publiques (le plus connu est `Dockerhub`).
 
-Avant de mettre à disposition une image, il est nécessaire de la construire (*build*).  
-Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette — sous forme de commandes Linux — de construction de l'environnement.
+Avant de mettre à disposition une image, il est nécessaire de la construire (*build*). Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette — sous forme de commandes Linux — de construction de l'environnement.
 
 Une fois l'image construite, il est possible de faire deux actions:
 
@@ -837,18 +759,14 @@ Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.do
 
 # `Docker` en pratique: un exemple
 
-[L'application fil rouge](/chapters/application.qmd)
-présente des exemples similaires sur notre cas d'usage
-qu'est une application visant à rendre public les résultats de notre modèle de _machine learning_.
+[L'application fil rouge](/chapters/application.qmd) présente des exemples similaires sur notre cas d'usage qu'est une application visant à rendre public les résultats de notre modèle de _machine learning_.
 
 ## Application
 
 Afin de présenter l'utilisation de `Docker` en pratique, nous allons présenter les différentes étapes permettant de _"dockeriser"_ une application web minimaliste construite avec le _framework_ `Python` [`Flask`](https://flask.palletsprojects.com/en/2.1.x/)[^3].
 
 [^3]: [`Flask`](https://flask.palletsprojects.com/en/2.1.x/) est un
-_framework_ permettant de déployer, de manière légère,
-des applications reposant sur
-`Python`.
+_framework_ permettant de déployer, de manière légère, des applications reposant sur `Python`.
 
 La structure de notre projet est la suivante.
 
@@ -860,8 +778,7 @@ La structure de notre projet est la suivante.
 ```
 
 
-Le script `hello-world.py` contient le code d'une application minimaliste, qui affiche simplement _"Hello, World!"_ sur une page web. Nous verrons
-dans l'[application fil rouge](/chapters/application.qmd) comment construire une application interactive plus complète.
+Le script `hello-world.py` contient le code d'une application minimaliste, qui affiche simplement _"Hello, World!"_ sur une page web. Nous verrons dans l'[application fil rouge](/chapters/application.qmd) comment construire une application interactive plus complète.
 
 ```{.python filename="hello-world.py"}
 from flask import Flask
@@ -874,14 +791,12 @@ def hello_world():
     return "<p>Hello, World!</p>"
 ```
 
-Pour faire tourner l'application, il nous faut donc à la fois `Python` et le package `Flask`.
-Il est donc nécessaire de contrôler l'environnement virtuel autour de `Python` ce qui va impliquer:
+Pour faire tourner l'application, il nous faut donc à la fois `Python` et le package `Flask`. Il est donc nécessaire de contrôler l'environnement virtuel autour de `Python` ce qui va impliquer:
 
 - Installer `Python` ;
 - Installer les _packages_ nécessaires à l'exécution de notre code. En l'occurrence, on n'a besoin que de `Flask`.
 
-Si la version de `Python` utilisée par notre application nous importe peu, il est plus simple d'adopter un environnement virtuel `venv` que `conda`. Nous allons donc proposer d'utiliser ceci ce qui tombe bien car nous avons déjà notre `requirements.txt` qui
-prend la forme suivante:
+Si la version de `Python` utilisée par notre application nous importe peu, il est plus simple d'adopter un environnement virtuel `venv` que `conda`. Nous allons donc proposer d'utiliser ceci ce qui tombe bien car nous avons déjà notre `requirements.txt` qui prend la forme suivante:
 
 ```{.python filename="requirements.txt"}
 Flask==2.1.1
@@ -891,8 +806,7 @@ Ces installations en deux temps (`Python` et packages nécessaires)  doivent êt
 
 ## Le `Dockerfile` {#dockerfile}
 
-Pour faire un plat, il faut une recette. Pour faire
-une image image `Docker`, il faut un `Dockerfile`.
+Pour faire un plat, il faut une recette. Pour faire une image image `Docker`, il faut un `Dockerfile`.
 
 Ce fichier texte contient une série de commandes qui permettent de construire l'image. Ces fichiers peuvent être plus ou moins complexes selon l'application que l'on cherche à conteneuriser, mais leur structure est assez normalisée.
 
@@ -932,10 +846,7 @@ Ici, on copie d'abord le fichier `requirements.txt` du projet, qui spécifie les
 ::: {.callout-tip collapse="true"}
 ## Choisir l'image de base
 
-Dans l'idéal, on essaie de partir d'une couche la plus petite possible
-pour limiter la taille de l'image finalement obtenue. Il n'est en effet
-pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que
-du {{< fa brands python >}}.
+Dans l'idéal, on essaie de partir d'une couche la plus petite possible pour limiter la taille de l'image finalement obtenue. Il n'est en effet pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}}.
 
 En général, les différents langages proposent des images de petite taille dans lequel un interpréteur est déjà installé et proprement configuré. Dans cette application, on aurait par exemple pu utiliser l'image [`python:3.9-slim-buster`](https://hub.docker.com/layers/python/library/python/3.9-slim-buster/images/sha256-e07b35c0c81c21995a43cefd64730ac0e57a5164cc440b6a5c94c118cfacd0ca?context=explore).
 :::
@@ -950,12 +861,7 @@ Il est recommandé, avant d'essayer de créer une image `Docker`, de passer par 
 
 ::: {.callout-note collapse="true"}
 ## L'instruction `COPY`
-La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de
-fichiers appartenant au dossier de travail. Pour que `Docker` les trouve
-dans son contexte, il est nécessaire d'introduire une
-commande `COPY`. C'est un petit peu comme pour la cuisine: pour utiliser
-un produit dans une recette, il faut le sortir du frigo (fichier local)
-et le mettre sur la table.
+La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine: pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
 :::
 
 
@@ -1017,8 +923,7 @@ Entre les étapes, `Docker` affiche des suites de lettres et de chiffres un peu 
 
 Cela peut ressembler à des détails techniques, mais c'est en fait extrêmement utile en pratique, car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il *cache* chacune des couches intermédiaires[^cacheCI].
 
-Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ :
-dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte à ce qui est le plus susceptible d'être souvent modifié soit à la fin du fichier, et inversement.
+Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte à ce qui est le plus susceptible d'être souvent modifié soit à la fin du fichier, et inversement.
 
 [^cacheCI]: Le _cache_ est très pratique pour une construction expérimentale en local. Malheureusement, lorsqu'on passe par des services d'intégration continue, l'utilisation du _cache_ est moins évidente car chaque `run` se fait sur une machine indépendante de la précédente.
 
@@ -1158,8 +1063,7 @@ docker.io/avouacr/myflaskapp:1.0.0
 
 ## Aide-mémoire
 
-Voici un premier aide-mémoire sur les principales commandes à intégrer dans
-un `Dockerfile`:
+Voici un premier aide-mémoire sur les principales commandes à intégrer dans un `Dockerfile`:
 
 | Commande | Principe |
 |----------|----------|
