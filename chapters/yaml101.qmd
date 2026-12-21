@@ -189,48 +189,46 @@ Comme on l'a vu, le langage `YAML` est pensé avant tout pour être écrit et lu
 
 En `Python`, le *package* de référence pour manipuler du `YAML` est [PyYAML](https://pypi.org/project/PyYAML/). Quelques commandes de base suffisent pour commencer.
 
-```{python}
+```{.python}
 import yaml
 ```
 
-Le fichier de déploiement `Kubernetes` utilisé tout au long de ce tutoriel est supposé écrit dans un fichier `api-deployment.yaml`. Son import et la récupération de quelques informations illustrent la syntaxe de base.
+Le fichier de déploiement `Kubernetes` utilisé tout au long de ce tutoriel est supposé écrit dans un fichier `api-deployment.yaml`. En voici le contenu (les clés apparaissent dans l'ordre alphabétique, `yaml.dump` les triant par défaut lors de l'écriture du fichier — nous reviendrons sur ce point) :
 
-```{python}
-#| include: false
-manifest = """
+```{.yaml filename="api-deployment.yaml"}
 apiVersion: v1
 kind: Pod
 metadata:
   name: my-api-pod
 spec:
   containers:
-    - name: api
-      image: my_dh_account/my_fast_api:0.0.1
-      env:
-        - name: MODEL
-          value: deepseek-ai/DeepSeek-R1
-        - name: DEBUG
-          value: "true"
-      ports:
-        - containerPort: 8000
-"""
-
-with open('api-deployment.yaml', 'w') as file_out:
-    yaml.dump(yaml.safe_load(manifest), file_out)
+  - env:
+    - name: MODEL
+      value: deepseek-ai/DeepSeek-R1
+    - name: DEBUG
+      value: 'true'
+    image: my_dh_account/my_fast_api:0.0.1
+    name: api
+    ports:
+    - containerPort: 8000
 ```
 
-La syntaxe pour importer le contenu d'un fichier `YAML` est semblable à celle pour n'importe quel fichier. On utilise la fonction `safe_load` du *package* `PyYAML`.
+Son import et la récupération de quelques informations illustrent la syntaxe de base. La syntaxe pour importer le contenu d'un fichier `YAML` est semblable à celle pour n'importe quel fichier. On utilise la fonction `safe_load` du *package* `PyYAML`.
 
-```{python}
+```{.python}
 with open("api-deployment.yaml", "r") as file_in:
     manifest = yaml.safe_load(file_in)
 
 print(manifest)
 ```
 
+```
+{'apiVersion': 'v1', 'kind': 'Pod', 'metadata': {'name': 'my-api-pod'}, 'spec': {'containers': [{'env': [{'name': 'MODEL', 'value': 'deepseek-ai/DeepSeek-R1'}, {'name': 'DEBUG', 'value': 'true'}], 'image': 'my_dh_account/my_fast_api:0.0.1', 'name': 'api', 'ports': [{'containerPort': 8000}]}]}}
+```
+
 Le contenu est chargé en `Python` sous la forme d'un dictionnaire, qui est la manière naturelle en `Python` de représenter de l'information hiérarchique. À partir de là, le contenu du fichier `YAML` se requête comme n'importe quel dictionnaire `Python`. L'exemple ci-dessous récupère le nom du modèle déployé.
 
-```{python}
+```{.python}
 print(
   manifest
   .get("spec")
@@ -242,11 +240,15 @@ print(
 # print(manifest["spec"]["containers"][0]["env"][0]["value"])
 ```
 
+```
+deepseek-ai/DeepSeek-R1
+```
+
 Le chemin dans le dictionnaire reflète les différents objets qui structurent un fichier `YAML`. Les clés ("spec", "containers") correspondent aux dictionnaires en `YAML`, et les index numériques ("0" ici) correspondent à la sélection d'un élément par position dans une liste. Ici, on récupère la spécification du premier conteneur — et le seul en l'occurrence, mais le `Pod` pourrait héberger plusieurs conteneurs — et, pour ce conteneur, on récupère la première variable d'environnement (`MODEL`) dont on extrait la valeur (le nom du modèle).
 
 La modification d'une information du fichier `YAML` et l'export d'un manifeste actualisé suivent le même principe. L'exemple change la valeur de la variable d'environnement `DEBUG` de `"true"` à `"false"`. Comme `Kubernetes` attend une chaîne de caractères, le code utilise des **chaînes** `Python` et non des booléens — affecter le booléen `False` produirait `value: false` (booléen `YAML`) dans le fichier exporté, ce qui serait refusé par `Kubernetes`. La modification s'effectue sur le dictionnaire en `Python`, puis le dictionnaire est exporté au format `YAML`.
 
-```{python}
+```{.python}
 # Vérification du contenu actuel
 print(manifest["spec"]["containers"][0]["env"][1])
 
@@ -255,14 +257,37 @@ manifest["spec"]["containers"][0]["env"][1]["value"] = "false"
 print(manifest["spec"]["containers"][0]["env"][1])
 ```
 
+```
+{'name': 'DEBUG', 'value': 'true'}
+{'name': 'DEBUG', 'value': 'false'}
+```
+
 L'opération a fonctionné sur l'objet en mémoire dans `Python`. Le dictionnaire est finalement exporté au format `YAML`. Par défaut, `yaml.dump` **trie les clés par ordre alphabétique** : l'ordre des clés dans le fichier exporté peut donc différer de l'original. L'option `sort_keys=False` conserve l'ordre d'insertion.
 
-```{python}
+```{.python}
 with open('api-deployment-modifie.yaml', 'w') as file_out:
     yaml.dump(manifest, file_out, sort_keys=False)
 
 # Vérification
 print(open("api-deployment-modifie.yaml", "r").read())
+```
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-api-pod
+spec:
+  containers:
+  - env:
+    - name: MODEL
+      value: deepseek-ai/DeepSeek-R1
+    - name: DEBUG
+      value: 'false'
+    image: my_dh_account/my_fast_api:0.0.1
+    name: api
+    ports:
+    - containerPort: 8000
 ```
 
 Le manifeste exporté a bien été modifié comme attendu.

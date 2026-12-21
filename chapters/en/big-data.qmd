@@ -100,9 +100,10 @@ Throughout this application, we will explore how to use the `Parquet` format as 
 
 To do this, we need to retrieve some data in `Parquet` format. We suggest using detailed and anonymized population census data from France: about 20 million rows and 80 columns. The code to retrieve the data is given below
 
-```{python}
-#| eval: false
-#| code-fold: true
+<details class="code-fold">
+<summary>Code</summary>
+
+```{.python}
 import pyarrow.parquet as pq
 import pyarrow as pa
 import os
@@ -126,6 +127,8 @@ df_filtered.to_csv("data/RPindividus_24.csv", index=False)
 # Sauvegarder en Parquet
 pq.write_table(pa.Table.from_pandas(df_filtered), "data/RPindividus_24.parquet")
 ```
+
+</details>
 1. This line of code uses the Minio Client utility available on the `SSPCloud`. If you are not on this infrastructure, you can refer to the dedicated warning
 
 ::: {.callout-important collapse="true"}
@@ -151,10 +154,10 @@ These exercises will use `Python` decorators, i.e., functions that override the 
 * Create a notebook `benchmark_parquet.ipynb` to perform various performance comparisons for the application.
 * Let's create our decorator, responsible for benchmarking the `Python` code:
 
-  ```{python}
-  #| eval: false
-  #| code-fold: true
-  #| code-summary: "Dérouler pour retrouver le code du décorateur permettant de mesurer la performance"
+  <details class="code-fold">
+  <summary>Dérouler pour retrouver le code du décorateur permettant de mesurer la performance</summary>
+
+  ```{.python}
   import time
   from memory_profiler import memory_usage
   from functools import wraps
@@ -191,14 +194,16 @@ These exercises will use `Python` decorators, i.e., functions that override the 
         return wrapper
   ```
 
+  </details>
+
 
 
 
 * The following query calculates the data needed to build a population pyramid for a given department, using the census `CSV` file. Test it in your notebook:
-  ```{python}
-  #| eval: false
-  #| code-fold: true
-  #| code-summary: "Dérouler pour récupérer le code de lecture du CSV"
+  <details class="code-fold">
+  <summary>Dérouler pour récupérer le code de lecture du CSV</summary>
+
+  ```{.python}
   import pandas as pd
 
   # Charger le fichier CSV
@@ -211,12 +216,14 @@ These exercises will use `Python` decorators, i.e., functions that override the 
   )
   ```
 
+  </details>
+
 * Repeat this code to encapsulate these operations in a `process_csv_appli1` function:
 
-  ```{python}
-  #| eval: false
-  #| code-fold: true
-  #| code-summary: "Dérouler pour récupérer le code pour mesurer les performances de la lecture en CSV"
+  <details class="code-fold">
+  <summary>Dérouler pour récupérer le code pour mesurer les performances de la lecture en CSV</summary>
+
+  ```{.python}
 
   # Apply the decorator to functions
   @measure_performance
@@ -230,15 +237,17 @@ These exercises will use `Python` decorators, i.e., functions that override the 
       )
   ```
 
+  </details>
+
 * Run `process_csv_appli1()` and `process_csv_appli1(return_output=True)`
 
 * Following the same model, build a `process_parquet_appli1` function based this time on the file `data/RPindividus_24.parquet` loaded with Pandas’ [read_parquet](https://pandas.pydata.org/docs/reference/api/pandas.read_parquet.html) function.
 * Compare the performance (execution time and memory allocation) of these two methods using the function.
 
-```{python}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Code complet de l'application"
+<details class="code-fold">
+<summary>Code complet de l'application</summary>
+
+```{.python}
 import math
 import pandas as pd
 import time
@@ -301,6 +310,8 @@ process_csv()
 process_parquet()
 ```
 
+</details>
+
 
 :::
 
@@ -318,8 +329,7 @@ In this section, we'll explore how to use ***lazy evaluation*** and **execution 
 * Open the file `data/RPindividus_24.parquet` with [pyarrow.dataset](https://arrow.apache.org/docs/python/dataset.html). Check the class of the resulting object.
 * Try the code below to read a data sample:
 
-```{python}
-#| eval: false
+```{.python}
 (
     dataset.scanner()
     .head(5)
@@ -332,10 +342,10 @@ Do you understand the difference compared to before? Look at the documentation f
 * Build a function `summarize_parquet_arrow` (or `summarize_parquet_duckdb`) which now imports the data using the [`pyarrow.dataset`](https://arrow.apache.org/docs/python/dataset.html) function (or with `DuckDB`) and performs the desired aggregation.
 * Compare the performance (execution time and memory allocation) of the three methods (`Parquet` read and processed with `Pandas`, `Arrow`, and `DuckDB`) using our function.
 
-```{python}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Code complet de l'application"
+<details class="code-fold">
+<summary>Code complet de l'application</summary>
+
+```{.python}
 
 import duckdb
 import pyarrow.dataset as ds
@@ -373,6 +383,8 @@ summarize_parquet_duckdb()
 summarize_parquet_arrow()
 ```
 
+</details>
+
 
 :::
 
@@ -393,10 +405,10 @@ Add a row filtering step in our queries:
 * With `DuckDB`, modify the query with `WHERE DEPT IN ('18', '28', '36')`
 * With `Arrow`, modify the `to_table` step as follows: `dataset.to_table(filter=pc.field("DEPT").isin(['18', '28', '36']))`
 
-```{python}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Correction de cet exercice"
+<details class="code-fold">
+<summary>Correction de cet exercice</summary>
+
+```{.python}
 import pyarrow.dataset as ds
 import pyarrow.compute as pc
 import duckdb
@@ -435,6 +447,8 @@ summarize_filter_parquet_arrow()
 summarize_filter_parquet_duckdb()
 ```
 
+</details>
+
 
 
 :::
@@ -456,10 +470,10 @@ Data is not organized in row blocks the way it is in column blocks. Fortunately,
 
 4. Modify the import, filtering, and aggregation functions using `Arrow` or `DuckDB` to now use the partitioned `Parquet` file. Compare this to using the non-partitioned file.
 
-```{python}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Answer to question 2 (writing the partitioned Parquet)"
+<details class="code-fold">
+<summary>Answer to question 2 (writing the partitioned Parquet)</summary>
+
+```{.python}
 import pyarrow.parquet as pq
 dataset = ds.dataset(
     "data/RPindividus.parquet", format="parquet"
@@ -472,10 +486,12 @@ pq.write_to_dataset(
 )
 ```
 
-```{python}
-#| eval: false
-#| code-fold: true
-#| code-summary: "Correction de la question 4 (lecture du Parquet partitionné)"
+</details>
+
+<details class="code-fold">
+<summary>Correction de la question 4 (lecture du Parquet partitionné)</summary>
+
+```{.python}
 import pyarrow.dataset as ds
 import pyarrow.compute as pc
 import duckdb
@@ -548,6 +564,8 @@ summarize_filter_parquet_partitioned_arrow()
 summarize_filter_parquet_complete_duckdb()
 summarize_filter_parquet_partitioned_duckdb()
 ```
+
+</details>
 
 
 :::
