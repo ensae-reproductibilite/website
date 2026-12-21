@@ -1,0 +1,303 @@
+# :nine: LLMOps
+
+## Précedemment 
+
+- gestion du cycle de vie d'un modèle ML
+    - [**produit que l'on fabrique**]{.orange}
+    - [**avec nos données d'entraînement**]{.orange}
+    - déployé [**avec une API reproductible**]{.orange}
+
+## Appliquer le MLOps au LLM ?
+
+- Il suffit de changer de modèle ! :smiley:
+
+- Des spécificités ... :sweat_smile:
+    - [**produit que l'on consomme**]{.orange}
+    - [**données d'entraînement inaccessibles**]{.orange}
+    - comportement [**non-déterministe à l'inférence**]{.orange}
+    - nécessite [**du compute**]{.orange}
+        - pré-entraînement, fine-tuning et parfois même inférence [**inaccessibles**]{.orange}
+
+## Une course effrénée au compute
+
+- [**Témoignages**]{.blue2} :
+    - [_"Plus vous avez de capacité de calcul sous contrôle, plus vous pouvez entraîner des modèles qui sont performants. Vous avez une relation assez déterministe entre la capacité de calcul que vous mettez et le résultat des modèles."_]{.green2} ([Arthur Mensch, PDG de Mistral](https://fr.wikipedia.org/wiki/Arthur_Mensch))
+    - [_" The input is electrons, the output is tokens. And in the middle is Nvidia."_]{.green2} ([Jensen Huang, PDG de Nvidia](https://fr.wikipedia.org/wiki/Jensen_Huang))
+
+## Des moteurs en cause
+
+- La révolution des [**Transformers**]{.orange}
+    - L'apport du mécanisme d'attention: [Attention is All you Need](https://arxiv.org/abs/1706.03762)
+    - supplante les RNN et fusionne differents domaines (texte, image, son, ...)
+- "Une leçon amère" ou [**The Bitter Lesson**]{.orange} ([Richard Sutton, prix Turing](http://incompleteideas.net))
+    - puissance de calcul comme véritable goulot d'étranlement devant l'astuce humaine
+    - équivalent d'une "loi de Moore" pour les réseaux de neurones
+
+## Le besoin du cadre LLMOps
+
+- fournir un [**LLM-as-a-service**]{.orange}
+
+- se confronter aux défis spécifiques du cycle de vie:
+    - [**Inférence**]{.orange}
+    - [**Gouvernance**]{.orange}
+    - [**Versionnage du savoir-faire**]{.orange}
+    - [**Sécurité des flux**]{.orange}
+    - [**Monitoring**]{.orange}
+
+- hors champ: gestion des tools, IAM agentique, vector database ops
+
+## Des standards existants en open source ?
+
+- le paysage se dessine pour le [**LLMOps**]{.orange} (d'où ce nouveau chapitre)
+
+- Pour le [**RAGOps**]{.orange}: maintenance des données de contexte
+    - absence de consensus architectural fort
+    - encore adhérent de la culture de data engineering de chaque équipe
+
+## Des standards existants en open source ?
+
+- Pour l'[**AgentOps**]{.orange}: maintenance d'un service agentique en production
+    - des protocoles standardisés: [MCP](https://www.anthropic.com/news/model-context-protocol), [A2A](https://a2a-protocol.org/latest/), [A2UI](https://a2ui.org/concepts/overview/), ...
+    - mais: 
+        - absence de convergence des protocoles (framework, harnais)
+        - défis de sécurité et alignement
+        - secret industriel
+
+## Le hub des modèles d'IA 
+
+- [Hugging Face](https://huggingface.co/)
+
+- Des modèles à poids ouverts souvent sans le process d'entraînement
+
+![](img/hf_logo.png)
+
+## Des modèles géants
+
+- Des défis propres à l'[**inférence**]{.orange} 
+
+- Des ressources rares et qui ne suivent pas
+
+. . .
+
+![Source: [developers.redhat.com](https://developers.redhat.com/articles/2026/09/02/llm-quantization-guide-how-to-do-it--and-how-it-helps#)](img/llm-size-increase.webp){fig-align="center"}
+
+## Inférence d'un LLM
+
+- avec un [*serveur d'inférence*]{.orange}
+
+- Idéalement sur GPU: le standard `vllm` :sparkle:
+
+- Sur CPU: `llama.cpp`, `llama-cpp-python`,  `ollama`,  `colibri`
+
+- Des modèles quantifiées: au format [*safetensors*]{.orange} et [*GGUF*]{.orange}
+
+## Inférence: environnement d'exécution
+
+| Matériel cible | Moteurs de référence | Format des poids | Usage typique |
+| :--- | :--- | :--- | :--- |
+| [**GPU**]{.blue2} (Serveur) | `vLLM` :sparkle:, `SGLang`, `TGI` | [**safetensors**]{.orange} (FP16, FP8, AWQ) | Cloud (*batching*) |
+| [**CPU / Hybride**]{.blue2} (Local) | `llama.cpp`, `llama-cpp-python`, `Ollama`, `Unsloth` | [**GGUF**]{.orange} (Quantifié 4/8 bits) | Local ou Edge |
+
+- [**Quantification**]{.orange}: réduire la précision des poids (ex. 16 bits $\rightarrow$ 4 bits) pour diviser l'empreinte mémoire (VRAM/RAM) et accélérer la génération.
+
+## Que choisir ?
+
+- Entre les fournisseurs externes (Mistral, Anthropic, modèles open-source hébergés en interne…)
+- Les modèles pouvant tourner en local sur CPU mais moins qualitatifs
+- Les GPU des collègues mais dans un autre département
+
+## L'intérêt d'une API LLM unifiée: la gouvernance
+
+- souverain et local :money_with_wings:
+- unifier tous vos modèles préférés derrière une seule et même API
+- éviter l'écueil d'avoir une API par modèle et par usage:
+    - gaspillage des ressources, Shadow AI, absence de maintenance
+- changer de modèle à la volée par simple configuration, sans toucher à votre code
+- centraliser clés API, vos quotas et suivi consommation tokens :chart_with_upwards_trend:
+
+## Les projets références
+
+- `LiteLLM` pour l'API (pour les gouverner tous !) 
+- `OpenWebUI` pour l'UI 
+
+![Source: [binyam.io](https://binyam.io/blog/unify-your-genai-arsenal-deploying-bedrock-gemini-and-more-with-litellm)](img/api_llm_unique.webp){fig-align="center"}
+
+## Prompt management: protéger le savoir-faire
+
+- Des secrets industriels:
+    - Le [**prompt système**]{.orange}
+    - Les [**skills**]{.orange}
+- Des données sensibles:
+    - "recette secrète" divulguée
+    - contournement des garde-fous ("guardrails")
+    - connaissance métier précieuse
+- Cycle de vie à part entière: versionnage, qualification
+
+## Prompt system
+
+- En principe:
+    - Rôle, objectif, feuille de route
+- Dans la littérature:
+    - Plusieurs framework (COSTAR, ...)
+- En pratique:
+    - se renseigner sur le modèle
+    - (Ex: cookbook GPT-5, ...)
+
+## Skills
+
+- guidelines métiers
+- popularisé par Anthropic avec `SKILL.md` dans Claude Code
+- adopté par les harnais agentiques modernes (Ex: OpenCode)
+- chargé dynamiquement uniquement lorsque la tâche l'exige
+
+## Évaluer le non-déterminisme: le *Golden Dataset* {.scrollable}
+
+- En [**MLOps classique**]{.orange}: tests unitaires déterministes (entrée figée $\rightarrow$ sortie exacte)
+- Avec un [**LLM**]{.orange}: réponses variables et sensibilité au prompt $\rightarrow$ validation [**statistique en CI**]{.blue2}
+
+- Construire un [***Golden Dataset* segmenté**]{.orange}:
+    - Jeux spécialisés par objectif: cas courants, formatage (JSON), pièges anti-hallucinations (*« je ne sais pas »*), sûreté
+    - Volumétrie suffisante pour capter les défaillances rares (ex. erreur 1 fois sur 200)
+    - Contrôle bloquant en CI (`Promptfoo`): score moyen $\ge$ seuil avant promotion
+
+## Comment noter le texte libre ? Le *LLM-as-a-Judge* {.scrollable}
+
+- Limite des métriques classiques (BLEU, ROUGE, *exact match*) :
+    - incapables de juger le fond, le ton ou la pertinence d'une reformulation
+
+- Principe du [***LLM-as-a-Judge***]{.orange} ([Zheng et al., NeurIPS 2023](https://arxiv.org)) :
+    - utiliser un [**modèle évaluateur**]{.blue2} (souvent plus puissant ou spécialisé) pour noter la sortie d'un modèle candidat selon une [**grille d'évaluation (*rubric*)**]{.orange}
+
+## Le *LLM-as-a-Judge* {.scrollable}
+
+- [**Trois modes d'évaluation**]{.blue2} dans la littérature :
+    - ***Single-answer grading* (*Pointwise*)** : note absolue selon des critères précis (ex: *« invention de lien »*)
+    - ***Pairwise comparison* (*Pairwise*)** : entre 2 réponses
+    - ***Reference-guided grading* (*Reference-based*)** : face à une réponse de référence (*ground truth*)
+
+- [**Quand l'utiliser ? (Approche frugale)**]{.orange} :
+    - si évaluation exige un **raisonnement sémantique** (nuance, consignes complexes, fidélité au contexte)
+    - **En complément** du **code déterministe** (JSON, regex), des **encodeurs légers**
+
+## Biais du *LLM-as-a-Judge*
+
+- [**Biais documentés**]{.orange}:
+    - [***de position***](https://arxiv.org/abs/2306.05685) : préférence pour la première réponse
+    - [***de verbosité***](https://arxiv.org/abs/2306.05685) : favorise les réponses longues
+    - [***d'auto-préférence***](https://arxiv.org/abs/2410.21819) : sur-notation des réponses issues de sa propre famille de modèles
+    - ***de style et d'autorité*** ([Chen et al., EMNLP 2024](https://aclanthology.org/2024.emnlp-main.474/)): trompé par ton, mise en forme ou fausses citations
+    - [***de conformité***](https://arxiv.org/abs/2410.02736): suit une opinion majoritaire selon son entraînement
+    - ***Lost in the Middle*** ([Liu et al., 2024](https://arxiv.org/2307.03172 "Lost in the Middle arXiv")) : perte d'attention sur les informations au milieu d'un long contexte
+
+## Limiter les biais du *LLM-as-a-Judge*: quelques méthodes
+
+- **Justification avant la note** (*CoT*, approche [G-Eval](https://arxiv.org/abs/2303.16634)): analyse factuelle avant le verdict
+- **Grille unitaire et échelle courte** (ex. [Prometheus](https://arxiv.org/abs/2310.08491)): noter chaque critère de `1` à `3` (avec exemples en contexte) en privilégiant la réponse la plus courte à qualité égale
+- **Inversion de l'ordre** (*Position Swapping*) : évaluer `(A, B)` puis `(B, A)` en comparaison par paires
+- **Juge externe ou jury multi-modèles** ([PoLL](https://arxiv.org/abs/2404.18796)): croiser les familles contre l'auto-valorisation
+
+## Limiter les biais du *LLM-as-a-Judge*: choix du modèle
+
+- **Juges raisonnants** (RL, ex. [J1](https://arxiv.org/abs/2505.10320)) : trace `<think>` et cohérence d'ordre apprises contre les biais de forme et de position
+- **Juges outillés** (*tools*, *skills*, ex. [TIR-Judge](https://arxiv.org/abs/2510.23038)) : vérification par code, recherche ou protocole métier contre le biais d'autorité
+
+- [**« Qui juge le juge ? »**]{.orange} :
+    - Le juge a aussi besoin de son propre [**jeu de calibration annoté par l'humain**]{.blue2} (couples entrée-réponse notés) pour versionner et valider ses grilles et *skills*
+
+## Exemple : combiner code et *LLM-as-a-Judge* (`Promptfoo`)
+
+```yaml
+tests:
+  - description: "Synthèse d'un sinistre client"
+    vars:
+      texte_client: "Mon chauffe-eau a fui cette nuit, le parquet du salon est gondolé."
+    assert:
+      # 1. Déterministe (rapide, 0€) : contrat d'interface
+      - type: is-json
+
+      # 2. Sémantique (LLM-as-a-Judge) : évaluation métier
+      - type: llm-rubric
+        value: |
+          Le résumé identifie correctement un dégât des eaux,
+          reste factuel et n'invente pas de montant d'indemnisation.
+```
+
+## Langfuse : implémentation
+
+- De nombreux [**frameworks**]{.orange} implémentent les principes du LLMOps
+    - Catalogue du `SSP Cloud` : [Langfuse](https://langfuse.com/)
+    - `Promptfoo`: en ligne de commande
+
+- Avantages de `Langfuse`:
+  - [**Open-source**]{.blue2}
+  -  Couvre le [**versionnage des prompts/skills**]{.blue2} et le [**tracing en production**]{.blue2}
+  - [**Agnostique**]{.blue2} au fournisseur LLM et au framework utilisé
+
+## Cycle de vie d'un prompt
+
+![](img/langfuse_prompt_management.png)
+
+- [**S'applique aussi aux skills**]{.orange}
+
+## Promotion d'un prompt : du `dev` à la `production`
+
+- [**Découplage entre code et prompt**]{.orange}: 
+    - l'application appelle un *label* (`staging`, `production`)
+    - `staging` pour tester l'application (recette) avec le nouveau prompt
+    - jamais un numéro de version en dur
+- [**Promotion ou retour-arrière**]{.orange}: 
+    - bascule de `v2` à `v3` $\rightarrow$ promotion, si succès
+    - retour de `v3` à `v2` $\rightarrow$ rollback, si incident
+    - sans redéployer le code applicatif 
+
+## Qualifier un prompt avant livraison
+
+![Exemple de circuit de qualification d'un prompt](img/workflow_qualification_prompt_prod.png)
+
+## Différentes reponsabilités
+
+- [**Co-construction puis autonomie encadrée**]{.orange} :
+    - **Métier** : définit les règles fonctionnelles, les **cas de test (entrées, résultats attendus)** qui alimentent le *Golden Set*, recette en `staging` et décide du *Go*
+    - **Data Scientist** : traduit le besoin en architecture de prompt (exemples, format), conçoit les **grilles d'évaluation** (*LLM-as-a-Judge*) et calibre les seuils
+    - **Équipe DevOps (CI-CD)** : automatise les tests (`Promptfoo`) et le **déploiement (CD) par API Langfuse** (`latest` $\rightarrow$ `staging` $\rightarrow$ `production`), pris en compte en direct par l'application dès mis à jour de la `production`
+
+## Surveiller les flux
+
+- Que [**surveiller**]{.orange} avec un LLM en production ?
+    1. l'entrée
+    2. la sortie
+
+- Pour protéger:
+    - les [**données sensibles**]{.blue2}: détection + pseudonymisation
+    - les [**modèles**]{.blue2}: jailbreaking, prompt injection
+    - les [**clients**]{.blue2}: toxicité, modération
+
+- Plusieurs [**niveaux de filtrage**]{.orange} possibles, du plus léger au plus fin selon le risque
+
+## Mise en place de garde-fous {.scrollable}
+
+- [**1ʳᵉ ligne (rapide, faible coût)**]{.blue2} : règles et encodeurs sur 100 % du trafic
+    - **PII** : regex, NER (`Presidio`, `GLiNER`) :arrow_right: pseudonymisation
+    - **Injections et toxicité** : encodeurs rapides (`ModernGuard`, `RoBERTa` fine-tunés)
+- [**2ᵉ ligne (*LLM-as-a-Judge*)**]{.blue2} : escalade si score ambigu ou règle métier fine
+    - Modèles dédiés ([`Mistral Shield`](https://huggingface.co/collections/mistralai/mistral-shield), [`Qwen Guard`](https://huggingface.co/collections/Qwen/qwen3guard)) ou LLM juge (contexte, injection, *jailbreak* subtil)
+
+- [**Implémentation**]{.orange} : en [**Python**]{.blue2} côté application (`Pydantic`, regex) ou en *plugin* sur la passerelle (`LiteLLM`)
+
+## Observabilité et amélioration continue en production
+
+- [**Tracing asynchrone**]{.orange} (`Langfuse`) sans ralentir l'utilisateur:
+    - Enregistre modèle, hyperparamètres, version du prompt/*skill*, nombre de tours, tokens et latence
+
+- Détecter les [**anomalies silencieuses**]{.orange} sur *dashboards*:
+    - Ruptures de contrat de sortie (JSON invalide), désalignement, dérive de coûts
+- Boucler avec le [**Human-in-the-Loop**]{.blue2}:
+    - Retours utilisateurs et annotations métiers :arrow_right: enrichissement continu du *Golden Dataset*
+
+
+# Application
+
+## LLMOps
+
+- Consignes sur le [site du cours](https://ensae-reproductibilite.github.io/website/chapters/application.html)
+    - Partie :seven: : application des [**principes LLMOps**]{.blue2} 
