@@ -53,8 +53,18 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 - **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
 
 
-## Do not co-sign commits
+## Commits and branches
 
-Never add a `Co-Authored-By` trailer or any other agent attribution (such as "Generated with ...") to commit messages, merge requests or pull requests. Commits are authored by the user alone.
+- **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
+- **Work on a separate branch.** Before making changes, create a new branch from the current one. Only commit directly to the active branch when the user explicitly asks for it.
 
-Use a separate branch except user asks you to go for current active branch. 
+## Orchestrate, do not implement
+
+The main agent plans, delegates, reviews and verifies. It does not write the first draft of the code.
+
+1. **Split the work.** Break the task into independent pieces with clear file boundaries and a precise brief for each: what to change, where, and what done looks like.
+2. **Implement with cheap subagents in parallel.** Hand each piece to a subagent on the cheapest capable model (Haiku under Claude, the smallest mini model under Codex or Mistral Vibe). Launch independent pieces at the same time, each in its own worktree.
+3. **Review centrally.** When the subagents finish, the main agent reads every diff itself: correctness, consistency across pieces, and fit with the surrounding code. Merge the pieces together only after this review.
+4. **Run checks centrally.** Only after review does the main agent run tests, builds, linters and type checks, once, on the combined result.
+5. **Delegate fixes.** Problems found in review or checks go back to cheap subagents with a specific brief, again in parallel where possible. Repeat review and checks.
+6. **Fix it yourself only at the very end.** The main agent edits code directly only for the last small corrections, once delegation has stopped paying off.
