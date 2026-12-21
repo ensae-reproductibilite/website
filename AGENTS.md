@@ -47,3 +47,6 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 # Various rules
 
 - "Bonnes pratiques" should be translated "Best practices" in english
+- **Blank line before bullet lists**: In Quarto, always leave a blank line between a paragraph and a bullet list that follows it. Without this blank line, the list may not be rendered as a proper `<ul>` element. This applies to `-`, `*` and `+` bullets.
+- **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
+- **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).

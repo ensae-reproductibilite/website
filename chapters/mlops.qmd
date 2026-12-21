@@ -10,8 +10,7 @@ bibliography: references.bib
 
 <details>
 <summary>
-Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/mlops)
-pour afficher les slides en plein écran.
+Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/mlops) pour afficher les slides en plein écran.
 </summary>
 
 
@@ -19,17 +18,9 @@ pour afficher les slides en plein écran.
 
 </details>
 
-Dans les chapitres précédents,
-nous avons vu qu'une majorité des projets *data-driven* restaient au stade de l'expérimentation, et qu'une des raisons pour expliquer ce phénomène était l'existence de **frictions** empêchant l'**amélioration continue** des projets.
-Dans le cadre des projets basés sur des modèles de _machine learning_, cette problématique devient encore plus cruciale :
-en supplément des enjeux sur le cycle de vie de la donnée intervient la dimension supplémentaire du
-cycle de vie des modèles.
+Dans les chapitres précédents, nous avons vu qu'une majorité des projets *data-driven* restaient au stade de l'expérimentation, et qu'une des raisons pour expliquer ce phénomène était l'existence de **frictions** empêchant l'**amélioration continue** des projets. Dans le cadre des projets basés sur des modèles de _machine learning_, cette problématique devient encore plus cruciale : en supplément des enjeux sur le cycle de vie de la donnée intervient la dimension supplémentaire du cycle de vie des modèles.
 
-Parmi les principaux enjeux,
-une question souvent éludée dans les enseignements ou les nombreuses ressources en ligne sur le _machine learning_
-est la problématique des
-**ré-entraînements périodiques**, guidés par l'utilisation faite des modèles et les retours des utilisateurs, afin de maintenir à jour la base de connaissance des modèles et ainsi garantir leur pouvoir prédictif. Ce sujet du ré-entraînement des modèles
-rend les **aller-retours entre les phases d'expérimentation et de production** nécessairement fréquents. Pour faciliter la mise en place de *pipelines* favorisant ces boucles de rétroaction, une nouvelle approche a émergé : le **MLOps**, qui vise là encore à mobiliser les concepts et outils issus de l'approche **_DevOps_** tout en les adaptant au contexte et aux spécificités des projets de machine learning.
+Parmi les principaux enjeux, une question souvent éludée dans les enseignements ou les nombreuses ressources en ligne sur le _machine learning_ est la problématique des **ré-entraînements périodiques**, guidés par l'utilisation faite des modèles et les retours des utilisateurs, afin de maintenir à jour la base de connaissance des modèles et ainsi garantir leur pouvoir prédictif. Ce sujet du ré-entraînement des modèles rend les **aller-retours entre les phases d'expérimentation et de production** nécessairement fréquents. Pour faciliter la mise en place de *pipelines* favorisant ces boucles de rétroaction, une nouvelle approche a émergé : le **MLOps**, qui vise là encore à mobiliser les concepts et outils issus de l'approche **_DevOps_** tout en les adaptant au contexte et aux spécificités des projets de machine learning.
 
 # Fondements du MLOps
 
@@ -50,17 +41,12 @@ Le _MLOps_ implique l'**automatisation des tâches** telles que la gestion des d
 
 ## Principes du MLOps
 
-Puisque le _MLOps_ est ainsi une extension des principes du _DevOps_ aux enjeux
-du _machine learning_, les principes généraux sont les mêmes que ceux évoqués
-précédemment mais ceux-ci s'adaptent à la problématique de la gestion du
-cycle de vie d'un modèle:
+Puisque le _MLOps_ est ainsi une extension des principes du _DevOps_ aux enjeux du _machine learning_, les principes généraux sont les mêmes que ceux évoqués précédemment mais ceux-ci s'adaptent à la problématique de la gestion du cycle de vie d'un modèle:
 
 - la **reproductibilité** : les résultats de chaque expérimentation, fructueuse comme infructueuse, doivent pouvoir être **reproduits** sans coût. Cela implique d'abord une certaine rigueur dans la gestion des packages, la gestion des environnements, la gestion des librairies système, le contrôle de version du code, etc.
 
 - le __contrôle de version__: au-delà du simple suivi des versions du code, pour reproduire de manière identique
-les résultats d'un code c'est l'ensemble des _inputs_ et paramètres
-influençant l'entraînement d'un modèle (données d'entraînement, hyper-paramètres, etc.) qui doivent
-être **versionnées** avec le modèle ;
+les résultats d'un code c'est l'ensemble des _inputs_ et paramètres influençant l'entraînement d'un modèle (données d'entraînement, hyper-paramètres, etc.) qui doivent être **versionnées** avec le modèle ;
 
 - l'**automatisation** : afin de favoriser les boucles rétroactives d'amélioration continue, le cycle de vie du modèle (tests, *build*, validation, déploiement) doit être automatisé au maximum. Les outils issus de l'approche _DevOps_, en particulier l'**intégration et déploiement continus (CI/CD)**, doivent être mobilisés ;
 
@@ -76,22 +62,14 @@ Pour plus de détails, voir @kreuzberger2023machine.
 ## 1️⃣ Entraînements des modèles
 
 
-La première étape d'un projet de _machine learning_ correspond à tout ce que l'on effectue jusqu'à l'entraînement des premiers modèles. Cette étape est un processus itératif et fastidieux qui ne suit pas un développement linéaire : les méthodes de récupération des données peuvent être changeantes, le _preprocessing_ peut varier, de même que la sélection des _features_ pour le modèle (_feature engineering_), et les algorithmes testés peuvent être nombreux...
-On est donc aux antipodes des hypothèses habituelles de stabilité nécessaires à l'entraînement
-et la validité externe dans les enseignements de _machine learning_.
+La première étape d'un projet de _machine learning_ correspond à tout ce que l'on effectue jusqu'à l'entraînement des premiers modèles. Cette étape est un processus itératif et fastidieux qui ne suit pas un développement linéaire : les méthodes de récupération des données peuvent être changeantes, le _preprocessing_ peut varier, de même que la sélection des _features_ pour le modèle (_feature engineering_), et les algorithmes testés peuvent être nombreux... On est donc aux antipodes des hypothèses habituelles de stabilité nécessaires à l'entraînement et la validité externe dans les enseignements de _machine learning_.
 
-Garder une trace de tous les essais effectués apparaît indispensable afin de savoir ce qui a fonctionné ou non.
-Le besoin d'archiver ne concerne pas que les métriques de performances associées à un jeu de paramètres. Ceux-ci
-ne sont qu'une partie des ingrédients nécessaires pour aboutir à une estimation. L'ensemble des _inputs_ d'un
-processus de production (code, données, configuration logicielle, etc.) est également à conserver pour
-être en mesure de répliquer une expérimentation.
+Garder une trace de tous les essais effectués apparaît indispensable afin de savoir ce qui a fonctionné ou non. Le besoin d'archiver ne concerne pas que les métriques de performances associées à un jeu de paramètres. Ceux-ci ne sont qu'une partie des ingrédients nécessaires pour aboutir à une estimation. L'ensemble des _inputs_ d'un processus de production (code, données, configuration logicielle, etc.) est également à conserver pour être en mesure de répliquer une expérimentation.
 
 ::: {.callout-note}
 ## Le _tracking server_ de `MLFlow`, un environnement idéal pour archiver des expérimentations
 
-La phase exploratoire est rendue très simple grâce au *Tracking Server* de `MLFlow`.
-Comme cela sera expliqué ultérieurement, lors de l'exécution d'un *run*,
-MLflow enregistre tout un tas de métadonnées qui permettent de retrouver toutes les informations relatives à ce *run* : la date, le hash du commit, les paramètres du modèle, le dataset utilisé, les métriques spécifiées, etc. Cela permet non seulement de comparer les différents essais réalisés, mais aussi d'être capable de reproduire un *run* passé.
+La phase exploratoire est rendue très simple grâce au *Tracking Server* de `MLFlow`. Comme cela sera expliqué ultérieurement, lors de l'exécution d'un *run*, MLflow enregistre tout un tas de métadonnées qui permettent de retrouver toutes les informations relatives à ce *run* : la date, le hash du commit, les paramètres du modèle, le dataset utilisé, les métriques spécifiées, etc. Cela permet non seulement de comparer les différents essais réalisés, mais aussi d'être capable de reproduire un *run* passé.
 :::
 
 
@@ -120,15 +98,13 @@ L'*online training* se présente comme l'antithèse du *batch training*, car il 
 
 Une autre spécificité des modèles de machine learning réside dans le nombre important d'hyperparamètres à optimiser, lesquels peuvent sensiblement impacter les performances du modèle. L'approche standard pour réaliser cette optimisation est ce qu'on appelle un *Grid Search*. Il s'agit simplement de lister toutes les combinaisons d'hyperparamètres à tester et d'entraîner successivement des modèles avec ces combinaisons prédéfinies. Il n'est pas difficile de comprendre que cette technique est très coûteuse en temps de calcul lorsque le nombre d'hyperparamètres à optimiser et leurs modalités à tester sont élevés. Cependant, cette optimisation est indispensable pour entraîner le meilleur modèle pour notre tâche, et si s'inspirer de la littérature est crucial pour limiter le domaine d'optimisation de nos hyperparamètres, réaliser un *Grid Search* est une étape incontournable.
 
-Ainsi, pour s'inscrire dans l'approche du MLOps, une bonne méthode est d'automatiser cette optimisation des hyperparamètres en la distribuant sur un _cluster_ lorsqu'on dispose de l'infrastructure adéquate.
-L'idée est de créer des processus indépendants, chacun liés à une combinaison de nos hyperparamètres, et d'entraîner notre modèle sur ceux-ci puis d'enregistrer les informations à archiver dans un environnement adéquat, par exemple dans `MLFlow`.
+Ainsi, pour s'inscrire dans l'approche du MLOps, une bonne méthode est d'automatiser cette optimisation des hyperparamètres en la distribuant sur un _cluster_ lorsqu'on dispose de l'infrastructure adéquate. L'idée est de créer des processus indépendants, chacun liés à une combinaison de nos hyperparamètres, et d'entraîner notre modèle sur ceux-ci puis d'enregistrer les informations à archiver dans un environnement adéquat, par exemple dans `MLFlow`.
 
 Il existe un moteur de workflow populaire pour orchestrer des tâches parallèles sur un cluster Kubernetes : [Argo Workflow](https://github.com/argoproj/argo-workflows). Le principe est de définir un *workflow* dans lequel chaque étape correspond à un conteneur contenant uniquement ce qui est strictement nécessaire à l'exécution de cette étape. Ainsi, on s'approche de la perfection en ce qui concerne la reproductibilité, car on maîtrise totalement les installations nécessaires à l'exécution de notre entraînement. Un *workflow* à plusieurs étapes peut ainsi être modélisé comme un graphe acyclique orienté, et l'exemple ci-dessous représente un cas d'optimisation d'hyperparamètres :
 
 ![Workflow d'optimisation d'hyperparamètres en parallèle](/static/dag-argo-workflow.png){fig-align="center"}
 
-Cette approche permet d'exécuter facilement en parallèle des tâches intensives en calcul de manière totalement reproductible. Évidemment, l'utilisation de tels workflows ne se limite pas à l'optimisation d'hyperparamètres mais peut également être utilisée pour le preprocessing de données, la création de pipelines d'ETL, etc. D'ailleurs, à l'origine, ces outils ont été pensé pour ces tâches et permettent
-ainsi de définir un processus de données comme un ensemble de transformations sous la forme de diagramme acyclique dirigé (DAG).
+Cette approche permet d'exécuter facilement en parallèle des tâches intensives en calcul de manière totalement reproductible. Évidemment, l'utilisation de tels workflows ne se limite pas à l'optimisation d'hyperparamètres mais peut également être utilisée pour le preprocessing de données, la création de pipelines d'ETL, etc. D'ailleurs, à l'origine, ces outils ont été pensé pour ces tâches et permettent ainsi de définir un processus de données comme un ensemble de transformations sous la forme de diagramme acyclique dirigé (DAG).
 
 
 ## 2️⃣ Servir un modèle ML à des utilisateurs
@@ -199,10 +175,7 @@ Le terme surveillance peut renvoyer à plusieurs définitions en fonction de l'�
 
 ### Data drift
 
-On parle de *data drift* lorsque l'on observe un changement de distribution dans les données utilisées en entrée du modèle. En d'autres termes, il y a *data drift* lorsque les données utilisées lors de l’entraînement sont sensiblement différentes des données utilisées lors de l'inférence en production. Imaginons que vous souhaitez repérer des habitations à partir d'images satellites. Vous entraînez votre modèle sur des données datant par exemple de février 2022, et une fois en production vous essayer de repérer les habitations tous les mois suivants. Vous constatez finalement durant l'été que votre modèle n'est plus du tout aussi performant puisque les images satellites de juillet diffèrent fortement de celle de février. La distribution des données d'entraînement n'est plus proche de celle d'inférence, $P_{train}(X) \neq P_{inference}(X)$.
-Les *data drifts* apparaissent dès lors que les propriétés statistiques des données changent et cela peut venir de plusieurs facteurs en fonction de votre modèle : changements de comportement, dynamique de marché, nouvelles réglementations politiques, problème de qualité des données, etc.
-Il n'est pas si simple de détecter rapidement des *data drifts*, cela suppose de surveiller de manière continue la distribution des données en entrée et en sortie de votre modèle sur un certain laps de temps et d'identifier quand celles-ci diffèrent significativement de la distribution des données d'entraînement. Pour obtenir une idée visuelle, on peut créer des représentations graphiques comme des histogrammes pour comparer les distributions à plusieurs périodes dans le temps, voire des boîtes à moustaches. On peut aussi calculer des métriques, qui seront plus simples d'utilisation si l'on souhaite automatiser un système d'alerte, comme des distances entre distributions ([distance de Bhattacharyya](https://fr.wikipedia.org/wiki/Distance_de_Bhattacharyya), [divergence de Kullback-Leibler](https://fr.wikipedia.org/wiki/Divergence_de_Kullback-Leibler), [distance de Hellinger](https://fr.wikipedia.org/wiki/Distance_de_Hellinger)) ou effectuer des tests statistiques ([Test de Kolmogorov-Smirnov](https://fr.wikipedia.org/wiki/Test_de_Kolmogorov-Smirnov), [Test du χ²](https://fr.wikipedia.org/wiki/Test_du_%CF%87%C2%B2)).
-Pour résumer, la détection d'un *data drift* peut s'effectuer en plusieurs étapes :
+On parle de *data drift* lorsque l'on observe un changement de distribution dans les données utilisées en entrée du modèle. En d'autres termes, il y a *data drift* lorsque les données utilisées lors de l’entraînement sont sensiblement différentes des données utilisées lors de l'inférence en production. Imaginons que vous souhaitez repérer des habitations à partir d'images satellites. Vous entraînez votre modèle sur des données datant par exemple de février 2022, et une fois en production vous essayer de repérer les habitations tous les mois suivants. Vous constatez finalement durant l'été que votre modèle n'est plus du tout aussi performant puisque les images satellites de juillet diffèrent fortement de celle de février. La distribution des données d'entraînement n'est plus proche de celle d'inférence, $P_{train}(X) \neq P_{inference}(X)$. Les *data drifts* apparaissent dès lors que les propriétés statistiques des données changent et cela peut venir de plusieurs facteurs en fonction de votre modèle : changements de comportement, dynamique de marché, nouvelles réglementations politiques, problème de qualité des données, etc. Il n'est pas si simple de détecter rapidement des *data drifts*, cela suppose de surveiller de manière continue la distribution des données en entrée et en sortie de votre modèle sur un certain laps de temps et d'identifier quand celles-ci diffèrent significativement de la distribution des données d'entraînement. Pour obtenir une idée visuelle, on peut créer des représentations graphiques comme des histogrammes pour comparer les distributions à plusieurs périodes dans le temps, voire des boîtes à moustaches. On peut aussi calculer des métriques, qui seront plus simples d'utilisation si l'on souhaite automatiser un système d'alerte, comme des distances entre distributions ([distance de Bhattacharyya](https://fr.wikipedia.org/wiki/Distance_de_Bhattacharyya), [divergence de Kullback-Leibler](https://fr.wikipedia.org/wiki/Divergence_de_Kullback-Leibler), [distance de Hellinger](https://fr.wikipedia.org/wiki/Distance_de_Hellinger)) ou effectuer des tests statistiques ([Test de Kolmogorov-Smirnov](https://fr.wikipedia.org/wiki/Test_de_Kolmogorov-Smirnov), [Test du χ²](https://fr.wikipedia.org/wiki/Test_du_%CF%87%C2%B2)). Pour résumer, la détection d'un *data drift* peut s'effectuer en plusieurs étapes :
 
 1. **Définition d'une référence** : on définit la distribution de référence (e.g. celle utilisée lors de l'entraînement).
 2. **Définition de seuils** : on détermine en dessous de quelles valeurs de nos métriques cela peut être considéré comme un *data drift*.
@@ -212,9 +185,7 @@ Pour résumer, la détection d'un *data drift* peut s'effectuer en plusieurs ét
 
 ### Concept drift
 
-On parle de *concept drift* lorsque l'on observe un changement dans la relation statistique entre les features ($X$) et la variable à prédire ($Y$) au cours du temps. En termes mathématiques, on considère qu'il y a un *concept drift* dès lors que $P_{train}(Y|X) \neq P_{inference}(Y|X)$ alors même que $P_{train}(X) = P_{inference}(X)$.
-Cela peut avoir un impact important sur les performances du modèle si la relation diffère fortement. Par exemple, un modèle de prédiction de la demande de masques chirurgicaux entraîné sur des données avant la pandémie de COVID-19 deviendra totalement inadéquat pour effectuer des prédictions lors de cette pandémie, car il y a eu un changement dans la relation entre la demande de masques chirurgicaux et les features utilisées pour prédire cette demande.
-Dans le cas d'un *concept drift*, on sera plus tenté de surveiller des métriques de performance pour repérer une potentielle anomalie. Dans le cas où l'on possède un jeu de test *gold standard*, alors on sera en capacité de calculer de nombreuses métriques usuelles de machine learning (à savoir l'*accuracy*, la *precision*, le *recall* ou le *F1-score* pour des problèmes de classification, et toutes les métriques d'erreurs - MSE, RMSE, MAE, ... - pour les problèmes de régression) et repérer une baisse tendancielle ou brutale des performances. Dans le cas où l'on n'a pas de jeu de test *gold standard*, on s'attachera à déterminer des proxys qui peuvent être liés à des métriques de performance ou alors utiliser des algorithmes de détection de changement dans le flux de données ([Drift Detection Method](https://riverml.xyz/0.11.0/api/drift/DDM/), [Early Drift Detection Method](https://www.researchgate.net/publication/245999704_Early_Drift_Detection_Method), [Adaptive Windowing](https://riverml.xyz/dev/api/drift/ADWIN/)).
+On parle de *concept drift* lorsque l'on observe un changement dans la relation statistique entre les features ($X$) et la variable à prédire ($Y$) au cours du temps. En termes mathématiques, on considère qu'il y a un *concept drift* dès lors que $P_{train}(Y|X) \neq P_{inference}(Y|X)$ alors même que $P_{train}(X) = P_{inference}(X)$. Cela peut avoir un impact important sur les performances du modèle si la relation diffère fortement. Par exemple, un modèle de prédiction de la demande de masques chirurgicaux entraîné sur des données avant la pandémie de COVID-19 deviendra totalement inadéquat pour effectuer des prédictions lors de cette pandémie, car il y a eu un changement dans la relation entre la demande de masques chirurgicaux et les features utilisées pour prédire cette demande. Dans le cas d'un *concept drift*, on sera plus tenté de surveiller des métriques de performance pour repérer une potentielle anomalie. Dans le cas où l'on possède un jeu de test *gold standard*, alors on sera en capacité de calculer de nombreuses métriques usuelles de machine learning (à savoir l'*accuracy*, la *precision*, le *recall* ou le *F1-score* pour des problèmes de classification, et toutes les métriques d'erreurs - MSE, RMSE, MAE, ... - pour les problèmes de régression) et repérer une baisse tendancielle ou brutale des performances. Dans le cas où l'on n'a pas de jeu de test *gold standard*, on s'attachera à déterminer des proxys qui peuvent être liés à des métriques de performance ou alors utiliser des algorithmes de détection de changement dans le flux de données ([Drift Detection Method](https://riverml.xyz/0.11.0/api/drift/DDM/), [Early Drift Detection Method](https://www.researchgate.net/publication/245999704_Early_Drift_Detection_Method), [Adaptive Windowing](https://riverml.xyz/dev/api/drift/ADWIN/)).
 
 ## 4️⃣ Ré-entraînement d'un modèle ML
 
@@ -246,10 +217,7 @@ Ainsi, l'approche MLOps engendre aussi des défis managériaux qui impliquent de
 
 ## Pourquoi MLflow ?
 
-Il existe aujourd'hui de nombreux outils pour orchestrer des tâches et des pipelines de données. Parmi les plus populaires (selon leur ⭐ GitHub), on peut citer [Airflow](https://github.com/apache/airflow), [Luigi](https://github.com/spotify/luigi), [MLflow](https://github.com/mlflow/mlflow), [Argo Workflow](https://github.com/argoproj/argo-workflows), [Prefect](https://github.com/PrefectHQ/prefect) ou encore [Kubeflow](https://github.com/kubeflow/kubeflow), [`BentoML`](https://www.bentoml.com/)... Il est difficile d'affirmer s'il y en a un meilleur qu'un autre ; en réalité, votre choix dépend surtout de votre infrastructure informatique et de votre projet. En l'occurrence ici, nous avons fait le choix d'utiliser `MLflow` pour sa simplicité d'utilisation grâce à une interface web bien faite, parce qu'il intègre l'ensemble du cycle de vie d'un modèle et également parce qu'il s'intègre très bien avec Kubernetes. De plus, il est présent dans le catalogue du SSP Cloud, ce qui simplifie grandement son installation. Afin d'intégrer les dimensions d'intégration et de déploiement
-continus, nous utiliserons également [Argo CD](https://github.com/argoproj/argo-cd) et [Argo Workflow](https://github.com/argoproj/argo-workflows) dans la boucle. Ceux-ci sont privilégiés par
-rapport à [Airflow](https://github.com/apache/airflow) car ils sont optimisés pour les clusters _Kubernetes_ qui représentent aujourd'hui
-la norme des _cloud_ en ligne ou _on premise_.
+Il existe aujourd'hui de nombreux outils pour orchestrer des tâches et des pipelines de données. Parmi les plus populaires (selon leur ⭐ GitHub), on peut citer [Airflow](https://github.com/apache/airflow), [Luigi](https://github.com/spotify/luigi), [MLflow](https://github.com/mlflow/mlflow), [Argo Workflow](https://github.com/argoproj/argo-workflows), [Prefect](https://github.com/PrefectHQ/prefect) ou encore [Kubeflow](https://github.com/kubeflow/kubeflow), [`BentoML`](https://www.bentoml.com/)... Il est difficile d'affirmer s'il y en a un meilleur qu'un autre ; en réalité, votre choix dépend surtout de votre infrastructure informatique et de votre projet. En l'occurrence ici, nous avons fait le choix d'utiliser `MLflow` pour sa simplicité d'utilisation grâce à une interface web bien faite, parce qu'il intègre l'ensemble du cycle de vie d'un modèle et également parce qu'il s'intègre très bien avec Kubernetes. De plus, il est présent dans le catalogue du SSP Cloud, ce qui simplifie grandement son installation. Afin d'intégrer les dimensions d'intégration et de déploiement continus, nous utiliserons également [Argo CD](https://github.com/argoproj/argo-cd) et [Argo Workflow](https://github.com/argoproj/argo-workflows) dans la boucle. Ceux-ci sont privilégiés par rapport à [Airflow](https://github.com/apache/airflow) car ils sont optimisés pour les clusters _Kubernetes_ qui représentent aujourd'hui la norme des _cloud_ en ligne ou _on premise_.
 
 ![Vue d'ensemble de `MLFlow`. Source: [https://dzlab.github.io](https://dzlab.github.io/ml/2020/07/12/ml-ci-mlflow/)](/static/mlflow-overview.png)
 
@@ -285,19 +253,13 @@ Il est également possible de *packager* son propre modèle personnalisé ! Pour
 :::
 
 
-Autrement dit, un projet MLFlow archive l'ensemble des éléments nécessaires
-pour reproduire un entraînement donné d'un modèle ou pour réutiliser
-celui-ci à tout moment.
+Autrement dit, un projet MLFlow archive l'ensemble des éléments nécessaires pour reproduire un entraînement donné d'un modèle ou pour réutiliser celui-ci à tout moment.
 
 
 
 ## Le serveur de suivi (_tracking server_)
 
-Le tracking server est le lieu où sont archivés
-l'ensemble des entraînements d'un modèle. Attention, il ne s'agit pas du
-serveur sur lequel les modèles sont entraînés mais de celui où les entraînements
-sont archivés après avoir eu lieu. Au-delà de stocker seulement les poids d'un modèle,
-c'est l'ensemble de l'environnement nécessaire qui peut être retrouvé dans ce serveur.
+Le tracking server est le lieu où sont archivés l'ensemble des entraînements d'un modèle. Attention, il ne s'agit pas du serveur sur lequel les modèles sont entraînés mais de celui où les entraînements sont archivés après avoir eu lieu. Au-delà de stocker seulement les poids d'un modèle, c'est l'ensemble de l'environnement nécessaire qui peut être retrouvé dans ce serveur.
 
 ![](/static/tracking-server.png){fig-align="center"}
 
@@ -306,10 +268,7 @@ Techniquement, cela prend la forme d'une API et d'une interface utilisateur pour
 
 ![Source: Databricks](/static/mlflow-tracking.png)
 
-En arrière plan, MLFlow va enregistrer tout ceci dans un _bucket_ S3. Néanmoins, l'utilisateur
-n'aura pas à se soucier de cela puisque c'est `MLFLow` qui fera l'interface entre l'utilisateur
-et le système de stockage. Avec son API, `MLFLow` fournit même une manière simplifiée de
-récupérer ces objets archivés, par exemple avec un code prenant la forme
+En arrière plan, MLFlow va enregistrer tout ceci dans un _bucket_ S3. Néanmoins, l'utilisateur n'aura pas à se soucier de cela puisque c'est `MLFLow` qui fera l'interface entre l'utilisateur et le système de stockage. Avec son API, `MLFLow` fournit même une manière simplifiée de récupérer ces objets archivés, par exemple avec un code prenant la forme
 
 ```python
 import mlflow
@@ -318,10 +277,7 @@ model = mlflow.pyfunc.load_model(model_uri="runs:/d16076a3ec534311817565e6527539
 
 Le *tracking server* est très utile pour comparer les différentes expérimentations que vous avez effectuées, pour les stocker et également pour être capable de les reproduire. En effet, chaque *run* sauvegarde la source des données utilisées, mais également le _commit_ sur lequel le *run* est basé.
 
-A la manière de `Git` qui permet d'identifier chaque moment de l'histoire d'un projet
-à partir d'un identifiant unique, `MLFlow` permet de récupérer
-chaque entraînement d'un modèle à partir d'un SHA. Néanmoins, en pratique, certains modèles
-ont un statut à part, notamment ceux en production.
+A la manière de `Git` qui permet d'identifier chaque moment de l'histoire d'un projet à partir d'un identifiant unique, `MLFlow` permet de récupérer chaque entraînement d'un modèle à partir d'un SHA. Néanmoins, en pratique, certains modèles ont un statut à part, notamment ceux en production.
 
 
 ## L'entrepôt de modèles (*model registry*)

@@ -1,7 +1,6 @@
 <details>
 <summary>
-Expand the _slides_ below or [click here](https://ensae-reproductibilite.github.io/website/en/slides/#/portability)
-to display them in full screen.
+Expand the _slides_ below or [click here](https://ensae-reproductibilite.github.io/website/en/slides/#/portability) to display them in full screen.
 </summary>
 
 
@@ -186,11 +185,7 @@ Downloading and Extracting Packages
 ...
 ```
 
-As noted in the logs,
-`conda` created the environment and tells us where it's located on the file system.
-In reality, the environment isn’t completely empty:
-`conda` asks—requiring confirmation with `y`—to install a number of packages,
-those that come bundled with the `Miniconda` distribution.
+As noted in the logs, `conda` created the environment and tells us where it's located on the file system. In reality, the environment isn’t completely empty: `conda` asks—requiring confirmation with `y`—to install a number of packages, those that come bundled with the `Miniconda` distribution.
 
 We can verify that the environment was created by listing all environments on the system:
 
@@ -307,16 +302,12 @@ ModuleNotFoundError: No module named 'numpy'
 
 ### Installing a package
 
-Your environment can be extended, when needed,  
-by installing a package via the command line.  
-The procedure is very similar between `pip` (for `venv` environments) and `conda`.
+Your environment can be extended, when needed, by installing a package via the command line. The procedure is very similar between `pip` (for `venv` environments) and `conda`.
 
 ::: {.callout-caution collapse="true"}
 ## Mixing `pip` and `conda`
 
-It is technically possible to install packages using `pip`  
-while working within a `conda` virtual environment[^sspcloud-note].  
-This is fine for experimentation and speeds up development.
+It is technically possible to install packages using `pip` while working within a `conda` virtual environment[^sspcloud-note]. This is fine for experimentation and speeds up development.
 
 However, in a production environment, it is a [practice to avoid](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#using-pip-in-an-environment).
 
@@ -349,10 +340,7 @@ The difference is that while `pip install` installs a package from the [PyPI](ht
 Let’s install the flagship *machine learning* package `scikit-learn`.
 
 [^1]: These repositories are known as _channels_ in the `conda` ecosystem.  
-The default channel is maintained by the developers at `Anaconda`.  
-To ensure stability, this channel updates more slowly.  
-The `conda-forge` channel emerged to offer developers more flexibility,  
-letting them publish newer versions of their packages, much like [PyPI](https://pypi.org/).
+The default channel is maintained by the developers at `Anaconda`. To ensure stability, this channel updates more slowly. The `conda-forge` channel emerged to offer developers more flexibility, letting them publish newer versions of their packages, much like [PyPI](https://pypi.org/).
 
 ::: {.panel-tabset group="language"}
 
@@ -368,8 +356,7 @@ Collecting scikit-learn
 ...
 ```
 
-Required dependencies (like `Numpy`) are automatically installed.  
-The environment is thus enriched:
+Required dependencies (like `Numpy`) are automatically installed. The environment is thus enriched:
 
 ```{.bash filename="terminal" env="dev"}
 pip list
@@ -425,13 +412,9 @@ zlib                      1.2.13               hd590300_5    conda-forge
 
 ### Exporting environment specifications
 
-Starting from a clean environment is a good reproducibility practice:  
-by beginning with a minimal setup, we ensure that only the packages  
-strictly necessary for the application’s functionality are installed as the project evolves.
+Starting from a clean environment is a good reproducibility practice: by beginning with a minimal setup, we ensure that only the packages strictly necessary for the application’s functionality are installed as the project evolves.
 
-This also makes the project easier to port.  
-You can export the environment’s specifications into a special file  
-to recreate a similar setup elsewhere.
+This also makes the project easier to port. You can export the environment’s specifications into a special file to recreate a similar setup elsewhere.
 
 ::: {.panel-tabset group="language"}
 
@@ -466,15 +449,13 @@ conda env export > environment.yml
 
 :::
 
-This file is conventionally stored at the root of the project’s `Git` repository.  
-This way, collaborators can recreate the exact same Conda environment used during development via the following command:
+This file is conventionally stored at the root of the project’s `Git` repository. This way, collaborators can recreate the exact same Conda environment used during development via the following command:
 
 ::: {.panel-tabset group="language"}
 
 ## `venv`
 
-Repeat the earlier process of creating a clean environment,  
-then run `pip install -r requirements.txt`.
+Repeat the earlier process of creating a clean environment, then run `pip install -r requirements.txt`.
 
 ```{.bash filename="terminal"}
 python -m venv newenv
@@ -567,8 +548,7 @@ dependencies:
 
 ## Limitations
 
-Using virtual environments is good practice as it improves application portability.  
-However, there are some limitations:
+Using virtual environments is good practice as it improves application portability. However, there are some limitations:
 
 - system libraries needed by packages aren't managed;
 - environments may not handle multi-language projects well;
@@ -584,81 +564,58 @@ Containerization technologies help address these limitations.
 
 ## Introduction
 
-With virtual environments,  
-the goal was to allow every potential user of our project to install the required packages on their system for proper execution.
+With virtual environments, the goal was to allow every potential user of our project to install the required packages on their system for proper execution.
 
 However, as we’ve seen, this approach doesn’t ensure perfect reproducibility and requires significant manual effort.
 
 Let’s shift perspective: _instead of giving users a recipe to recreate the environment on their machine, couldn’t we just give them a pre-configured machine?_
 
-Of course, we’re not going to configure and ship laptops to every potential user.  
-So we aim to deliver a virtual version  
-of our machine. There are two main approaches:
+Of course, we’re not going to configure and ship laptops to every potential user. So we aim to deliver a virtual version of our machine. There are two main approaches:
 
 - __Virtual machines__: not a new approach. They simulate a full computing environment (hardware + OS) on a server to replicate a real computer’s behavior.
 - __Containers__: a more lightweight solution to bundle a computing environment and mimic a real machine's behavior.
 
 ## How it works
 
-Virtual machines are heavy and difficult to replicate or distribute.  
-To overcome these limitations, containers have emerged in the past decade.  
-Modern cloud infrastructure has largely moved from virtual machines to containers for the reasons we’ll discuss.
+Virtual machines are heavy and difficult to replicate or distribute. To overcome these limitations, containers have emerged in the past decade. Modern cloud infrastructure has largely moved from virtual machines to containers for the reasons we’ll discuss.
 
-Like VMs, containers package the full environment (system libraries, app, configs) needed to run an app.  
-But unlike VMs, containers don’t include their own OS. Instead, they use the host machine’s OS.  
-This means to simulate a Windows machine, you don’t need a Windows server — a Linux one will do. Conversely, you can test Linux/Mac setups on a Windows machine.  
-The containerization software handles the translation between software-level instructions and the host OS.
+Like VMs, containers package the full environment (system libraries, app, configs) needed to run an app. But unlike VMs, containers don’t include their own OS. Instead, they use the host machine’s OS. This means to simulate a Windows machine, you don’t need a Windows server — a Linux one will do. Conversely, you can test Linux/Mac setups on a Windows machine. The containerization software handles the translation between software-level instructions and the host OS.
 
-This technology guarantees strong reproducibility while remaining lightweight enough for easy distribution and deployment.  
-With VMs, strong coupling between the OS and the app makes scaling harder. You need to spin up new servers matching your app’s needs (OS, configs).  
-With containers, scaling is easier: just add Linux servers with the right tools and you're good to go.
+This technology guarantees strong reproducibility while remaining lightweight enough for easy distribution and deployment. With VMs, strong coupling between the OS and the app makes scaling harder. You need to spin up new servers matching your app’s needs (OS, configs). With containers, scaling is easier: just add Linux servers with the right tools and you're good to go.
 
 ![Differences between containers (left) and VMs (right) (Source: [docker.com](https://www.docker.com/resources/what-container/))](/static/docker-vm.png)
 
-From the user’s point of view, the difference is often invisible for typical usage.  
-They access the app via a browser or tool, and computations happen on the remote server.  
-But for the organization hosting the app, containers bring more freedom and flexibility.
+From the user’s point of view, the difference is often invisible for typical usage. They access the app via a browser or tool, and computations happen on the remote server. But for the organization hosting the app, containers bring more freedom and flexibility.
 
 ## `Docker` {{< fa brands docker >}}, the standard implementation
 
 As mentioned, the containerization software acts as a bridge between applications and the server’s OS.
 
-As with virtual environments, there are multiple container technologies.  
-In practice, `Docker` has become the dominant one — to the point where “containerize” and “Dockerize” are often used interchangeably.  
-We will focus on Docker in this course.
+As with virtual environments, there are multiple container technologies. In practice, `Docker` has become the dominant one — to the point where “containerize” and “Dockerize” are often used interchangeably. We will focus on Docker in this course.
 
 ### Installation & sandbox environments
 
-`Docker` {{< fa brands docker >}} can be installed on various operating systems.  
-Installation instructions are in the [official documentation](https://docs.docker.com/get-docker/).  
-You need admin rights on your computer to install it.
+`Docker` {{< fa brands docker >}} can be installed on various operating systems. Installation instructions are in the [official documentation](https://docs.docker.com/get-docker/). You need admin rights on your computer to install it.
 
 ::: {.callout-warning collapse="true"}
 ## Disk space requirements
 
-It’s also recommended to have free disk space, as some images (we’ll come back to that) can be large once decompressed and built.  
-They may take up several GBs depending on the libraries included.
+It’s also recommended to have free disk space, as some images (we’ll come back to that) can be large once decompressed and built. They may take up several GBs depending on the libraries included.
 
-Still, this is small compared to a full OS (15GB for Ubuntu or macOS, 20GB for Windows...).  
-The smallest Linux distribution ([Alpine](https://hub.docker.com/_/alpine/tags)) is only 3MB compressed and 5MB uncompressed.
+Still, this is small compared to a full OS (15GB for Ubuntu or macOS, 20GB for Windows...). The smallest Linux distribution ([Alpine](https://hub.docker.com/_/alpine/tags)) is only 3MB compressed and 5MB uncompressed.
 :::
 
-If you can't install Docker, there are free online sandboxes.  
-_[Play with Docker](https://labs.play-with-docker.com)_ lets you test Docker as if it were on your local machine.  
-These services are limited though (2GB max image size, outages under heavy load...).
+If you can't install Docker, there are free online sandboxes. _[Play with Docker](https://labs.play-with-docker.com)_ lets you test Docker as if it were on your local machine. These services are limited though (2GB max image size, outages under heavy load...).
 
-As we’ll see, interactive Docker usage is great for learning.  
-But in practice, Docker is mostly used via CI systems like `GitHub Actions` or `Gitlab CI`.
+As we’ll see, interactive Docker usage is great for learning. But in practice, Docker is mostly used via CI systems like `GitHub Actions` or `Gitlab CI`.
 
 ### Concepts
 
 ![Source: [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/docker-workflow.png)
 
-A Docker container is delivered as an **image**: a binary file containing the environment needed to run an app.  
-It’s shared in compressed form on a public image repository (e.g., `Dockerhub`).
+A Docker container is delivered as an **image**: a binary file containing the environment needed to run an app. It’s shared in compressed form on a public image repository (e.g., `Dockerhub`).
 
-Before sharing, you must *build* the image.  
-That’s done using a `Dockerfile`, a text file with Linux commands describing how to set up the environment.
+Before sharing, you must *build* the image. That’s done using a `Dockerfile`, a text file with Linux commands describing how to set up the environment.
 
 Once built, you can:
 
@@ -672,9 +629,7 @@ Technically, a container is the live version of an image.
 ::: {.callout-note collapse="true"}
 ## Publishing your Docker image
 
-The most well-known image repository is [`DockerHub`](https://hub.docker.com/).  
-Anyone can publish a Docker image there, optionally linked to a GitHub or Gitlab project.  
-While you can upload images manually, as we’ll see in the [deployment chapter](/chapters/deployment.html), it's much better to use automated links between `DockerHub` and your `GitHub` repo.
+The most well-known image repository is [`DockerHub`](https://hub.docker.com/). Anyone can publish a Docker image there, optionally linked to a GitHub or Gitlab project. While you can upload images manually, as we’ll see in the [deployment chapter](/chapters/deployment.html), it's much better to use automated links between `DockerHub` and your `GitHub` repo.
 :::
 
 # `Docker` in Practice: An Example
