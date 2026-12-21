@@ -1,35 +1,105 @@
-# :one: Le travail collaboratif avec `Git`
+# :one: Le travail collaboratif avec `Git` {.smaller}
 
-## Pourquoi utiliser Git ?
+## Pourquoi utiliser Git ? {.smaller}
 
 ![Source : [ThinkR](https://thinkr.fr/travailler-avec-git-via-rstudio-et-versionner-son-code/)](/static/timeline.png){fig-align="center" height=475}
 
-## Concepts essentiels
+## Concepts essentiels {.smaller}
 
 ![Source : [fabacademy.org](http://fabacademy.org/2021/labs/bhubaneswar/students/deepak-chaudhry/ia_PPFP.html)](/static/gitallinone.png){height="400" fig-align="center"}
-
-## Bonnes pratiques {auto-animate=true .smaller}
-
-__Que versionne-t-on ?__
-
-- Essentiellement du [**code source**]{.orange}
-- [__Pas d'outputs__]{.orange} (fichiers `.html`, `.pdf`, modèles...)
-- [__Pas de données__]{.orange}, d'informations locales ou sensibles
 
 . . .
 
 :::{.callout-note}
 
-Pour définir des règles qui évitent de committer tel ou tel fichier, on utilise un fichier nommé __`.gitignore`__.
+## `git status` : une commande particulièrement utile
 
-Si on mélange du code et des éléments annexes (_output_, données...) dans un même dossier, il [__faut consacrer du temps à ce fichier__]{.orange}.
+Pour savoir « où en est-on ? » : branche courante, fichiers modifiés, fichiers en *staging*, fichiers non suivis.
 
-N'hésitez pas à y ajouter des règles conservatrices (par exemple `*.csv`, `*.parquet`).
+:::
+
+## `Git`, `GitHub`, `GitLab`... quelles différences ? {.smaller}
+
+- `Git` est un [**client**]{.orange} (logiciel) ;
+    - Utilisation en ligne de commandes
+    - Différentes [**interfaces graphiques**]{.blue2} (`RStudio`, `VS Code`...)
+
+- `GitHub` et `GitLab` sont des [**forges logicielles**]{.orange}
+    - [**Forge**]{.blue2} = hébergeur de projets basés sur du code source
+    - Des fonctionalités supplémentaires ("réseau social du code")
+
+. . .
+
+:::{.callout-tip}
+## Quelle forge pour quel type de projets?
+
+- `GitHub` : utilisation pour les projets **open-source**
+- `GitLab` : généralement déployé comme **forges internes** par les organisations
+
+:::
+
+## Authentification {.smaller}
+
+- Pour pouvoir [**contribuer à un dépôt distant**]{.orange} depuis un client `Git`, il faut :
+    - Avoir les [**permissions**]{.blue2} de contribuer au projet
+    - Que le client soit [**authentifié**]{.blue2} auprès de la forge logicielle
+
+- Deux modalités d'authentification : 
+    - [**HTTPS**]{.orange} : *requête* authentifiée via un [**jeton**]{.blue2} (*personal access token*)
+    - [**SSH**]{.orange} : *connexion* authentifiée via un système de clé publique / privée
+
+. . .
+
+:::{.callout-note}
+## Dans ce cours, on privilégie la méthode HTTPS
+
+::: {.fragment .nonincremental}
+
+- [**SSH déconseillé**]{.orange} : les services du SSP Cloud sont éphémères -> il faudrait régénérer et ré-enregistrer la clé à chaque nouveau service
+- [**HTTPS + jeton déjà configuré**]{.orange} dans les services (*credential helper*) : le jeton n'est saisi qu'une fois
+
+:::
+
 :::
 
 ## Bonnes pratiques {auto-animate=true .smaller}
 
-__Format des commits__
+**Que versionne-t-on ?**
+
+- Essentiellement du [**code source**]{.orange}
+- [**Pas d'outputs**]{.orange} (fichiers `.html`, `.pdf`, modèles...)
+- [**Pas de données**]{.orange} ni d'informations locales
+- [**Pas de secrets**]{.orange} : variables d'environnement dans un fichier `.env`, jamais dans le code
+
+. . .
+
+:::{.callout-note}
+
+Pour définir des règles qui évitent de committer tel ou tel fichier, on utilise un fichier nommé **`.gitignore`**. Il est recommandé de partir du fichier `.gitignore` standard du langage du projet (ex : [.gitignore Python](https://github.com/github/gitignore/blob/main/Python.gitignore)).
+
+N'hésitez pas à y ajouter des règles conservatrices (par exemple `data/`, `*.parquet`, `*.pdf`, etc.).
+:::
+
+. . .
+
+:::{.callout-important}
+
+## Et si j'ai déjà commité un secret  ?
+
+::: {.fragment .nonincremental}
+
+Supprimer le fichier [**ne suffit pas**]{.orange} : le secret reste dans l'**historique** Git, lisible par quiconque clone le dépôt.
+
+- [**Révoquer et renouveler**]{.orange} le secret sans attendre (rotation des credentials) ;
+- [**Déclarer**]{.orange} l'incident (responsable du projet, propriétaire du service) et surveiller les journaux d'accès.
+
+:::
+
+:::
+
+## Bonnes pratiques {auto-animate=true .smaller}
+
+**Format des commits**
 
 ::: {layout="[40,60]"}
 
@@ -38,25 +108,47 @@ __Format des commits__
     - Le lot de modifications doit "faire sens"
 - [**Messages**]{.orange}
     - Courts et informatifs (comme un titre de mail)
-    - Décrire [**le pourquoi plutôt que le comment**]{.orange} dans le texte
+    - Décrire [**le pourquoi plutôt que le comment**]{.orange}
 
-![Pour aller plus loin : [Rédiger des commits conventionnels](https://www.conventionalcommits.org)](/static/titre-commit.png){fig-align="right" height=475}
+![Pour aller plus loin : [Rédiger des commits conventionnels](https://www.conventionalcommits.org)](/static/titre-commit.png){fig-align="right" style="width:100%;height:auto;"}
 
 :::
 
-## Outils pour le travail collaboratif
+## Outils pour le travail collaboratif {.smaller}
 
-- L'éco-système `Git` [**facilite** le travail collaboratif]{.blue2}
-    - `Git` {{< fa brands git-alt >}} : modèle des [__branches__]{.orange}
-    - `GitHub` {{< fa brands github >}} / `GitLab` {{< fa brands gitlab >}} : [**Issues**, **Pull Requests**, **Forks**]{.orange}
+- L'éco-système `Git` [**facilite le travail collaboratif**]{.orange}
+    - `Git` {{< fa brands git-alt >}} : modèle des [**branches**]{.blue2}
+    - `GitHub` {{< fa brands github >}} / `GitLab` {{< fa brands gitlab >}} : [**Issues**, **Pull Requests**, **Forks**]{.blue2}
 
-## Le modèle des branches
+- Ces outils ne remplacent pas une bonne [**communication**]{.orange} et des [**règles de gouvernance**]{.orange}
+
+## Éviter les conflits d'historique {.smaller}
+
+- L'apparition de [**conflits d'historiques**]{.orange} est inhérente au travail collaboratif avec Git.
+
+. . .
+
+![](/static/divergence-local-remote.png){fig-align="center" width="55%"}
+
+- Quelques [**règles simples**]{.orange} permettent de limiter leur apparition : 
+    - [**git pull**]{.blue2} : toujours en commençant une session de travail
+    - [**Travailler sur des parties séparées**]{.blue2} du projet quand c'est possible
+    - [**Utiliser des branches**]{.blue2} pour isoler les développements en cours
+
+. . .
+
+::: {.callout-tip}
+
+Procédure détaillée de résolution de divergence et de conflits : [chapitre `Git`](/chapters/git.qmd#divergence-local-distant)
+:::
+
+## Le modèle des branches {.smaller}
 
 ::: {layout="[[-1], [1], [-1]]"}
-![Source : [lutece.paris.fr](https://lutece.paris.fr/support/jsp/site/Portal.jsp?page=wiki&view=page&page_name=git&language=fr)](/static/branches.png){fig-align="center" height=350}
+![Source : [Wavemaker Docs](https://docs.wavemaker.com/learn/)](/static/branches.png){fig-align="center" height=350}
 :::
 
-## Les outils de contribution
+## Les outils de contribution {.smaller}
 
 - [***Issue***]{.orange} : soumettre un [**problème**]{.blue2} ou une [**suggestion**]{.blue2} aux développeurs d'un projet
 
@@ -65,22 +157,10 @@ __Format des commits__
 - [***Fork***]{.orange} : faire la [**copie**]{.blue2} d'un projet existant dans son espace personnel
     - Indispensable pour faire une *pull request* à un dépôt sur lequel on n'a pas les droits
 
-## Une organisation courante : le *GitHub flow*
+- [***CONTRIBUTING.md***]{.orange} : lire les [**règles de contribution**]{.blue2} du projet avant de proposer une modification
 
-![Diagramme du workflow GitHub Flow : branche, commits, pull request, review, merge](/static/ghflow.png)
+## Une organisation courante : le *GitHub flow* {.smaller}
+
+![](/static/ghflow.png)
 
 Description plus détaillée : [ici](https://docs.github.com/en/get-started/quickstart/github-flow)
-
-## Éviter les conflits en pratique
-
-- [**`pull` régulièrement**]{.orange} : toujours en commençant une session de travail
-- [**Travailler sur des parties séparées**]{.orange} du projet quand c'est possible
-- [**Utiliser des branches**]{.orange} pour isoler les développements en cours
-- [**Lire attentivement les messages de Git**]{.orange} : ils indiquent souvent la solution
-
-. . .
-
-::: {.callout-tip}
-
-Procédure détaillée de résolution de divergence et de conflits : [chapitre `Git`](/chapters/git.qmd#divergence-local-distant)
-:::
