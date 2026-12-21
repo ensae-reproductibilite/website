@@ -767,13 +767,14 @@ Nathan Randriamanana
 <section id="principes-généraux" class="slide level2 smaller">
 <h2>Principes généraux</h2>
 <ul>
-<li class="fragment"><p>Adopter les <span class="orange"><strong>standards communautaires</strong></span></p></li>
+<li class="fragment"><p>Adopter les <span class="orange"><strong>standards de qualité du code</strong></span></p></li>
 <li class="fragment"><p>Utiliser des <span class="orange"><strong>fonctions</strong></span></p></li>
 <li class="fragment"><p><span class="orange"><strong>(Auto-)documenter</strong></span> son code</p></li>
+<li class="fragment"><p>Appliquer des <span class="orange"><strong>tests</strong></span> et des <span class="orange"><strong>contrôles</strong></span></p></li>
 </ul>
 </section>
-<section id="standards-communautaires" class="slide level2 smaller">
-<h2><span class="emoji" data-emoji="one">1️⃣</span> Standards communautaires</h2>
+<section id="standards-de-qualité-du-code" class="slide level2 smaller">
+<h2><span class="emoji" data-emoji="one">1️⃣</span> Standards de qualité du code</h2>
 <blockquote>
 <p><em>“Good coding style is like correct punctuation: you can manage without it, butitsuremakesthingseasiertoread”</em></p>
 <p><a href="https://style.tidyverse.org/">Tidyverse Style Guide (R)</a></p>
@@ -786,19 +787,20 @@ Nathan Randriamanana
 <li class="fragment">La <span class="orange"><strong>cohérence intra-projet</strong></span> doit toujours primer</li>
 </ul>
 </section>
-<section id="standards-communautaires---outils" class="slide level2 smaller">
-<h2><span class="emoji" data-emoji="one">1️⃣</span> Standards communautaires - Outils</h2>
+<section id="standards-de-qualité-du-code---outils" class="slide level2 smaller">
+<h2><span class="emoji" data-emoji="one">1️⃣</span> Standards de qualité du code - Outils</h2>
 <ul>
 <li class="fragment"><span class="blue2"><strong>Linters</strong></span> : diagnostic de qualité du code
 <ul>
+<li class="fragment"><a href="https://docs.astral.sh/ruff/"><strong>Ruff</strong></a></li>
 <li class="fragment"><a href="https://github.com/PyCQA/pylint">Pylint</a></li>
 </ul></li>
 <li class="fragment"><span class="blue2"><strong>Formatters</strong></span> : application automatique des standards
 <ul>
-<li class="fragment"><a href="https://github.com/psf/black">Black</a></li>
+<li class="fragment"><a href="https://docs.astral.sh/ruff/formatter/"><strong>Ruff</strong> <code>format</code></a></li>
+<li class="fragment"><a href="https://github.com/psf/black">Black</a> . . .</li>
 </ul></li>
 </ul>
-<div class="fragment">
 <div class="callout callout-tip callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -818,7 +820,6 @@ Nathan Randriamanana
 <li class="fragment">fonctions mal utilisées, arguments mal spécifiés, structure du code incohérente, code insuffisamment documenté…</li>
 </ul></li>
 </ul>
-</div>
 </div>
 </div>
 </div>
@@ -884,6 +885,52 @@ Nathan Randriamanana
 <li class="fragment"><span class="orange"><strong>Minimum</strong></span> 🚦 : décrire ce que le code fait au début du script</li>
 <li class="fragment"><span class="orange"><strong>Bien</strong></span> 👍 : commenter les parties “délicates” du code</li>
 <li class="fragment"><span class="orange"><strong>Idéal</strong></span> 💪 : documenter ses fonctions avec des <em>docstrings</em></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="tests-et-contrôles-de-validité" class="slide level2 smaller">
+<h2><span class="emoji" data-emoji="four">4️⃣</span> Tests et contrôles de validité</h2>
+<ul>
+<li class="fragment"><p>Des contrôles <span class="orange"><strong>automatisés</strong></span>, exécutés à chaque modification</p></li>
+<li class="fragment"><p>Trois familles <span class="orange"><strong>complémentaires</strong></span> :</p>
+<ul>
+<li class="fragment"><span class="blue2"><strong>Tests</strong></span> : le code produit-il le bon résultat ?</li>
+<li class="fragment"><span class="blue2"><strong>Type checking</strong></span> : les types sont-ils cohérents ?</li>
+<li class="fragment"><span class="blue2"><strong>Linting / formatage</strong></span> : la forme est-elle conforme ?</li>
+</ul></li>
+</ul>
+</section>
+<section id="tests-et-contrôles---outils" class="slide level2 smaller">
+<h2><span class="emoji" data-emoji="four">4️⃣</span> Tests et contrôles - Outils</h2>
+<ul>
+<li class="fragment"><span class="blue2"><strong>Tests unitaires et d’intégration</strong></span>
+<ul>
+<li class="fragment"><a href="https://docs.pytest.org/"><strong>pytest</strong></a> : syntaxe minimaliste, rapport d’erreur lisible</li>
+<li class="fragment"><code>pytest</code> dans le terminal</li>
+</ul></li>
+<li class="fragment"><span class="blue2"><strong>Vérification statique des types</strong></span>
+<ul>
+<li class="fragment"><a href="https://github.com/astral-sh/ty"><strong>ty</strong></a> (Astral), <a href="https://mypy.readthedocs.io/">mypy</a></li>
+<li class="fragment">Exploite les <em>type hints</em>, sans exécuter le code</li>
+</ul></li>
+</ul>
+<div class="fragment">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Note</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li class="fragment"><strong>Tests</strong> : vérifient le <strong>comportement</strong> sur des cas précis</li>
+<li class="fragment"><strong>Type checking</strong> : vérifie des propriétés <strong>générales</strong>, sans exécution</li>
+<li class="fragment">Les deux se <strong>combinent</strong>, ne se remplacent pas</li>
 </ul>
 </div>
 </div>

@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-f9b704015df446fd92953412c1fbf7cf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-cb9bb6cdf556a12186ecc903766c0bae.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-f9b704015df446fd92953412c1fbf7cf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-9a6a4371f5d8c7903aa5cc06b7aa3dd8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-b8d1a89c8b6099b69319d0772f39acfd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-9a6a4371f5d8c7903aa5cc06b7aa3dd8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/line-highlight-1.0.0/line-highlight.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-1.2.0/all.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-1.2.0/latex-fontsize.css" rel="stylesheet">
@@ -693,47 +693,76 @@ Note&nbsp;1: YAML n’est pas le premier langage déclaratif rencontré dans ce 
 <h2 class="anchored" data-anchor-id="utilisation-programmatique">Utilisation programmatique</h2>
 <p>Comme on l’a vu, le langage <code>YAML</code> est pensé avant tout pour être écrit et lu par des humains. Cela dit, on peut vouloir parfois générer par exemple de nombreux fichiers <code>YAML</code> à partir d’un même template, ou bien récupérer de manière automatisée des informations dans un fichier de configuration <code>YAML</code>. De la même manière qu’un fichier <code>JSON</code> par exemple, il est tout à fait possible d’interagir avec un fichier <code>YAML</code> de manière programmatique.</p>
 <p>En <code>Python</code>, le <em>package</em> de référence pour manipuler du <code>YAML</code> est <a href="https://pypi.org/project/PyYAML/">PyYAML</a>. Quelques commandes de base suffisent pour commencer.</p>
-<div id="e873976e" class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" data-source-line-numbers="nil" data-code-line-numbers="nil"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-code-line-numbers=""><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> yaml</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Le fichier de déploiement <code>Kubernetes</code> utilisé tout au long de ce tutoriel est supposé écrit dans un fichier <code>api-deployment.yaml</code>. En voici le contenu (les clés apparaissent dans l’ordre alphabétique, <code>yaml.dump</code> les triant par défaut lors de l’écriture du fichier — nous reviendrons sur ce point) :</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>api-deployment.yaml</strong></pre>
 </div>
-<p>Le fichier de déploiement <code>Kubernetes</code> utilisé tout au long de ce tutoriel est supposé écrit dans un fichier <code>api-deployment.yaml</code>. Son import et la récupération de quelques informations illustrent la syntaxe de base.</p>
-<p>La syntaxe pour importer le contenu d’un fichier <code>YAML</code> est semblable à celle pour n’importe quel fichier. On utilise la fonction <code>safe_load</code> du <em>package</em> <code>PyYAML</code>.</p>
-<div id="44f67f2a" class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" data-source-line-numbers="nil" data-code-line-numbers="nil"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"api-deployment.yaml"</span>, <span class="st">"r"</span>) <span class="im">as</span> file_in:</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    manifest <span class="op">=</span> yaml.safe_load(file_in)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="api-deployment.yaml" data-code-line-numbers=""><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">apiVersion</span><span class="kw">:</span><span class="at"> v1</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">kind</span><span class="kw">:</span><span class="at"> Pod</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">metadata</span><span class="kw">:</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">name</span><span class="kw">:</span><span class="at"> my-api-pod</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">spec</span><span class="kw">:</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">containers</span><span class="kw">:</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">env</span><span class="kw">:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> MODEL</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">value</span><span class="kw">:</span><span class="at"> deepseek-ai/DeepSeek-R1</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> DEBUG</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">value</span><span class="kw">:</span><span class="at"> </span><span class="st">'true'</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">image</span><span class="kw">:</span><span class="at"> my_dh_account/my_fast_api:0.0.1</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">name</span><span class="kw">:</span><span class="at"> api</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ports</span><span class="kw">:</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">containerPort</span><span class="kw">:</span><span class="at"> </span><span class="dv">8000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+<p>Son import et la récupération de quelques informations illustrent la syntaxe de base. La syntaxe pour importer le contenu d’un fichier <code>YAML</code> est semblable à celle pour n’importe quel fichier. On utilise la fonction <code>safe_load</code> du <em>package</em> <code>PyYAML</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-code-line-numbers=""><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">"api-deployment.yaml"</span>, <span class="st">"r"</span>) <span class="im">as</span> file_in:</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    manifest <span class="op">=</span> yaml.safe_load(file_in)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre data-code-line-numbers=""><code>{'apiVersion': 'v1', 'kind': 'Pod', 'metadata': {'name': 'my-api-pod'}, 'spec': {'containers': [{'env': [{'name': 'MODEL', 'value': 'deepseek-ai/DeepSeek-R1'}, {'name': 'DEBUG', 'value': 'true'}], 'image': 'my_dh_account/my_fast_api:0.0.1', 'name': 'api', 'ports': [{'containerPort': 8000}]}]}}</code></pre>
 <p>Le contenu est chargé en <code>Python</code> sous la forme d’un dictionnaire, qui est la manière naturelle en <code>Python</code> de représenter de l’information hiérarchique. À partir de là, le contenu du fichier <code>YAML</code> se requête comme n’importe quel dictionnaire <code>Python</code>. L’exemple ci-dessous récupère le nom du modèle déployé.</p>
-<div id="b9e1757a" class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" data-source-line-numbers="nil" data-code-line-numbers="nil"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  manifest</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"spec"</span>)</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"containers"</span>)[<span class="dv">0</span>]</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"env"</span>)[<span class="dv">0</span>]</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"value"</span>)</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># ou en version plus succincte:</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co"># print(manifest["spec"]["containers"][0]["env"][0]["value"])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-code-line-numbers=""><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  manifest</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"spec"</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"containers"</span>)[<span class="dv">0</span>]</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"env"</span>)[<span class="dv">0</span>]</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  .get(<span class="st">"value"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># ou en version plus succincte:</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="co"># print(manifest["spec"]["containers"][0]["env"][0]["value"])</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre data-code-line-numbers=""><code>deepseek-ai/DeepSeek-R1</code></pre>
 <p>Le chemin dans le dictionnaire reflète les différents objets qui structurent un fichier <code>YAML</code>. Les clés (“spec”, “containers”) correspondent aux dictionnaires en <code>YAML</code>, et les index numériques (“0” ici) correspondent à la sélection d’un élément par position dans une liste. Ici, on récupère la spécification du premier conteneur — et le seul en l’occurrence, mais le <code>Pod</code> pourrait héberger plusieurs conteneurs — et, pour ce conteneur, on récupère la première variable d’environnement (<code>MODEL</code>) dont on extrait la valeur (le nom du modèle).</p>
 <p>La modification d’une information du fichier <code>YAML</code> et l’export d’un manifeste actualisé suivent le même principe. L’exemple change la valeur de la variable d’environnement <code>DEBUG</code> de <code>"true"</code> à <code>"false"</code>. Comme <code>Kubernetes</code> attend une chaîne de caractères, le code utilise des <strong>chaînes</strong> <code>Python</code> et non des booléens — affecter le booléen <code>False</code> produirait <code>value: false</code> (booléen <code>YAML</code>) dans le fichier exporté, ce qui serait refusé par <code>Kubernetes</code>. La modification s’effectue sur le dictionnaire en <code>Python</code>, puis le dictionnaire est exporté au format <code>YAML</code>.</p>
-<div id="2922be17" class="cell" data-execution_count="5">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" data-source-line-numbers="nil" data-code-line-numbers="nil"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérification du contenu actuel</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>])</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Modification du contenu : on utilise une chaîne, pas un booléen</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>][<span class="st">"value"</span>] <span class="op">=</span> <span class="st">"false"</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-code-line-numbers=""><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérification du contenu actuel</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>])</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Modification du contenu : on utilise une chaîne, pas un booléen</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>][<span class="st">"value"</span>] <span class="op">=</span> <span class="st">"false"</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(manifest[<span class="st">"spec"</span>][<span class="st">"containers"</span>][<span class="dv">0</span>][<span class="st">"env"</span>][<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre data-code-line-numbers=""><code>{'name': 'DEBUG', 'value': 'true'}
+{'name': 'DEBUG', 'value': 'false'}</code></pre>
 <p>L’opération a fonctionné sur l’objet en mémoire dans <code>Python</code>. Le dictionnaire est finalement exporté au format <code>YAML</code>. Par défaut, <code>yaml.dump</code> <strong>trie les clés par ordre alphabétique</strong> : l’ordre des clés dans le fichier exporté peut donc différer de l’original. L’option <code>sort_keys=False</code> conserve l’ordre d’insertion.</p>
-<div id="e987c3d5" class="cell" data-execution_count="6">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" data-source-line-numbers="nil" data-code-line-numbers="nil"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">'api-deployment-modifie.yaml'</span>, <span class="st">'w'</span>) <span class="im">as</span> file_out:</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    yaml.dump(manifest, file_out, sort_keys<span class="op">=</span><span class="va">False</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérification</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">open</span>(<span class="st">"api-deployment-modifie.yaml"</span>, <span class="st">"r"</span>).read())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-code-line-numbers=""><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> <span class="bu">open</span>(<span class="st">'api-deployment-modifie.yaml'</span>, <span class="st">'w'</span>) <span class="im">as</span> file_out:</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    yaml.dump(manifest, file_out, sort_keys<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Vérification</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">open</span>(<span class="st">"api-deployment-modifie.yaml"</span>, <span class="st">"r"</span>).read())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre data-code-line-numbers=""><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: my-api-pod
+spec:
+  containers:
+  - env:
+    - name: MODEL
+      value: deepseek-ai/DeepSeek-R1
+    - name: DEBUG
+      value: 'false'
+    image: my_dh_account/my_fast_api:0.0.1
+    name: api
+    ports:
+    - containerPort: 8000</code></pre>
 <p>Le manifeste exporté a bien été modifié comme attendu.</p>
 </section>
 <section id="conclusion" class="level2">
