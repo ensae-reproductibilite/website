@@ -13,11 +13,25 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 </summary>
 
 
+
 {{< slides portabilité >}}
 
 </details>
 
 :::: {.content-visible when-profile="fr"}
+
+::: {.callout-note title="Dans ce chapitre"}
+**Objectifs**
+
+- comprendre pourquoi un projet qui marche sur sa machine ne marche pas forcément ailleurs ;
+- isoler les dépendances `Python` d'un projet dans un environnement virtuel (`venv` ou `conda`) ;
+- comprendre ce qu'est un conteneur et en quoi il diffère d'une machine virtuelle ;
+- construire, lancer et partager une image `Docker` à partir d'un `Dockerfile`.
+
+**Prérequis** : savoir utiliser un terminal ([Linux 101](/chapters/linux101.qmd)) et avoir structuré son projet avec un fichier de dépendances ([Structure des projets](/chapters/projects-architecture.qmd)).
+
+**Mise en pratique** : la [partie 3 de l'application](/chapters/application.qmd#partie3) (environnement virtuel, script d'initialisation, conteneurisation avec `Docker`).
+:::
 
 # Introduction : la notion de portabilité
 
@@ -678,6 +692,13 @@ Développer dans des environnements virtuels est une bonne pratique, car cela ac
 
 La technologie des conteneurs permet de répondre à ces différents problèmes.
 
+::: {.callout-tip title="À retenir"}
+- Un environnement virtuel isole, pour chaque projet, une version de `Python` et ses _packages_ : les projets n'entrent plus en conflit entre eux.
+- `venv` (avec `pip`) est l'outil standard et le plus simple ; `conda` gère aussi les _packages_ et résout les conflits de versions de manière plus poussée. Le choix est pragmatique, et dans un conteneur `venv` suffit.
+- Les dépendances sont figées dans un fichier versionné (`requirements.txt` ou `environment.yml`) qui permet de recréer l'environnement ailleurs.
+- Un environnement virtuel ne gère ni les librairies système ni les autres langages : c'est le rôle des conteneurs.
+:::
+
 # Les conteneurs 🐋
 
 ![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)
@@ -751,6 +772,13 @@ Le second correspond à la version vivante du premier.
 ## Mettre à disposition son image `Docker`
 
 Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `Github` ou `Gitlab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.html), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
+:::
+
+::: {.callout-tip title="À retenir"}
+- Un conteneur empaquette l'application et tout son environnement (librairies système, _packages_, configuration) mais s'appuie sur le système d'exploitation de la machine hôte : il est bien plus léger qu'une machine virtuelle.
+- `Docker` est l'implémentation standard des conteneurs.
+- Une **image** se construit (_build_) à partir d'un `Dockerfile`, se lance (_run_) sous forme de **conteneur**, et se partage (_push_ / _pull_) via un dépôt d'images comme `DockerHub`.
+- L'image est la recette figée, le conteneur en est une instance qui tourne.
 :::
 
 # `Docker` en pratique: un exemple
@@ -1081,6 +1109,13 @@ Une seconde aide-mémoire pour les principales commandes `Linux` est disponible 
 | `docker run -it <tag>` | Lancer l'instance docker identifiée par `<tag>`  |
 | `docker images` | Lister les images disponibles sur la machine et quelques-unes de leurs propriétés (tags, volume, etc.) |
 | `docker system prune` | Faire un peu de ménage dans ses images `Docker` (bien réfléchir avant de faire tourner cette commande) |
+
+::: {.callout-tip title="À retenir"}
+- Un `Dockerfile` part d'une image de base (`FROM`) et y ajoute des couches : installation de `Python` et des dépendances (`RUN`), copie du code (`COPY`), commande de lancement (`CMD`).
+- Chaque instruction crée une couche que `Docker` met en cache : on place en fin de `Dockerfile` ce qui change le plus souvent. C'est pourquoi on copie et installe le `requirements.txt` avant de copier le reste du code.
+- `docker build` construit l'image, `docker run` lance un conteneur (avec `-p` pour rendre un port accessible depuis la machine hôte).
+- `docker push` publie l'image sur un dépôt, `docker pull` la récupère sur une autre machine.
+:::
 
 ::::
 
