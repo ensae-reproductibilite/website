@@ -105,12 +105,14 @@ Fichiers : `chapters/git.qmd`, `slides/sections/git.qmd` et `en/` (slides EN exi
 
 Fichiers : `chapters/yaml101.qmd`, `slides/sections/yaml101.qmd` et `en/`.
 
-- [ ] **#34** **[P0]** `:89` URLs jsonformatter avec backticks (les slides ont les bonnes URLs).
-- [ ] **#35** **[P0]** `:169` « GitHub Actions repose sur la spécification Mustache » : faux, à retirer.
-- [ ] **#36** **[P0]** Manifeste K8s sans `apiVersion` et `value: true` invalide (env attend une chaîne) : chapitre `:75-85,151-165` et slides `:40-51,95-110`. Corriger les deux, expliquer le typage YAML ; `:255` écrit `False`, que `yaml.dump` sérialise en booléen.
-- [ ] **#37** **[P1]** Le lien `yamllint.com` dans les slides est l'outil en ligne : nommer aussi le paquet `yamllint`. Ajouter les pièges YAML 1.1 (`yes`/`no`/`on`, « problème de la Norvège »), les ancres, et la validation avant application (`kubeconform`, `kubectl apply --dry-run`), surtout pour du YAML généré.
-- [ ] **#38** **[P2]** `:10` `eval: true` alors que la règle du projet est `eval: false` (le rendu écrit `api-deployment.yaml` dans le dépôt) ; `yaml.dump` trie les clés par défaut.
-- [ ] **#39** **[P2]** Typos : `:137` « un certains nombres », `:225` « tout a long » ; slides `:60` « prône » (→ sujet aux erreurs), `:15` indentation à un espace vs « 2 espaces » sur la slide suivante.
+- [x] **#34** **[P0]** `:89` URLs jsonformatter avec backticks (les slides ont les bonnes URLs). Fait : URLs corrigées en `https://jsonformatter.org/yaml-to-json` et `https://jsonformatter.org/json-to-yaml` (backticks retirés des URLs).
+- [x] **#35** **[P0]** `:169` « GitHub Actions repose sur la spécification Mustache » : faux, à retirer. Fait : référence Mustache supprimée, phrase simplifiée.
+- [x] **#36** **[P0]** Manifeste K8s sans `apiVersion` et `value: true` invalide (env attend une chaîne) : chapitre `:75-85,151-165` et slides `:40-51,95-110`. Fait : `apiVersion: v1` ajouté à tous les manifestes (chapitre et slides, y compris la comparaison YAML/JSON et le bloc Python) ; `value: true` → `value: "true"` (chaîne) partout ; explication du typage YAML ajoutée (guillemets pour forcer une chaîne, `Kubernetes` attend une string pour `env`) ; dans le bloc Python, `False` → `"false"` avec explication (booléen Python produirait un booléen YAML refusé par K8s).
+- [x] **#37** **[P1]** Le lien `yamllint.com` dans les slides est l'outil en ligne : nommer aussi le paquet `yamllint`. Fait : slides et chapitre mentionnent désormais le paquet [`yamllint`](https://yamllint.readthedocs.io/) et l'outil en ligne. Ajouté dans le chapitre (callout validation) : section « Pièges du typage implicite (YAML 1.1) » (`yes`/`no`/`on`/`off` → booléens, « problème de la Norvège », `null`/`~`), section « Ancres et alias » (`&`, `*`, `<<:`), section « Valider avant d'appliquer » (`kubeconform`, `kubectl apply --dry-run=client`, `kubectl diff`).
+- [x] **#38** **[P2]** `:10` `eval: true` alors que la règle du projet est `eval: false` (le rendu écrit `api-deployment.yaml` dans le dépôt) ; `yaml.dump` trie les clés par défaut. Fait : `eval: false` dans le frontmatter ; note ajoutée sur le tri alphabétique des clés par `yaml.dump` et l'option `sort_keys=False`.
+- [x] **#39** **[P2]** Typos : `:137` « un certains nombres », `:225` « tout a long » ; slides `:60` « prône » (→ sujet aux erreurs), `:15` indentation à un espace vs « 2 espaces » sur la slide suivante. Fait : « un certain nombre », « tout au long », « Plus sujet aux erreurs », indentation corrigée à 2 espaces dans le bloc YAML des slides.
+
+**Synchronisation chapitre / slides** : les grands messages sont alignés (définition YAML, YAML vs JSON, caractéristiques, validation, GitOps, même manifeste K8s corrigé). Différences assumées : le chapitre a une section « Utilisation programmatique » (PyYAML) absente des slides, et un callout validation beaucoup plus détaillé (YAML 1.1, ancres, kubeconform) ; les slides séparent « Pourquoi YAML » et « GitOps » en deux slides là où le chapitre fusionne. Traduction EN reportée (règle commune).
 
 ---
 
