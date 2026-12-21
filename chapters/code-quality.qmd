@@ -126,7 +126,7 @@ Voici quelques exemples de problèmes que peuvent rencontrer les `linters` :
 
 La plupart des logiciels de développement embarquent des fonctionnalités de diagnostic (voire de suggestion de correctif). Il faut parfois les paramétrer dans les options (ils sont désactivés pour ne pas effrayer l'utilisateur avec des croix rouges partout). Néanmoins, si on n'a pas appliqué les correctifs au fil de l'eau la masse des modifications à mettre en œuvre peut être effrayante.
 
-En `Python`, le _linter_ de référence aujourd'hui est [`Ruff`](https://docs.astral.sh/ruff/). Extrêmement rapide (écrit en Rust), il remplace avantageusement les anciens outils comme [`Pylint`](https://pylint.readthedocs.io/en/latest/) ou [`Flake8`](https://flake8.pycqa.org/en/latest/) que l'on rencontre encore dans de nombreux projets existants. Dans ce cours, nous utilisons `Ruff`. On l'installe dans le projet, puis on l'exécute sur un script. Prenons un fichier `monscript.py` contenant deux erreurs classiques : un import inutilisé et une variable non définie.
+En `Python`, le _linter_ de référence aujourd'hui est [`Ruff`](https://docs.astral.sh/ruff/). Extrêmement rapide (écrit en Rust), il remplace avantageusement les anciens outils comme [`Pylint`](https://pylint.readthedocs.io/en/latest/) ou [`Flake8`](https://flake8.pycqa.org/en/latest/) que l'on rencontre encore dans de nombreux projets existants. Dans ce cours, nous utilisons `Ruff`. Prenons un fichier `monscript.py` contenant deux erreurs classiques : un import inutilisé et une variable non définie.
 
 ```python
 import os
@@ -135,8 +135,7 @@ print(message)
 ```
 
 ```{.bash filename="terminal"}
-# uv add ruff
-uv run ruff check monscript.py  # pour un fichier
+ruff check monscript.py  # pour un fichier
 ```
 
 ```{.bash}
@@ -169,7 +168,7 @@ Found 2 errors.
 `Ruff` indique la règle enfreinte (`F401`, `F821`), la ligne concernée et parfois une suggestion de correction. Les erreurs précédées de `[*]` sont corrigeables automatiquement avec `--fix` :
 
 ```{.bash filename="terminal"}
-uv run ruff check --fix monscript.py
+ruff check --fix monscript.py
 ```
 
 ```{.bash}
@@ -182,7 +181,7 @@ F821 Undefined name `message`
 Found 2 errors (1 fixed, 1 remaining).
 ```
 
-L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas deviner ce que vaut `message` : cette erreur-là doit être corrigée à la main. Sur un fichier sans erreur, la commande affiche simplement `All checks passed!`. On peut également analyser tout un dossier : `uv run ruff check src`.
+L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas deviner ce que vaut `message` : cette erreur-là doit être corrigée à la main. Sur un fichier sans erreur, la commande affiche simplement `All checks passed!`. On peut également analyser tout un dossier : `ruff check src`.
 
 :::: {.callout-tip collapse="true"}
 `Ruff` est configurable via le fichier `pyproject.toml` (section `[tool.ruff]`), ce qui permet de définir les règles à activer ou ignorer au niveau du projet. C'est l'approche que nous privilégions dans le fil rouge.
@@ -197,7 +196,7 @@ Le _formatter_ modifie directement le code. On peut faire un parallèle avec le 
 Historiquement, le _formatter_ le plus utilisé était [`Black`](https://black.readthedocs.io/en/stable/), qui impose un style unique et opinionated. Aujourd'hui, [`Ruff`](https://docs.astral.sh/ruff/) fait à la fois office de _linter_ et de _formatter_ (`ruff format`, compatible avec le style Black). C'est l'outil que nous recommandons dans ce cours :
 
 ```{.bash filename="terminal"}
-uv run ruff format monscript.py  # formater un fichier
+ruff format monscript.py  # formater un fichier
 ```
 
 ```{.bash}
@@ -218,7 +217,7 @@ def calcul_moyenne(nombres: list[float]) -> float:
     return sum(nombres) / len(nombres)
 ```
 
-On peut également formater tout un dossier : `uv run ruff format src`.
+On peut également formater tout un dossier : `ruff format src`.
 
 :::: {.callout-note collapse="true"}
 Pour signaler sur `GitHub` la qualité d'un projet utilisant `Ruff`, il est possible d'ajouter un badge dans le `README` :
@@ -279,7 +278,7 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 
 En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Structure de code](/chapters/projects-architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
 
-[^env-projet]: Nous présenterons dans ces chapitres l'approche devenue standard : un fichier `pyproject.toml` déclarant les dépendances du projet, géré avec `uv` (installation par `uv add`, environnement recréé à l'identique par `uv sync` grâce au fichier de verrouillage `uv.lock`). Le fichier `requirements.txt` figé par `pip freeze` se rencontre encore dans des projets existants, à titre historique.
+[^env-projet]: Nous présenterons dans ces chapitres les fichiers qui déclarent les dépendances du projet (`pyproject.toml`, `requirements.txt`) et, dans le chapitre [Portabilité](/chapters/portability.qmd), les outils qui gèrent l'environnement d'exécution — plutôt que d'installer les packages à la main dans le script.
 
 Les scripts trop longs ne sont pas une bonne pratique. Il est préférable de diviser l'ensemble des scripts exécutant une chaîne de production en modules, c'est-à-dire en petites unités cohérentes. Les fonctions sont un outil privilégié pour cela (en plus de limiter la redondance, et d'être un outil privilégié pour documenter un code).
 
@@ -572,8 +571,7 @@ testpaths = ["tests"]
 Le lancement des tests se fait dans le terminal :
 
 ```{.bash filename="terminal"}
-# uv add --dev pytest
-uv run pytest
+pytest
 ```
 
 ```{.bash}
@@ -619,7 +617,7 @@ Les tests constituent également une **documentation exécutable** : ils montren
 
 ## La vérification de types avec `ty`
 
-Nous avons vu dans le [principe 3](#principe-3-autodocumenter-son-code) que les _type hints_ documentent le code. Des outils comme [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff` et `uv`) ou [`mypy`](https://mypy.readthedocs.io/) exploitent ces annotations pour **vérifier statiquement** la cohérence du code, **sans l'exécuter** :
+Nous avons vu dans le [principe 3](#principe-3-autodocumenter-son-code) que les _type hints_ documentent le code. Des outils comme [`ty`](https://github.com/astral-sh/ty) (développé par Astral, l'équipe derrière `Ruff`) ou [`mypy`](https://mypy.readthedocs.io/) exploitent ces annotations pour **vérifier statiquement** la cohérence du code, **sans l'exécuter** :
 
 ```{.python filename="monscript.py"}
 def calcul_moyenne(nombres: list[float]) -> float:
@@ -634,8 +632,7 @@ Sans exécuter le code, le vérificateur signale que l'argument fourni n'est pas
 Le lancement du contrôle des types se fait via le terminal : 
 
 ```{.bash filename="terminal"}
-# uv add ty
-uv run ty check
+ty check
 ```
 
 ```{.bash}
