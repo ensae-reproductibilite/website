@@ -85,8 +85,7 @@ En pratique, travailler uniquement en local n'est pas très intéressant. Pour p
 En général, on va donc initialiser le projet dans l'autre sens :
 
 - créer un nouveau projet sur GitHub
-- générer un [jeton d'accès](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token) (*personal access token*)
-- cloner le projet en local via la méthode HTTPS : `git clone https://github.com/<username>/<project_name>.git`
+- cloner le projet en local : `git clone https://github.com/<username>/<project_name>.git`
 
 Le projet cloné est un projet Git — il contient le dossier `.git` — synchronisé par défaut avec le répertoire distant. On peut le vérifier avec la commande `remote` de Git :
 
@@ -103,6 +102,44 @@ Le projet local est bien lié au répertoire distant sur GitHub, auquel Git donn
 
 - `git pull` : récupérer les changements (*fetch*) sur le *remote* et les appliquer au projet local
 - `git push` : envoyer les changements locaux sur le *remote*
+
+## Authentification
+
+Dans l'exemple précédent, le `git clone` a fonctionné sans problème car le dépôt [website](https://github.com/ensae-reproductibilite/website) est en *open-source*. N'importe qui peut ainsi cloner un dépôt ouvert sur GitHub, et le modifier à sa guise. En revanche, il est évident que des permissions d'écriture sur le dépôt sont nécessaires pour pouvoir `push` les changements effectués en local sur le dépôt distant. Et même en supposant que l'utilisateur qui désire `push` les changements a bien les permissions sur le dépôt associées à son compte GitHub, il faut malgré tout **authentifier** la demande : le serveur GitHub qui reçoit la requête de `push` n'a aucune moyen de savoir a priori que l'utilisateur qui l'émet -- depuis un autre serveur, par exemple sur un service du SSP Cloud -- est bien celui qui dispose du compte GitHub avec les permissions sur le dépôt.
+
+### HTTPS avec jeton d'accès personnel
+
+La méthode d'authentification favorisée dans ce cours est le **HTTPS avec jeton d'accès personnel** (*Personal Access Token*, PAT). Ce jeton est une chaîne de caractères générée par GitHub qui fait office de mot de passe : lors d'une opération authentifiée (`git push`, `git pull` sur un dépôt privé), Git demande le nom d'utilisateur GitHub et ce jeton.
+
+Pour créer un jeton, rendez-vous sur GitHub dans **Settings → Developer settings → Personal access tokens**. Deux types de jetons sont disponibles :
+
+- les **jetons classiques** (*classic*), qui accordent des permissions larges sur l'ensemble des dépôts du compte ;
+- les **jetons *scopés*** (*fine-grained*), qui peuvent être restreints à des dépôts spécifiques et à des permissions précises (lecture, écriture, etc.). **Ce type de jeton est recommandé** : en cas de compromission, les dégâts sont limités au périmètre défini.
+
+::: {.callout-warning}
+## L'authentification par mot de passe est dépréciée
+
+Depuis août 2021, GitHub a **supprimé l'authentification par mot de passe** pour les opérations Git en ligne de commande. Un mot de passe doit en effet être vu comme un "super jeton", qui donne accès à tous les droits du compte de l'utilisateur. Dans la plupart des requêtes `Git` du quotidien, il est pas du tout nécessaire d'avoir autant de droits. L'utilisation de jetons -- et en particulier de jetons *scopés* à certains dépôts ou droits précis -- permet de **limiter les risques en cas de fuite du jeton**. Par ailleurs, les jetons ont la propriété d'être **facilement révocables** en cas de fuite avérée, là où un changement de mot de passe est plus engageant.
+:::
+
+Pour éviter de ressaisir le jeton à chaque interaction avec le dépôt distant, Git s'appuie sur des **gestionnaires d'identifiants** (*credential helpers*) qui stockent les identifiants de manière sécurisée. Sur les services du SSP Cloud, cette configuration est généralement déjà en place si vous avez authentifié votre compte GitHub sur l'interface. Les commandes `push / pull` fonctionnent donc nativement avec les permissions associées au compte GitHub de l'utilisateur, mais **il est important de se rappeler qu'un échange de *token* a bien lieu de manière cachée pour que l'authentification de l'utilisateur soit possible**.
+
+### SSH : une alternative peu adaptée à ce cours
+
+Git permet également une authentification par clé **SSH** : une paire de clés publique/privée est générée localement, la clé publique étant enregistrée sur GitHub. Cette méthode dispense de saisir un jeton à chaque opération.
+
+Cependant, **nous ne la recommendons pas dans ce cours** car on travaille sur des conteneurs éphémères (services du SSP Cloud) détruits et recréés régulièrement. Une clé SSH générée dans un conteneur serait perdue à sa destruction, imposant de régénérer et ré-enregistrer la clé à chaque session. Le HTTPS avec jeton est plus adapté à ce contexte.
+
+### Configuration de l'auteur des commits
+
+Il est important de distinguer **l'authentification** (prouver son identité au serveur distant) de **l'attribution des commits** (signer ses contributions). Cette dernière se configure localement :
+
+```{.bash filename="terminal"}
+git config --global user.name "Votre Nom"
+git config --global user.email "votre.email@example.com"
+```
+
+Ces informations sont enregistrées dans chaque commit et visibles dans l'historique. Il est recommandé d'utiliser l'adresse email associée à votre compte GitHub pour que les commits soient correctement rattachés à votre profil.
 
 ## Implémentations
 
