@@ -44,6 +44,30 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 - Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
 - Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
 
+## Opening box of each chapter
+
+Every lecture chapter in `chapters/` (not the slides) opens with a box that tells the reader what the chapter covers before it starts. Use a collapsible tip callout, open by default so the reader can fold it, in both languages:
+
+```markdown
+::: {.callout-tip collapse="false" title="Dans ce chapitre"}
+**Objectifs**
+
+- ...
+
+**Prérequis** : ...
+
+**Mise en pratique** : ...
+:::
+```
+
+- **Objectifs / Objectives**: what the reader will be able to do at the end of the chapter, as a bullet list.
+- **Prérequis / Prerequisites**: the chapters or skills needed beforehand, with links to the chapters concerned.
+- **Mise en pratique / Hands-on practice**: the part of the [running example](chapters/application.qmd) where the chapter is applied, with a link to it.
+- The English box uses the title "In this chapter" and the headings "Objectives", "Prerequisites" and "Hands-on practice".
+- `linux101.qmd`, `git.qmd` and `yaml101.qmd` have no "Mise en pratique" entry, since no step of the running example is dedicated to them. They keep the "Objectifs" and "Prérequis" entries.
+- **Keep the box up to date.** Whenever you change a chapter, check that its box still matches the content: objectives added or removed, new prerequisites, a step of the running example renamed or moved. Update the box in both languages.
+- **The other way round too.** When a step or a part of the running example is added, renamed, moved or removed (`application.qmd`, `chapters/applications/_appliN.qmd`), check the "Mise en pratique" entry of every chapter that points to it, and update its link and description.
+
 # Various rules
 
 - "Bonnes pratiques" should be translated "Best practices" in english
