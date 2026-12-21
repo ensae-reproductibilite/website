@@ -291,7 +291,7 @@ Le deuxième front consiste à protéger le modèle lui-même contre les tentati
 
 Le dernier verrou vise à **protéger les utilisateurs finaux** contre les contenus toxiques, haineux, discriminatoires, illégaux ou dangereux générés en sortie (ou soumis en entrée). L'arbitrage dépend directement du niveau de risque de l'application:
 
-* **Des encodeurs Transformers aux modèles génératifs spécialisés:** Pour filtrer des insultes évidentes ou des catégories de toxicité classiques sur une application peu exposée, un petit classifieur Transformer (encodeur) suffit largement. En revanche, face à la **créativité des attaquants** (contournements subtils, implicites, scénarios complexes en plusieurs tours), des LLM ont été spécifiquement entraînés pour la sûreté et la modération, à l'image de la famille [QwenGuard](https://huggingface.co/collections/Qwen/qwen3guard). Ces modèles jouent le rôle de **LLM-as-a-Judge**[^llm_judge] en entrée comme en sortie (y compris token par token en streaming) afin d'évaluer finement le contexte sémantique de la conversation et d'interrompre la génération avant qu'un contenu dangereux ou illégal n'atteigne l'utilisateur.
+* **Des encodeurs Transformers aux modèles génératifs spécialisés:** Pour filtrer des insultes évidentes ou des catégories de toxicité classiques sur une application peu exposée, un petit classifieur Transformer (encodeur) suffit largement. En revanche, face à la **créativité des attaquants** (contournements subtils, implicites, scénarios complexes en plusieurs tours), des LLM ont été spécifiquement entraînés pour la sûreté et la modération, à l'image de la famille [Mistral Shield](https://huggingface.co/collections/mistralai/mistral-shield) ou [Qwen Guard](https://huggingface.co/collections/Qwen/qwen3guard). Ces modèles jouent le rôle de **LLM-as-a-Judge**[^llm_judge] en entrée comme en sortie (y compris token par token en streaming) afin d'évaluer finement le contexte sémantique de la conversation et d'interrompre la génération avant qu'un contenu dangereux ou illégal n'atteigne l'utilisateur.
 
 [^llm_judge]: Formalisé notamment dans l'article fondateur de Lianmin Zheng et al., [« Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena »](https://arxiv.org) (NeurIPS 2023), le paradigme **LLM-as-a-Judge** consiste à utiliser un modèle de langage (généraliste ou spécifiquement entraîné pour la sûreté et l'évaluation) afin de juger, classer ou modérer les entrées et sorties d'un autre modèle selon une grille de critères sémantiques complexes.
 
@@ -423,7 +423,7 @@ En conclusion : Si les outils et architectures présentés ici continueront d'é
 
 # Annexe : Fondements probabilistes de l'inférence
 
-Pour comprendre pourquoi le LLMOps exige des outils d'évaluation et d'observabilité radicalement différents du MLOps classique, il faut comparer la formulation mathématique de leur inférence.
+Sur le plan théorique, le Machine Learning supervisé et les LLM reposent sur un socle mathématique commun: modéliser des distributions de probabilité conditionnelles. Toutefois, la manière dont on exploite cette distribution au moment de l'inférence diffère sensiblement: comparer ces deux mécanismes permet de comprendre pourquoi le LLMOps doit adapter et enrichir les outils d'évaluation et d'observabilité du MLOps.
 
 ## 1. Stabilité des réponses: inférence déterministe vs probabiliste
 
