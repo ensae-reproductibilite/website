@@ -82,26 +82,27 @@ body.quarto-dark pre code.bash::before {
 /* Terminal theme: palette per color scheme */
 /* One set of rules (below) serves both schemes; only these variables change. */
 body.quarto-dark {
-  --term-bg: #000000;
-  --term-line: #447099;
-  --term-glow: 0 1px 12px rgba(68,112,153,.35);
-  --term-fg: #b8c0cc;
-  --term-accent: #7fd4a0;
-  --term-accent-soft: rgba(127,212,160,.08);
+  /* Dimmed CRT: blue-grey glass instead of pure black, amber phosphor instead of neon green,
+     no glow (halos blur the text). --term-phosphor keeps its name: it is the phosphor colour. */
+  --term-bg: #101216;
+  --term-line: #3d5a78;
+  --term-glow: none;
+  --term-fg: #b9bfc8;
+  --term-accent: #e0b062;
+  --term-accent-soft: rgba(224,176,98,.06);
   --term-prompt: #8fb3d9;
-  --term-dim: #5c6773;
-  --term-heading: #e6e9ee;
-  --term-h2: #dfe2e7;
-  --term-h3: #c9ced6;
-  --term-rule: #2c2c2c;
-  --term-border: #262626;
-  --term-bar: #141414;
-  --term-window-shadow: 0 4px 18px rgba(0,0,0,.35);
-  --term-glow-text: rgba(127,212,160,.25);
-  --term-glow-strong: rgba(127,212,160,.5);
-  --term-phosphor: #33ff66;
-  --term-phosphor-glow: rgba(51,255,102,.55);
-  --term-strong: #ffb547;
+  --term-dim: #6b7380;
+  --term-heading: #eef0f3;
+  --term-h2: #e4e7eb;
+  --term-h3: #cdd2d9;
+  --term-rule: #2a2e35;
+  --term-border: #2a2e35;
+  --term-bar: #1b1e24;
+  --term-window-shadow: 0 2px 10px rgba(0,0,0,.3);
+  --term-glow-text: transparent;
+  --term-glow-strong: transparent;
+  --term-phosphor: #e0b062;
+  --term-phosphor-glow: transparent;
 }
 
 body.quarto-light {
@@ -124,7 +125,6 @@ body.quarto-light {
   --term-glow-strong: transparent;
   --term-phosphor: #1d7a3a;
   --term-phosphor-glow: transparent;
-  --term-strong: #9c4a12;
 }
 
 /* Terminal theme: old-school terminal navbar */
@@ -282,13 +282,25 @@ body:is(.quarto-light, .quarto-dark) .navbar .navbar-nav > .nav-item > a.nav-lin
 }
 
 /* Terminal theme: terminal-style headings */
-body:is(.quarto-light, .quarto-dark) #quarto-content main h1,
-body:is(.quarto-light, .quarto-dark) #quarto-content main h2,
-body:is(.quarto-light, .quarto-dark) #quarto-content main h3,
+/* Only the page title is monospace: headings inside the content use the body font,
+   which reads faster when scanning a long page */
 body:is(.quarto-light, .quarto-dark) .quarto-title h1.title {
   font-family: "JetBrains Mono", "Fira Code", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: -0.01em;
   font-weight: 600;
+}
+
+body:is(.quarto-light, .quarto-dark) #quarto-content main h1,
+body:is(.quarto-light, .quarto-dark) #quarto-content main h2,
+body:is(.quarto-light, .quarto-dark) #quarto-content main h3 {
+  font-weight: 600;
+}
+
+/* Section numbers (number-sections): dimmed, so the title text comes first */
+body:is(.quarto-light, .quarto-dark) main.content .header-section-number {
+  color: var(--term-dim);
+  font-weight: 400;
+  margin-right: .25em;
 }
 
 /* Title and h1 keep their own colour */
@@ -298,15 +310,14 @@ body:is(.quarto-light, .quarto-dark) main.content > section > h1 {
   margin-bottom: 1rem;
 }
 
-/* Level-1 headings and the title get a "$ " shell prompt */
-body:is(.quarto-light, .quarto-dark) main.content section.level1 > h1::before,
+/* The title gets a "$ " shell prompt */
 body:is(.quarto-light, .quarto-dark) .quarto-title h1.title::before {
   content: "$ ";
   color: var(--term-accent);
   font-weight: 600;
 }
 
-/* h2: "## " prefix, bottom rule, direct children of level-2 sections only (never callouts, cards, TOC or sidebar) */
+/* h2: bottom rule, direct children of level-2 sections only (never callouts, cards, TOC or sidebar) */
 body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2 {
   color: var(--term-h2);
   border-bottom: 1px dashed var(--term-rule);
@@ -315,23 +326,11 @@ body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2 {
   margin-bottom: .9rem;
 }
 
-body:is(.quarto-light, .quarto-dark) main.content section.level2 > h2::before {
-  content: "## ";
-  color: var(--term-dim);
-  font-weight: 400;
-}
-
-/* h3: "### " prefix, dim and lighter */
+/* h3: dim and lighter */
 body:is(.quarto-light, .quarto-dark) main.content section.level3 > h3 {
   color: var(--term-h3);
   margin-top: 1.6rem;
   margin-bottom: .7rem;
-}
-
-body:is(.quarto-light, .quarto-dark) main.content section.level3 > h3::before {
-  content: "### ";
-  color: var(--term-dim);
-  font-weight: 400;
 }
 
 /* Terminal theme: code blocks as terminal windows */
@@ -387,7 +386,7 @@ body:is(.quarto-light, .quarto-dark) .code-with-filename div.sourceCode::before 
   content: none;
 }
 
-/* Dark mode only: CRT scanlines on the navbar (they do not suit the paper look of the light theme) */
+/* Dark mode only: static CRT scanlines on the navbar (no flicker: it tires the eyes) (they do not suit the paper look of the light theme) */
 /* #quarto-header is already position: fixed (fixed-top), which is the containing block */
 body.quarto-dark #quarto-header::after {
   content: "";
@@ -395,19 +394,7 @@ body.quarto-dark #quarto-header::after {
   inset: 0;
   pointer-events: none;
   z-index: 1;
-  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.025) 0, rgba(255,255,255,.025) 1px, transparent 1px, transparent 3px);
-  animation: term-scanline-flicker 4s ease-in-out infinite;
-}
-
-@keyframes term-scanline-flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .9; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  body.quarto-dark #quarto-header::after {
-    animation: none;
-  }
+  background: repeating-linear-gradient(to bottom, rgba(255,255,255,.02) 0, rgba(255,255,255,.02) 1px, transparent 1px, transparent 3px);
 }
 
 /* Faint glow on hovered or active links */
@@ -573,23 +560,27 @@ body:is(.quarto-light, .quarto-dark) .quarto-title-block .description {
   margin-top: 1.6rem;
 }
 
-body:is(.quarto-light, .quarto-dark) .quarto-title-block .description::before {
+/* The prefix goes on the first paragraph, not on the block (it would sit on its own line);
+   a leading <br> left in some descriptions is dropped */
+body:is(.quarto-light, .quarto-dark) .quarto-title-block .description > p:first-child::before {
   content: "# ";
   color: var(--term-phosphor);
   opacity: 0.7;
 }
 
-/* Bold text in the content: amber, the second colour of old terminals, so it stands out
-   from the body text. Bold inside links keeps the link colour. */
-body:is(.quarto-light, .quarto-dark) main.content strong:not(a strong) {
-  color: var(--term-strong);
+body:is(.quarto-light, .quarto-dark) .quarto-title-block .description > p:first-child > br:first-child {
+  display: none;
 }
+
+/* Bold text keeps the body colour: in dense pages, coloured bold competed with links
+   and headings for attention. Colour is reserved for links and .colorized. */
 
 /* ==========================================================================
    Readability pass for long pages (site-wide, main.content only)
    ========================================================================== */
 
 /* Typography: airier line height and paragraph spacing (text stays left-aligned) */
+
 body:is(.quarto-light, .quarto-dark) main.content {
   line-height: 1.7;
 }
@@ -691,4 +682,31 @@ iframe.slides-embed {
   aspect-ratio: 16 / 9;
   border: 1px solid var(--bs-border-color, #dee2e6);
   border-radius: 6px;
+}
+
+/* ==========================================================================
+   Dark mode reading comfort
+   ========================================================================== */
+
+/* Light text on a dark background looks heavier: thinner rendering of the glyphs */
+body.quarto-dark {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Photos slightly dimmed, full brightness on hover. Diagrams on a white or transparent
+   background are classified and styled by _includes/image-bg.html */
+body.quarto-dark main.content img:not(.img-bg-light, .img-bg-transparent) {
+  filter: brightness(.88);
+  transition: filter .2s;
+}
+
+body.quarto-dark main.content img:not(.img-bg-light, .img-bg-transparent):hover {
+  filter: none;
+}
+
+/* Text selection in reverse video, like a terminal selection */
+body.quarto-dark ::selection {
+  background: var(--term-phosphor);
+  color: #16181d;
 }

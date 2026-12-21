@@ -162,7 +162,7 @@ Il y a de nombreuses manières de faire. Vous pouvez par exemple le faire en pur
 Ces exercices vont utiliser des décorateurs `Python`, c'est-à-dire des fonctions qui surchargent le comportement d'une autre fonction. En l’occurrence, nous allons créer une fonction exécutant une chaine d'opérations et la surcharger avec une autre chargée de contrôler l'usage mémoire et le temps d'exécution.
 
 :::{.application collapse="false"}
-# Partie 1 : Du `CSV` au `Parquet`
+# Partie 1 : Du `CSV` au `Parquet` {.unnumbered}
 
 * Créer un notebook `benchmark_parquet.ipynb` afin de réaliser les différentes comparaisons de performance de l'application
 * Créons notre décorateur, en charge de _benchmarker_ le code `Python`:
@@ -334,7 +334,7 @@ _❓️ Quelle semble être la limite de la fonction `read_parquet` ?_
 On gagne déjà un temps conséquent en lecture mais on ne bénéficie pas vraiment de l'optimisation permise par `Parquet` car on transforme les données directement après la lecture en `DataFrame` `Pandas`. On n'utilise donc pas l'une des fonctionnalités principales du format `Parquet`, qui explique ses excellentes performances: le _predicate pushdown_ qui consiste à optimiser notre traitement pour faire remonter, le plus tôt possible, les filtres sur les colonnes pour ne garder que celles vraiment utilisées dans le traitement.
 
 ::: {.application collapse="false"}
-## Partie 2 : Exploiter la *lazy evaluation* et les optimisations d'`Arrow` ou de `DuckDB`
+## Partie 2 : Exploiter la *lazy evaluation* et les optimisations d'`Arrow` ou de `DuckDB` {.unnumbered}
 
 La partie précédente a montré un **gain de temps considérable** du passage de `CSV` à `Parquet`. Néanmoins, l'**utilisation mémoire était encore très élevée** alors qu'on utilise de fait qu'une infime partie du fichier.
 
@@ -408,10 +408,8 @@ Avec l'évaluation différée, on obtient donc un processus en plusieurs temps:
 
 ![](https://linogaliana.github.io/parquet-recensement-tutomate/img/duckdb-delegation1.png)
 
-## Application 3 {.smaller}
-
 ::: {.application collapse="false"}
-# Partie 3a : Et si on filtrait sur les lignes ?
+# Partie 3a : Et si on filtrait sur les lignes ? {.unnumbered}
 
 Ajoutez une étape de filtre sur les lignes dans nos requêtes:
 
@@ -472,7 +470,7 @@ summarize_filter_parquet_duckdb()
 La donnée n'est pas organisée par blocs de lignes comme elle l'est pas bloc de colonne. Heureusement, il existe pour cela un moyen: le partitionnement !
 
 ::: {.application collapse="false"}
-# Partie 3 : Le `Parquet` partitionné
+# Partie 3 : Le `Parquet` partitionné {.unnumbered}
 
 La *lazy evaluation* et les optimisations d'`Arrow` apportent des gain de performance considérables. Mais on peut encore faire mieux ! Lorsqu'on sait qu'on va être amené à **filter régulièrement les données selon une variable d'intérêt**, on a tout intérêt à **partitionner** le fichier `Parquet` selon cette variable.
 

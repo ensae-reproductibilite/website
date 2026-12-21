@@ -149,7 +149,7 @@ There are several ways to do this. For example, you can use pure `Python` with `
 These exercises will use `Python` decorators, i.e., functions that override the behavior of another function. In this case, we will create a function that runs a chain of operations and override it with another one that monitors memory usage and execution time.
 
 :::{.application collapse="false"}
-# Part 1: From `CSV` to `Parquet`
+# Part 1: From `CSV` to `Parquet` {.unnumbered}
 
 * Create a notebook `benchmark_parquet.ipynb` to perform various performance comparisons for the application.
 * Let's create our decorator, responsible for benchmarking the `Python` code:
@@ -320,7 +320,7 @@ _❓️ What seems to be the limitation of the `read_parquet` function?_
 We already save a significant amount of time on reading, but we don't fully benefit from the optimizations enabled by `Parquet` because we immediately transform the data into a `Pandas` `DataFrame` after reading it. This means we are not using one of `Parquet`’s key features that explains its excellent performance: _predicate pushdown_, which optimizes processing by applying filters on columns as early as possible to retain only those actually used in the operation.
 
 ::: {.application collapse="false"}
-## Part 2: Leveraging *lazy evaluation* and `Arrow` or `DuckDB` optimizations
+## Part 2: Leveraging *lazy evaluation* and `Arrow` or `DuckDB` optimizations {.unnumbered}
 
 The previous section showed a **significant time gain** when switching from `CSV` to `Parquet`. However, **memory usage remained very high**, even though only a small portion of the file was actually used.
 
@@ -395,10 +395,8 @@ With lazy evaluation, the process unfolds in multiple stages:
 
 ![](https://linogaliana.github.io/parquet-recensement-tutomate/img/duckdb-delegation1.png)
 
-## Application 3 {.smaller}
-
 ::: {.application collapse="false"}
-# Part 3a: What if we filter rows?
+# Part 3a: What if we filter rows? {.unnumbered}
 
 Add a row filtering step in our queries:
 
@@ -458,7 +456,7 @@ summarize_filter_parquet_duckdb()
 Data is not organized in row blocks the way it is in column blocks. Fortunately, there’s a way around this: partitioning!
 
 ::: {.application collapse="false"}
-# Part 3: Partitioned `Parquet`
+# Part 3: Partitioned `Parquet` {.unnumbered}
 
 *Lazy evaluation* and `Arrow` optimizations already bring considerable performance gains. But we can do even better! When we know that data will regularly be **filtered based on a specific variable**, it is a good idea to **partition** the `Parquet` file by that variable.
 

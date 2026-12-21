@@ -18,9 +18,9 @@ The main reason is that code doesn’t live in a bubble — it typically include
 
 - **`Python` dependencies**: these are the _packages_ required for the code to run;
 - **Dependencies in other languages**: many `Python` libraries rely on low-level implementations for performance. For example, `NumPy` is written in `C`, requiring a C compiler, while `Pytorch` depends on `C++`;
-- **System library dependencies**: installing some _packages_ requires system-level libraries that vary by operating system and hardware setup (e.g., 32-bit vs. 64-bit Windows). For instance, spatial data libraries like `GeoPandas` and `Folium` rely on `GDAL` system libraries, which differ per OS[^wheels].
+- **System library dependencies**: installing some _packages_ requires system-level libraries that vary by operating system and hardware setup (e.g., 32-bit vs. 64-bit Windows). For instance, spatial data libraries like `GeoPandas` and `Folium` rely on `GDAL` system libraries, which differ per OS[^wheels-en].
 
-[^wheels]: We’ll later explain how distributing _packages_ as precompiled _wheels_ addresses this issue.
+[^wheels-en]: We’ll later explain how distributing _packages_ as precompiled _wheels_ addresses this issue.
 
 The first problem can be handled fairly easily by adopting a proper project structure ([see previous chapter](/chapters/projects-architecture.qmd)) and including a well-maintained `requirements.txt` file. The other two typically require more advanced tools.
 
@@ -81,7 +81,7 @@ Another major difference is how they resolve dependency conflicts.
 Multiple packages might require different versions of a shared dependency. `conda` uses an advanced (and slower) solver to resolve such conflicts optimally, while `pip` follows a simpler approach.
 :::
 
-[^2]: `conda`’s solver, which uses graph search algorithms to manage version compatibility, is computationally heavy. The [`mamba`](https://mamba.readthedocs.io/en/latest/) project offers a reimplementation of `conda` in C++ with a more efficient solver. This significantly speeds up package installation. Meanwhile, the increasing availability of precompiled [wheels](https://pythonwheels.com/) has made `venv` more appealing in recent years.
+[^2-en]: `conda`’s solver, which uses graph search algorithms to manage version compatibility, is computationally heavy. The [`mamba`](https://mamba.readthedocs.io/en/latest/) project offers a reimplementation of `conda` in C++ with a more efficient solver. This significantly speeds up package installation. Meanwhile, the increasing availability of precompiled [wheels](https://pythonwheels.com/) has made `venv` more appealing in recent years.
 
 `pip+venv` offers simplicity, while `conda` offers robustness. Depending on your project’s context, either can be appropriate. If your project runs in an isolated container, `venv` is usually sufficient since the container already provides isolation.
 
@@ -204,9 +204,9 @@ dev                      /opt/mamba/envs/dev
 
 ### Activating an Environment
 
-Since multiple environments can coexist on the same system, you need to tell your environment manager which one to activate. From then on, it will implicitly be used for commands like `python`, `pip`, etc., in the current command-line session[^sourceactivate].
+Since multiple environments can coexist on the same system, you need to tell your environment manager which one to activate. From then on, it will implicitly be used for commands like `python`, `pip`, etc., in the current command-line session[^sourceactivate-en].
 
-[^sourceactivate]: This means that if you open a new terminal, you'll need to activate the environment again if you want to use it. To activate an environment by default, you can configure your terminal (e.g., by editing `.bashrc` on Linux) to automatically activate a specific environment when it starts.
+[^sourceactivate-en]: This means that if you open a new terminal, you'll need to activate the environment again if you want to use it. To activate an environment by default, you can configure your terminal (e.g., by editing `.bashrc` on Linux) to automatically activate a specific environment when it starts.
 
 ::: {.panel-tabset group="language"}
 
@@ -307,7 +307,7 @@ Your environment can be extended, when needed, by installing a package via the c
 ::: {.callout-caution collapse="true"}
 ## Mixing `pip` and `conda`
 
-It is technically possible to install packages using `pip` while working within a `conda` virtual environment[^sspcloud-note]. This is fine for experimentation and speeds up development.
+It is technically possible to install packages using `pip` while working within a `conda` virtual environment[^sspcloud-note-en]. This is fine for experimentation and speeds up development.
 
 However, in a production environment, it is a [practice to avoid](https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#using-pip-in-an-environment).
 
@@ -316,7 +316,7 @@ However, in a production environment, it is a [practice to avoid](https://conda.
 
 :::
 
-[^sspcloud-note]: In fact, if you're using `pip` on SSPCloud,  
+[^sspcloud-note-en]: In fact, if you're using `pip` on SSPCloud,  
 you're doing exactly this—without realizing it.
 
 ::: {.panel-tabset group="language"}
@@ -335,11 +335,11 @@ conda install nom_du_package
 
 :::
 
-The difference is that while `pip install` installs a package from the [PyPI](https://pypi.org/) repository, `conda install` fetches the package from repositories maintained by the Conda developers[^1].
+The difference is that while `pip install` installs a package from the [PyPI](https://pypi.org/) repository, `conda install` fetches the package from repositories maintained by the Conda developers[^1-en].
 
 Let’s install the flagship *machine learning* package `scikit-learn`.
 
-[^1]: These repositories are known as _channels_ in the `conda` ecosystem.  
+[^1-en]: These repositories are known as _channels_ in the `conda` ecosystem.  
 The default channel is maintained by the developers at `Anaconda`. To ensure stability, this channel updates more slowly. The `conda-forge` channel emerged to offer developers more flexibility, letting them publish newer versions of their packages, much like [PyPI](https://pypi.org/).
 
 ::: {.panel-tabset group="language"}
@@ -620,10 +620,10 @@ Before sharing, you must *build* the image. That’s done using a `Dockerfile`, 
 Once built, you can:
 
 - *Run* it locally to test and debug the app.  
-  Running it creates an isolated environment called a *container* — a live instance of the image[^assimilation].
+  Running it creates an isolated environment called a *container* — a live instance of the image[^assimilation-en].
 - *Push* it to a public or private repository so others (or yourself) can *pull* and use it.
 
-[^assimilation]: The terms “image” and “container” are often used interchangeably.  
+[^assimilation-en]: The terms “image” and “container” are often used interchangeably.  
 Technically, a container is the live version of an image.
 
 ::: {.callout-note collapse="true"}
@@ -638,9 +638,9 @@ The [running example](/chapters/application.qmd) presents similar steps applied 
 
 ## Application
 
-To demonstrate Docker in practice, we'll walk through the steps to _Dockerize_ a minimal web application built with the Python web framework [`Flask`](https://flask.palletsprojects.com/en/2.1.x/)[^3].
+To demonstrate Docker in practice, we'll walk through the steps to _Dockerize_ a minimal web application built with the Python web framework [`Flask`](https://flask.palletsprojects.com/en/2.1.x/)[^3-en].
 
-[^3]: [`Flask`](https://flask.palletsprojects.com/en/2.1.x/) is a lightweight framework for deploying Python-based web applications.
+[^3-en]: [`Flask`](https://flask.palletsprojects.com/en/2.1.x/) is a lightweight framework for deploying Python-based web applications.
 
 Our project structure is as follows:
 
@@ -739,12 +739,12 @@ We’ve covered only the most common `Docker` commands. For a full reference, ch
 
 ## Building a Docker Image {#build}
 
-To build an image from a `Dockerfile`, use the `docker build` command from the terminal[^windows]. Two important arguments must be provided:
+To build an image from a `Dockerfile`, use the `docker build` command from the terminal[^windows-en]. Two important arguments must be provided:
 
 - the **build context**: this tells Docker where the project is located (it should contain the `Dockerfile`). The simplest approach is to navigate into the project directory via `cd` and pass `.` to indicate "build from here";
 - the **tag**, i.e., the name of the image. While working locally, the tag doesn’t matter much, but we’ll see later that it becomes important when [exporting](#imp-docker) or [importing](#exp-docker) an image from/to a remote repository.
 
-[^windows]: On Windows, the default command lines (`cmd` or `PowerShell`) are not very convenient. We recommend using the `Git Bash` terminal, a lightweight Linux command-line emulator, for better compatibility with command-line operations.
+[^windows-en]: On Windows, the default command lines (`cmd` or `PowerShell`) are not very convenient. We recommend using the `Git Bash` terminal, a lightweight Linux command-line emulator, for better compatibility with command-line operations.
 
 Let’s see what happens when we try to build our image with the tag `myflaskapp`:
 
@@ -784,11 +784,11 @@ Let’s look more closely at the build logs 👆️.
 
 Between each step, Docker prints cryptic hashes and mentions intermediate containers. Think of a Docker image as a stack of **layers**, each layer being itself a Docker image. The `FROM` instruction specifies the starting layer. Each command adds a new layer with a unique hash.
 
-This design is not just technical trivia—it’s incredibly useful in practice because Docker **caches** each intermediate layer[^cacheCI].
+This design is not just technical trivia—it’s incredibly useful in practice because Docker **caches** each intermediate layer[^cacheCI-en].
 
 For example, if you modify the 5th instruction in the `Dockerfile`, Docker will reuse the cache for previous layers and only rebuild from the change onward. This is called **cache invalidation**: once a step changes, Docker recalculates that step and all that follow, but no more. As a result, you should always place frequently changing steps at the end of the file.
 
-[^cacheCI]: Caching is very useful for local development. Unfortunately, it’s harder to leverage in CI environments, since each run usually happens on a fresh machine.
+[^cacheCI-en]: Caching is very useful for local development. Unfortunately, it’s harder to leverage in CI environments, since each run usually happens on a fresh machine.
 
 Let’s illustrate this by changing the `FLASK_APP` environment variable in the `Dockerfile`:
 
