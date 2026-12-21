@@ -205,13 +205,27 @@ De nombreuses autres possibilités existent, et sont détaillées par exemple da
 
 ### Messages des commits
 
-Le commit est l'unité de temps de Git, et donc fondamentalement ce qui permet de remonter dans l'historique d'un projet. Afin de pouvoir bénéficier à plein de cet avantage de Git, il est capital d'accompagner ses commits de messages pertinents, en se plaçant dans la perspective que l'on peut être amené plusieurs semaines ou mois plus tard à vouloir retrouver du code dans l'historique de son projet. Les quelques secondes prises à chaque commit pour réfléchir à une description pertinente du bloc de modifications que l'on apporte au projet peuvent donc faire gagner un temps précieux à la longue.
+**Le commit est l'unité de temps de Git**, et donc fondamentalement ce qui permet de remonter dans l'historique d'un projet. Afin de pouvoir bénéficier à plein de cet avantage de Git, il est capital d'accompagner ses commits de **messages pertinents**, en se plaçant dans la perspective que l'on peut être amené plusieurs semaines ou mois plus tard à vouloir retrouver du code dans l'historique de son projet. Les quelques secondes prises à chaque commit pour réfléchir à une description pertinente du bloc de modifications que l'on apporte au projet peuvent donc faire gagner un temps précieux à la longue.
 
 De nombreuses conventions existent pour rédiger des messages de commit pertinents. Nous rappelons ici les plus importantes :
 
-- contenu : le message doit détailler **le pourquoi plutôt que le comment** des modifications. Par exemple, plutôt que "Ajoute le fichier test.py", on préférera écrire "Ajout d'une série de tests unitaires" ;
-- style : le message doit être à l'impératif et former une phrase (sans point à la fin) ;
-- longueur : le message du commit doit être court (< 72 caractères). S'il n'est pas possible de trouver un message de cette taille qui résume le commit, c'est généralement un signe que le commit regroupe trop de changements (cf. [point suivant](#freq)). Le fait de devoir mettre des `+` ou des `&` / `et` dans un message de commit pour séparer les changements est également un bon indicateur d'un commit trop gros.
+- **contenu** : le message doit détailler **le pourquoi plutôt que le comment** des modifications. Par exemple, plutôt que "Ajoute le fichier test.py", on préférera écrire "Ajout d'une série de tests unitaires" ;
+- **style** : le message doit être dans un stye **impératif** et former une phrase ;
+- **longueur** : le message du commit doit être **court** (< 72 caractères). S'il n'est pas possible de trouver un message de cette taille qui résume le commit, c'est généralement un signe que le commit regroupe trop de changements (cf. [point suivant](#freq)). Le fait de devoir mettre des `+` ou des `&` / `et` dans un message de commit pour séparer les changements est également un bon indicateur d'un commit trop gros.
+
+::: {.callout-note}
+## Conventional Commits : un standard pour structurer ses messages
+
+La spécification [Conventional Commits](https://www.conventionalcommits.org/) propose un format standardisé : `<type>(<scope>): <description>`. Quelques exemples :
+
+- `feat(auth): ajout de l'authentification par jeton`
+- `fix(api): correction du filtre sur les départements`
+- `docs(readme): mise à jour des instructions d'installation`
+- `refactor(data): extraction de la fonction de nettoyage`
+- `test(utils): ajout de tests unitaires pour le parsing`
+
+Les types courants sont `feat` (fonctionnalité), `fix` (bug), `docs` (documentation), `refactor` (refactorisation), `test` (tests), `chore` (maintenance). Le principal avantage de cette convention est de rendre plus **lisible** l'historique (nature du changement visible en un coup d'œil) et une automatisation possible du changelog dans une *pull request* contenant de nombreux commits.
+:::
 
 ### Fréquence des commits {#freq}
 
@@ -295,12 +309,9 @@ On se situe désormais sur la branche `testing`, sur laquelle on peut laisser li
 
 ![Diagramme de l'historique Git montrant une divergence entre deux branches : la branche main et la branche testing ont chacune des commits différents à partir d'un ancêtre commun](/static/divergence.png)
 
-Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La difficulté est de savoir comment réconcilier les différents changements si l'on décide que la branche `testing` doit être intégrée dans `main`. Deux situations peuvent survenir :
+Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La figure ci-dessous, issue des slides du cours, illustre ce phénomène à l'échelle d'un projet complet : les branches *Feature* divergent de la branche *Develop*, qui diverge elle-même de la branche *Master*, avant d'être périodiquement réintégrées.
 
-- les modifications opérées en parallèle sur les deux branches ne concernent pas les mêmes fichiers ou les mêmes parties des fichiers. Dans ce cas, Git est capable de fusionner (*merge*) les changements automatiquement et tout se passe sans encombre ;
-- dans le cas contraire, survient un *merge conflict* : les branches ont divergé de telle sorte qu'il n'est pas possible pour Git de fusionner les changements automatiquement. Il faut alors résoudre les conflits manuellement.
-
-La résolution des conflits est une étape souvent douloureuse lors de l'apprentissage de Git. Aussi, nous conseillons dans la mesure du possible de ne pas fusionner des branches manuellement en local avec Git — c'est d'ailleurs pour cette raison que nous n'avons pas détaillé les commandes pour le faire. Dans les sections suivantes, nous verrons comment une bonne organisation préalable du travail en équipe, combinée aux outils collaboratifs fournis par GitHub, permet de rendre le processus de fusion des branches largement indolore.
+![Diagramme de workflow Git montrant plusieurs niveaux de branches (Master, Develop, Feature) qui divergent et se rejoignent au fil du temps, illustrant le modèle de branches avec réintégrations périodiques](/static/branches.png)
 
 ### Branches *remote*
 
@@ -319,6 +330,139 @@ Total 24 (delta 2), reused 0 (delta 0)
 To https://github.com/ensae-reproductibilite/website
  * [new branch]      testing -> testing
 ```
+
+## Réconcilier des historiques divergents {#divergence-local-distant}
+
+Lorsque deux historiques ont évolué séparément — que ce soit entre deux branches locales (`main` et `testing`) ou entre le dépôt local et le dépôt distant (`origin/main`) — il faut les **réconcilier** avant de pouvoir continuer à travailler. Trois stratégies s'offrent à nous, selon l'état de divergence.
+
+::: {.callout-tip}
+## Lisez attentivement les messages de Git
+
+**Les messages d'erreur de Git sont très informatifs et indiquent souvent la solution en toutes lettres**. Lorsqu'un `push` est refusé parce que les historiques ont divergé, Git suggère explicitement de commencer par `git pull` pour réconcilier.
+:::
+
+### Fast-forward : quand l'un des deux historiques n'a pas bougé
+
+Si l'un des deux historiques est simplement une extension linéaire de l'autre (aucun commit en plus d'un côté), Git peut effectuer une fusion dite **fast-forward** : il lui suffit de rappatrier le commit manquant. L'historique reste parfaitement linéaire.
+
+![Diagramme d'une fusion fast-forward : un historique a un commit d'avance (zyx911) sur l'autre, la fusion rappatrie simplement le commit supplémentaire en local](/static/fast-forward.png)
+
+```{.bash filename="terminal"}
+# Entre branches locales :
+git checkout main
+git merge testing
+
+# Ou entre local et distant :
+git pull
+```
+
+### Merge : quand les deux historique ont divergé
+
+![Diagramme montrant une divergence entre deux historiques : chacun a un commit que l'autre n'a pas (dg34mp d'un côté, zyx911 de l'autre), à partir d'un ancêtre commun](/static/divergence-local-remote.png)
+
+Si chaque historique a au moins un commit que l'autre n'a pas, une fusion fast-forward est impossible. La stratégie par défaut de Git est alors de créer un **commit de merge** qui réconcilie les deux historiques. Ce commit a deux parents : le dernier commit de chaque historique.
+
+![Diagramme d'un commit de merge créé : le commit 3649fc a deux parents (dg34mp et zyx911), réconciliant les deux historiques](/static/merge-commit-local.png)
+
+```{.bash filename="terminal"}
+# Entre branches locales :
+git checkout main
+git merge testing
+
+# Ou entre local et distant :
+git pull  # crée un commit de merge si les deux ont des commits propres
+```
+
+Deux situations peuvent survenir lors de cette fusion :
+
+- les modifications opérées en parallèle ne concernent pas les mêmes fichiers ou les mêmes parties des fichiers. Dans ce cas, Git fusionne automatiquement et tout se passe sans encombre ;
+- dans le cas contraire, survient un *merge conflict* : Git ne peut pas décider seul quelle version prioriser. Il faut alors résoudre les conflits manuellement (voir ci-dessous).
+
+Une fois la réconciliation effectuée et poussée, les deux historiques sont synchronisés.
+
+![Diagramme après push : les deux dépôts ont le même historique, incluant le commit de merge 3649fc](/static/merge-commit-remote.png)
+
+### Résolution des conflits
+
+Lorsque les mêmes parties du projet sont modifiées des deux côtés, Git ne peut pas trancher seul. Il faut lui indiquer comment résoudre le conflit, en éditant les fichiers concernés :
+
+- **prendre l'une des deux versions** ;
+- **prendre les deux** (combiner les modifications) ;
+- **écrire une troisième version** (aucune des deux, ou un mix) ;
+- ou toute autre résolution appropriée.
+
+Lorsque Git rencontre un conflit, il insère dans le fichier des **balises de conflit** qui délimitent les zones problématiques. Prenons un exemple concret : deux collaborateurs travaillent sur un script de traitement des données du recensement. L'un a optimisé la lecture en passant du `CSV` au `Parquet`, l'autre est resté sur le `CSV`. Au moment de fusionner, Git ne peut pas décider tout seul quelle version garder :
+
+```{.python filename="process_data.py"}
+import pandas as pd
+
+# Charger les données du recensement
+<<<<<<< HEAD
+df = pd.read_csv("data/RPindividus_24.csv")
+=======  
+df = pd.read_parquet("data/RPindividus_24.parquet")
+>>>>>>> origin/main
+
+# Filtrer sur un département et agréger
+res = (
+    df.loc[df["DEPT"] == "36"]
+    .groupby(["AGED", "DEPT"])["IPONDI"]
+    .sum().reset_index()
+)
+```
+
+Les trois lignes de balise structurent le conflit :
+
+- `<<<<<<< HEAD` : début de votre version (locale) — ici, la lecture en `CSV` ;
+- `=======  ` : séparateur entre les deux versions ;
+- `>>>>>>> origin/main` : fin de l'autre version (ici, celle du distant) — ici, la lecture en `Parquet`.
+
+Pour résoudre le conflit, **il faut supprimer les trois lignes de balise** et ne garder que le code final souhaité. Dans cet exemple, la meilleure résolution serait de garder la version `Parquet` (plus performante pour les données volumineuses, cf. [chapitre *big data*](/chapters/big-data.qmd)) :
+
+```{.python filename="process_data.py"}
+import pandas as pd
+
+# Charger les données du recensement (format Parquet, plus performant)
+df = pd.read_parquet("data/RPindividus_24.parquet")
+
+# Filtrer sur un département et agréger
+res = (
+    df.loc[df["DEPT"] == "36"]
+    .groupby(["AGED", "DEPT"])["IPONDI"]
+    .sum().reset_index()
+)
+```
+
+Git considère le conflit comme résolu dès lors que **toutes les lignes de balise ont été supprimées** (il peut y en avoir plusieurs séries si le fichier contient plusieurs zones en conflit). Tant qu'une balise `<<<<<<< `, `=======  ` ou `>>>>>>> ` subsiste dans un fichier, Git considère que le conflit n'est pas résolu et refuse de finaliser le merge.
+
+Une fois les conflits résolus et les fichiers sauvegardés, on finalise avec `git commit` (pour un merge) ou `git rebase --continue` (pour un rebase), puis on peut `push`.
+
+### Rebase : une alternative au merge
+
+Plutôt que de créer un commit de merge, on peut **rebase** : Git réapplique les commits d'un historique un par un au sommet de l'autre, comme s'ils avaient été écrits directement à partir du dernier commit de l'autre. L'historique reste linéaire, sans commit de merge.
+
+![Diagramme avant rebase : le commit dg34mp doit être réappliqué au sommet du commit zyx911](/static/rebase-avant.png)
+
+![Diagramme après rebase : le commit a été réappliqué avec un nouveau hash (40r931) au sommet de l'autre historique, l'historique est linéaire](/static/rebase-apres.png)
+
+```{.bash filename="terminal"}
+# Entre branches locales :
+git checkout testing
+git rebase main
+
+# Ou entre local et distant :
+git pull --rebase
+```
+
+Le rebase réécrit l'historique : les hashes des commits changent. C'est pourquoi il ne faut **jamais rebaser des commits déjà poussés** et potentiellement utilisés par d'autres. En revanche, pour des commits locaux ou une branche sur laquelle on est seul à travailler, le rebase produit un historique plus propre et plus facile à lire.
+
+### Comment limiter la survenue des conflits ?
+
+La résolution des conflits avec `Git` n'est pas toujours évidente, surtout lorsque les changements sont massifs et concernent plusieurs parties d'un projet. De plus en plus, les IDE offrent des outils interactifs qui permettent de les résoudre de manière plus visuelle et automatisée. Cela reste néanmoins un processus coûteux dont on souhaite autant que possible se prémunir. Heureusement, **quelques règles simples permettent de largement limiter la survenue des conflits** : 
+
+- **Toujours `pull` quand on recommence à travailler** sur son projet, pour récupérer les changements des collaborateurs et limiter les divergences inutiles ;
+- **Travailler sur des parties séparées** du projet, puis rassembler les travaux, plutôt que de modifier simultanément les mêmes fichiers (dans le mesure du possible) ;
+- **Utiliser des branches** pour isoler les développements en cours et ne réintégrer que lorsque le travail est abouti.
 
 ## _Workflow_ collaboratif
 
@@ -352,20 +496,13 @@ Les différents membres du projet peuvent donc analyser et commenter les changem
 
 En adoptant cette manière de travailler, `main` ne sera modifiée que via des *pull requests*. Il ne devrait donc jamais y avoir le moindre conflit à régler sur `main`, les seuls conflits possibles se passent sur les branches. Par exemple, dans le cas où une autre *pull request* aurait été fusionnée sur `main` depuis l'ouverture de la *pull request* en question.
 
-Dans le cas d'un conflit à gérer, le conflit doit être résolu dans la branche et pas dans `main`. Voici la marche à suivre :
-
-- appliquez le conseil de survie : faites une copie de sauvegarde de votre clone
-- dans votre clone, placez vous sur la branche en question : `git checkout nom-de-la-branche`
-- fusionnez `main` dans la branche : `git merge main`
-- résolvez les éventuels conflits dans les fichiers concernés
-- finalisez le commit de merge et poussez-le sur la branche *remote*, ce qui le fera apparaître dans la *pull request*
-
 ### Fusion de la branche
 
-Si tout est en ordre, la branche peut être fusionnée. Seuls les *mainteneurs*, qui ont les droits sur `main`, peuvent fusionner la *pull request*. En termes d'historique du projet, deux choix sont possibles :
+Si tout est en ordre, la branche peut être fusionnée. Seuls les *mainteneurs*, qui ont les droits sur `main`, peuvent fusionner la *pull request*. En termes d'historique du projet, trois choix sont possibles :
 
-- "*Create a merge commit*" : tous les commits réalisés sur la branche apparaîtront dans l'historique du projet ;
-- "*Squash and merge*" : les différents commits réalisés sur la branche seront rassemblés en un commit unique. Cette option est généralement préférable lorsqu'on utilise des branches de court-terme : elles permettent de garder l'historique plus lisible.
+- "*Create a merge commit*" : tous les commits réalisés sur la branche apparaîtront dans l'historique du projet, avec un commit de merge explicite ;
+- "*Squash and merge*" : les différents commits réalisés sur la branche seront rassemblés en un commit unique. Cette option est généralement préférable lorsqu'on utilise des branches de court-terme : elle permet de garder l'historique plus lisible ;
+- "*Rebase and merge*" : les commits de la branche sont réappliqués au sommet de `main` (sans commit de merge), offrant un historique linéaire. À réserver aux branches dont l'historique est propre et que l'on souhaite conserver tel quel.
 
 
 
