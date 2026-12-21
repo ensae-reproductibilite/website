@@ -164,6 +164,12 @@ La contrepartie de cette légèreté est une contrainte sur les types d'objets q
 
 En revanche tous les fichiers binaires — pour faire simple, tous les fichiers qui ne peuvent pas être ouverts dans un éditeur de texte basique sans produire une suite inintelligible de caractères — n'ont généralement pas destination à se retrouver sur un dépôt Git. Du fait de leur formatage (binaire), Git ne peut pas calculer les différences entre versions pour ces fichiers et c'est donc le fichier entier qui est sauvegardé dans l'historique à chaque changement, ce qui peut très rapidement faire croître la taille du dépôt. Pour éviter de versionner ces fichiers par erreur, on va les ajouter au fichier `.gitignore` (cf. [supra](#gitignore)).
 
+::: {.callout-warning}
+## Le cas particulier des notebooks Jupyter
+
+Un notebook (`.ipynb`) est bien un fichier **texte** — du JSON — mais il cumule plusieurs défauts pour Git : c'est un texte généralement **long et très structuré**, qui de plus **change à chaque exécution** (sorties de cellules, compteurs d'exécution, métadonnées). Les *diffs* entre des versions successives deviennent donc rapidement illisibles et le dépôt gonfle à chaque commit. Certains outils ont été développés pour limiter ces problèmes ([`nbstripout`](https://github.com/kynan/nbstripout), [`jupytext`](https://jupytext.readthedocs.io/)), mais le plus pertinent reste encore de **limiter les notebooks à la phase d'expérimentation et de passer rapidement sur des scripts `.py` dès lors que le projet s'approche de la phase de production**.
+:::
+
 #### Pas de données
 
 Comme expliqué en introduction, le fil rouge de ce cours sur les bonnes pratiques est l'importance de bien séparer code, données et environnement d'exécution afin de favoriser la reproductibilité des projets de *data science*. Ce principe doit s'appliquer également à l'usage du contrôle de version, et ce pour différentes raisons.
