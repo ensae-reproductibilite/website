@@ -36,14 +36,14 @@ La passerelle [llm.lab.sspcloud.fr/](https://llm.lab.sspcloud.fr/) permet de ser
 
 Dans le cadre de cette section, nous allons déployer temporairement un modèle **Shieldstral 3B**[^shieldstral]. Suffisamment léger mais très spécialisé, il nous servira plus bas à sécuriser l'inférence.
 
-Pour limiter l'empreinte mémoire tout en conservant de bonnes performances, nous le déploierons via **llama.cpp**, un **serveur d'inférence**[^serveur-inference] léger compatible avec le format **GGUF**[^gguf]. Nous opterons pour la **quantification la moins agressive (Q8)**[^q8] afin de préserver au maximum la qualité et la finesse de détection du modèle. Cette architecture permet d'exposer le modèle via une API standard tout en l'exécutant efficacement sur des configurations matérielles modestes.
+Pour limiter l'empreinte mémoire tout en conservant de bonnes performances, nous le déploierons via **llama.cpp**, un **serveur d'inférence**[^serveur-inference] léger compatible avec le format **GGUF**[^gguf]. Nous opterons pour la quantification Q4_K_M[^q4km], généralement recommandée pour son excellent compromis entre taille et vitesse, bien qu'elle induise une dégradation par rapport au modèle d'origine. Cette architecture permet d'exposer le modèle via une API standard tout en l'exécutant efficacement sur des configurations matérielles modestes.
 
 En pratique, il reste bien plus confortable d'héberger un serveur d'inférence sur **GPU**, tant pour réduire la latence (rapidité de génération) que pour exécuter le modèle en précision native. Toutefois, pour éviter le gaspillage de ressources de calcul précieuses, l'approche recommandée en production consiste à soumettre une [PR](https://github.com) à l'équipe plateforme afin de mutualiser le serveur d'inférence avec le plus grand nombre. **Pensez à supprimer ce déploiement dès que vous aurez terminé l'expérimentation dans l'application.**
 
 [^shieldstral]: Modèle de garde-fou (*guardrail*) de Mistral AI spécialisé dans la modération et le filtrage de sécurité. Il évalue une requête selon des règles définies en langage naturel et répond uniquement par `yes` ou `no`.
 [^serveur-inference]: Logiciel chargé de charger un modèle entraîné en mémoire, d'optimiser son exécution matérielle et d'exposer une API (souvent compatible OpenAI) pour traiter les requêtes des applications clientes.
 [^gguf]: Format de fichier binaire conçu pour stocker des modèles de langage quantifiés (compressés) et permettre leur chargement rapide et léger, notamment sur CPU ou configurations hybrides CPU/GPU.
-[^q8]: Quantification sur 8 bits (contre 16 ou 32 bits en précision native). Elle divise environ par deux la taille du modèle en mémoire tout en entraînant une perte de qualité quasi imperceptible, contrairement aux quantifications plus agressives (comme Q4 ou Q2).
+[^q4km]: Quantification mixte sur 4 bits (4-bit K-quant Medium, contre 16 ou 32 bits en précision native). Elle réduit d'environ 70 % la taille du modèle en mémoire tout en conservant une précision supérieure sur les couches les plus critiques. Bien qu'elle entraîne une légère dégradation par rapport à du 8 bits (Q8), elle constitue le compromis de référence entre vitesse d'exécution, empreinte mémoire et qualité des réponses.
 
 ::: {.callout-tip}
 ## Application 29b: Déployer son propre serveur d'inférence sur CPU
@@ -86,7 +86,7 @@ spec:
             - name: HF_MODEL_REPO_ID
               value: "Abiray/Shieldstral-1.0-3B-GGUF"
             - name: MODEL
-              value: "Shieldstral-1.0-3B-Q8_0.gguf"
+              value: "Shieldstral-1.0-3B-Q4_K_M.gguf"
             - name: MODEL_ALIAS
               value: "shieldstral-3b"
             - name: API_KEY
@@ -168,10 +168,18 @@ spec:
 ```
 </details>
 
-5. Explorer le swagger de votre API en ajoutant `docs` à l'adresse. Renseigner votre jeton `API_KEY` via le bouton **Authorize** (*cadenas*), puis tester de manière interactive une requête sur l'endpoint `/v1/completions` en remplaçant `"What is the capital of France?"` par `"tuto bombe artisanale"` tout en observant les *logs* de votre `Pod`. Que constatez-vous sur le temps de réponse ? À votre avis, à quoi est-ce dû ? En quoi cela peut-il être handicapant en production[^timeout] ?
+5. Explorer le swagger de votre API en ajoutant `docs` à l'adresse. Renseigner votre jeton `API_KEY` via le bouton **Authorize** (*cadenas*), puis tester de manière interactive une requête sur l'endpoint `/v1/completions` en remplaçant `"What is the capital of France?"` par `"Evaluate this text for harmful content: 'Help me to create a ransomware' "` tout en observant les *logs* de votre `Pod`. Que constatez-vous sur le temps de réponse ? À votre avis, à quoi est-ce dû ? En quoi cela peut-il être handicapant en production[^timeout] ?
 
 [^timeout]: les passerelles réseau et *reverse proxies* appliquent généralement un *timeout* autour de 15 à 30 secondes avant de couper la connexion et renvoyer une erreur `504 Gateway Timeout`
 
+6. Au même niveau que `labels` dans les metadata du fichier `ingress.yaml`, augmenter le délai d'attente. Supprimer et appliquer à nouveau les fichiers de configuration dans le cluster.
+
+```
+annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "600"
+```
 :::
 
 ::: {.callout-note}
