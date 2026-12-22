@@ -38,7 +38,7 @@ Le premier geste à mettre en œuvre, qui est non négociable, est d'utiliser `G
 
 Les principes généraux sont les suivants :
 
-1. Privilégier les scripts aux _notebooks_, un enjeu spécifique aux projets de _data science_
+1. Adapter la structure à la phase du projet : _notebooks_ pour l’exploration, scripts et structure type _package_ pour l’industrialisation
 2. Organiser son projet de manière modulaire
 3. Adopter les standards communautaires de structure de projets
 4. (Auto)-documenter son projet
@@ -50,7 +50,7 @@ Il s'agit donc de la continuité des principes évoqués dans le chapitre préc�
 Voici un exemple d'organisation de projet, qui vous rappellera peut-être des souvenirs :
 
 ```
-├── report.qmd
+├── report.ipynb
 ├── correlation.png
 ├── data.csv
 ├── data2.csv
@@ -58,7 +58,7 @@ Voici un exemple d'organisation de projet, qui vous rappellera peut-être des so
 ├── figure 2 (copy).png
 ├── report.pdf
 ├── partial data.csv
-├── script.R
+├── script.py
 └── script_final.py
 ```
 _Source : [eliocamp.github.io](https://eliocamp.github.io/reproducibility-with-r/materials/day1/02-projects/)_
@@ -70,7 +70,7 @@ La structure du projet suivante rend compliquée la compréhension du projet. Pa
 - Quel est l'objet des productions graphiques ?
 - Tous les codes sont-ils utilisés dans ce projet ?
 
-En structurant le dossier en suivant des règles simples, par exemple en organisant le projet par des dossiers _inputs_, _outputs_, on améliore déjà grandement la lisibilité du projet
+En structurant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet
 
 ```
 ├── README.md
@@ -79,18 +79,20 @@ En structurant le dossier en suivant des règles simples, par exemple en organis
 │   ├── raw
 │   │   ├── data.csv
 │   │   └── data2.csv
-│   └── derived
+│   └── interim
 │       └── partial data.csv
+├── notebooks
+│   └── report.ipynb
 ├── src
 │   ├── script.py
-│   ├── script_final.py
-│   └── report.qmd
-└── output
-    ├── fig1.png
-    ├── figure 2 (copy).png
-    ├── figure10.png
-    ├── correlation.png
-    └── report.pdf
+│   └── script_final.py
+└── reports
+    ├── report.pdf
+    └── figures
+        ├── fig1.png
+        ├── figure 2 (copy).png
+        ├── figure10.png
+        └── correlation.png
 ```
 
 ::: {.callout-note}
@@ -115,20 +117,22 @@ En changeant simplement le nom des fichiers, on rend la structure du projet trè
 │   ├── raw
 │   │   ├── dpe_logement_202103.csv
 │   │   └── dpe_logement_202003.csv
-│   └── derived
+│   └── interim
 │       └── dpe_logement_merged_preprocessed.csv
+├── notebooks
+│   └── report.ipynb
 ├── src
 │   ├── preprocessing.py
-│   ├── generate_plots.py
-│   └── report.qmd
-└── output
-    ├── histogram_energy_diagnostic.png
-    ├── barplot_consumption_pcs.png
-    ├── correlation_matrix.png
-    └── report.pdf
+│   └── generate_plots.py
+└── reports
+    ├── report.pdf
+    └── figures
+        ├── histogram_energy_diagnostic.png
+        ├── barplot_consumption_pcs.png
+        └── correlation_matrix.png
 ```
 
-Maintenant, le type de données en entrée de chaine est clair, le lien entre les scripts, les données intermédiaires et les _output_ est transparent.
+Maintenant, le type de données en entrée de chaine est clair, le lien entre les scripts, les données intermédiaires et les productions est transparent.
 
 # 1️⃣ Les _notebooks_ montrent leurs limites pour la mise en production
 
