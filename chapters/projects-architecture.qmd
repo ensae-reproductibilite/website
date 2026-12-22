@@ -217,66 +217,59 @@ En production, le fichier `.env` ne suffit plus : les secrets sont confiés à u
 
 En `Python`, il existe des modèles de structure de projets : les [`cookiecutters`](https://cookiecutter.readthedocs.io/en/stable/). Il s'agit de modèles d’arborescences de fichiers (fichiers `Python` mais également tout type de fichiers) proposés par la communauté et téléchargeables comme point de départ d’un projet.
 
-L’idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l’on utilise pour **initialiser** un projet, afin de bâtir à l’avance une structure évolutive. On va s’inspirer de la structure du [_template datascience_](https://drivendata.github.io/cookiecutter-data-science/) développé par la communauté. La syntaxe à utiliser dans ce cas est la suivante :
-
-```bash
-$ pip install cookiecutter
-$ cookiecutter https://github.com/drivendata/cookiecutter-data-science
-```
-
-Le modèle est personnalisable, notamment pour faciliter l’interaction avec un système de stockage distant. L’arborescence générée est assez massive pour permettre une grande diversité de projets. Il n’est souvent pas nécessaire d’avoir toutes les composantes du `cookiecutter`.
+L’idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l’on utilise pour **initialiser** un projet, afin de bâtir à l’avance une structure évolutive. On va s’inspirer de la structure du [_template data science_](https://cookiecutter-data-science.drivendata.org/) développé par la communauté DrivenData, dont voici l’arborescence actuelle (version 2) :
 
 <details>
-<summary>Structure complète générée par le cookiecutter data science</summary>
+<summary>Arborescence du template cookiecutter data science (version 2)</summary>
 
 ```
-├── LICENSE
-├── Makefile           <- Makefile with commands like `make data` or `make train`
-├── README.md          <- The top-level README for developers using this project.
+├── README.md          <- Présentation du projet
+├── LICENSE            <- Licence open-source (si choisie)
+├── Makefile           <- Commandes pratiques (`make data`, `make train`...)
+├── pyproject.toml     <- Configuration du projet et du package
+├── setup.cfg          <- Configuration du linter (flake8)
+├── .env               <- Variables d'environnement (secrets, à ne pas versionner)
+├── .gitignore
 ├── data
-│   ├── external       <- Data from third party sources.
-│   ├── interim        <- Intermediate data that has been transformed.
-│   ├── processed      <- The final, canonical data sets for modeling.
-│   └── raw            <- The original, immutable data dump.
+│   ├── external       <- Données de sources tierces
+│   ├── interim        <- Données intermédiaires transformées
+│   ├── processed      <- Jeux de données finaux pour la modélisation
+│   └── raw            <- Données brutes originales (immutables)
 │
-├── docs               <- A default Sphinx project; see sphinx-doc.org for details
+├── docs               <- Documentation (projet mkdocs)
 │
-├── models             <- Trained and serialized models, model predictions, or model summaries
+├── models             <- Modèles entraînés et sérialisés
 │
-├── notebooks          <- Jupyter notebooks. Naming convention is a number (for ordering),
-│                         the creator's initials, and a short `-` delimited description, e.g.
-│                         `1.0-jqp-initial-data-exploration`.
+├── notebooks          <- Notebooks Jupyter
 │
-├── references         <- Data dictionaries, manuals, and all other explanatory materials.
+├── references         <- Dictionnaires de données, manuels
 │
-├── reports            <- Generated analysis as HTML, PDF, LaTeX, etc.
-│   └── figures        <- Generated graphics and figures to be used in reporting
+├── reports            <- Analyses générées (HTML, PDF, LaTeX...)
+│   └── figures        <- Graphiques et figures pour les rapports
 │
-├── requirements.txt   <- The requirements file for reproducing the analysis environment, e.g.
-│                         generated with `pip freeze > requirements.txt`
+├── tests              <- Tests du code (pytest ou unittest selon l'option choisie)
 │
-├── setup.py           <- Make this project pip installable with `pip install -e`
-├── src                <- Source code for use in this project.
-│   ├── __init__.py    <- Makes src a Python module
-│   │
-│   ├── data           <- Scripts to download or generate data
-│   │   └── make_dataset.py
-│   │
-│   ├── features       <- Scripts to turn raw data into features for modeling
-│   │   └── build_features.py
-│   │
-│   ├── models         <- Scripts to train models and then use trained models to make
-│   │   │                 predictions
-│   │   ├── predict_model.py
-│   │   └── train_model.py
-│   │
-│   └── visualization  <- Scripts to create exploratory and results oriented visualizations
-│       └── visualize.py
-│
-└── tox.ini            <- tox file with settings for running tox; see tox.readthedocs.io
+└── nom_du_package     <- Code source (dossier nommé d'après le package choisi)
+    │
+    ├── __init__.py     <- Fait du dossier un module Python
+    │
+    ├── config.py       <- Variables et configuration utiles
+    │
+    ├── dataset.py      <- Téléchargement ou génération des données
+    │
+    ├── features.py     <- Création des variables pour la modélisation
+    │
+    ├── plots.py        <- Visualisations
+    │
+    └── modeling
+        ├── __init__.py
+        ├── predict.py  <- Inférence avec les modèles entraînés
+        └── train.py    <- Entraînement des modèles
 ```
 
 </details>
+
+Le modèle est personnalisable : l’arborescence générée dépend des options choisies (outil de documentation, gestionnaire d’environnement, framework de tests...). Elle est assez complète pour couvrir une grande diversité de projets, et il n’est souvent pas nécessaire d’en retenir toutes les composantes : l’essentiel est de s’en inspirer pour structurer son propre projet.
 
 ::: {.callout-note collapse="true"}
 
