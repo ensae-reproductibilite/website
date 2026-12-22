@@ -528,28 +528,14 @@ Un test est un programme qui exécute une portion du code et vérifie que le ré
 
 Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
 
-L'organisation d'un projet minimal est la suivante :
-
-```
-mon-projet/
-├── pyproject.toml      # configuration du projet et de pytest
-├── conftest.py         # vide : rend la racine importable par les tests
-├── stats.py            # le code à tester
-└── tests/
-    └── test_stats.py   # les tests
-```
-
-Le `conftest.py` (même vide) à la racine permet aux tests d'importer les modules du projet. Le code à tester et les tests vivent dans des fichiers séparés :
+Pour illustrer le principe au plus simple, les tests sont ici définis dans le **même fichier** que la fonction à tester :
 
 ```{.python filename="stats.py"}
-def calcul_moyenne(nombres: list[float]) -> float:
-    return sum(nombres) / len(nombres)
-```
-
-```{.python filename="tests/test_stats.py"}
 import pytest
 
-from stats import calcul_moyenne
+
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
 
 
 def test_calcul_moyenne():
@@ -561,28 +547,19 @@ def test_calcul_moyenne_liste_vide():
         calcul_moyenne([])
 ```
 
-La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
-
-```{.toml filename="pyproject.toml"}
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-```
-
-Le lancement des tests se fait dans le terminal :
+On exécute les tests depuis le terminal en passant le fichier à `pytest` :
 
 ```{.bash filename="terminal"}
-pytest
+pytest stats.py
 ```
 
 ```{.bash}
 ============================= test session starts ==============================
 platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/onyxia/work/mon-projet
-configfile: pyproject.toml
-testpaths: tests
 collected 2 items
 
-tests/test_stats.py ..                                                   [100%]
+stats.py ..                                                              [100%]
 
 ============================== 2 passed in 0.02s ===============================
 ```
@@ -590,6 +567,13 @@ tests/test_stats.py ..                                                   [100%]
 Les deux tests passent. En cas d'échec — ici, on a modifié l'assertion pour attendre `3.0` alors que la fonction renvoie `2.0` —, `pytest` affiche le détail :
 
 ```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+collected 2 items
+
+stats.py F.                                                              [100%]
+
 =================================== FAILURES ===================================
 _____________________________ test_calcul_moyenne ______________________________
 
@@ -598,11 +582,17 @@ _____________________________ test_calcul_moyenne ______________________________
 E       assert 2.0 == 3.0
 E        +  where 2.0 = calcul_moyenne([1.0, 2.0, 3.0])
 
-tests/test_stats.py:7: AssertionError
+stats.py:9: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_stats.py::test_calcul_moyenne - assert 2.0 == 3.0
-========================= 1 failed, 1 passed in 0.03s ==========================
+FAILED stats.py::test_calcul_moyenne - assert 2.0 == 3.0
+========================= 1 failed, 1 passed in 0.04s ==========================
 ```
+
+::: {.callout-note}
+## En pratique, des tests dans des fichiers à part
+
+L'exemple ci-dessus mélange tests et code dans un même fichier, pour illustrer le principe au plus simple. **En pratique, on sépare les deux** : les tests vivent dans des scripts dédiés, regroupés dans un dossier `tests/` à la racine du projet. L'organisation détaillée — nommage des fichiers, imports, configuration de `pytest` — est présentée dans le chapitre [Structure des projets](/chapters/projects-architecture.qmd#organiser-les-tests).
+:::
 
 ::: {.callout-tip collapse="true"}
 ## Bonnes pratiques pour les tests

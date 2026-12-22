@@ -262,52 +262,76 @@ L’idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) es
 
 Le modèle est personnalisable : l’arborescence générée dépend des options choisies (outil de documentation, gestionnaire d’environnement, framework de tests...). Elle est assez complète pour couvrir une grande diversité de projets, et il n’est souvent pas nécessaire d’en retenir toutes les composantes : l’essentiel est de s’en inspirer pour structurer son propre projet.
 
-::: {.callout-note collapse="true"}
+## Organiser les tests dans le projet {#organiser-les-tests}
 
-## Tests unitaires
+Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest` ; reste la question de **structure** : où placer les tests dans le projet ? Les bonnes pratiques sont les suivantes :
 
-Les tests unitaires sont des tests automatisés qui vérifient le bon fonctionnement d'une unité de code, comme une fonction ou une méthode. L'objectif est de s'assurer que chaque unité de code fonctionne correctement avant d'être intégrée dans le reste du programme.
+- les tests vivent dans un dossier **`tests/` à la racine du projet**, séparés du code source — on retrouve d'ailleurs ce dossier dans le template cookiecutter présenté plus haut ;
+- **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
+- les fonctions de test sont nommées `test_...`, ce que `pytest` détecte automatiquement ;
+- un fichier **`conftest.py`** (même vide) à la racine rend le projet importable par les tests : sans lui, `pytest` échoue à importer le code du projet (`ModuleNotFoundError`) ;
+- la configuration de `pytest` se déclare dans **`pyproject.toml`**, par exemple pour limiter la collecte des tests au dossier `tests/`.
 
-Les tests unitaires sont utiles lorsqu'on travaille sur un code de taille conséquente ou lorsqu'on partage son code à d'autres personnes, car ils permettent de s'assurer que les modifications apportées ne créent pas de nouvelles erreurs.
+L'organisation d'un projet minimal est la suivante :
 
-En `Python`, [`pytest`](https://docs.pytest.org/) est l'outil de référence pour écrire et exécuter des tests : il détecte automatiquement les fonctions dont le nom commence par `test_` et offre des rapports d'erreur très lisibles (voir le [chapitre `code-quality`](/chapters/code-quality.qmd)) ; le module `unittest` de la librairie standard est l'alternative historique. Voici un exemple :
+::: {.filetree}
+- pyproject.toml # configuration du projet et de pytest
+- conftest.py # même vide, rend la racine importable par les tests
+- src {Code
+  - stats.py # le code à tester }
+- tests {Tests
+  - test_stats.py # les tests de stats.py }
+:::
 
-```{.python filename="test_str.py"}
-def test_reversed():
-    resultat = reversed("abcd")
-    assert "".join(resultat) == "dcba"
+Le code à tester et les tests vivent dans des fichiers séparés :
 
-
-def test_sorted():
-    resultat = sorted("dbca")
-    assert resultat == ["a", "b", "c", "d"]
-
-
-def test_upper():
-    resultat = "hello".upper()
-    assert resultat == "HELLO"
+```{.python filename="src/stats.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
 ```
 
-Pour vérifier que les tests fonctionnent, on les exécute depuis la ligne de commande :
+```{.python filename="tests/test_stats.py"}
+import pytest
+
+from src.stats import calcul_moyenne
+
+
+def test_calcul_moyenne():
+    assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
+
+
+def test_calcul_moyenne_liste_vide():
+    with pytest.raises(ZeroDivisionError):
+        calcul_moyenne([])
+```
+
+La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
+
+```{.toml filename="pyproject.toml"}
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+```
+
+Le lancement des tests se fait depuis la racine du projet :
 
 ```{.bash filename="terminal"}
-pytest test_str.py
+pytest
 ```
 
 ```{.bash}
 ============================= test session starts ==============================
 platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/onyxia/work/mon-projet
-collected 3 items
+configfile: pyproject.toml
+testpaths: tests
+collected 2 items
 
-test_str.py ...                                                          [100%]
+tests/test_stats.py ..                                                   [100%]
 
-============================== 3 passed in 0.02s ===============================
+============================== 2 passed in 0.02s ===============================
 ```
 
-Si on écrit des tests unitaires, il est important de les maintenir ! Prendre du temps pour écrire des tests unitaires qui ne sont pas maintenus et donc ne renvoient plus de diagnostics pertinents est du temps perdu.
-
-:::
+Si on écrit des tests, il est important de les maintenir : des tests qui ne sont plus maintenus ne renvoient plus de diagnostics pertinents, et le temps passé à les écrire est perdu.
 
 ## Transformer son projet en _package_ `Python`
 
