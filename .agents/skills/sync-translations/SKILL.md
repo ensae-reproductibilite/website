@@ -57,13 +57,9 @@ Chapters embed slides with `{{< slides some-anchor >}}` and link to them with `#
 3. **Read only what you need**: the changed hunks (`git diff <file>`) plus the corresponding EN section. Do not re-read whole files when a hunk suffices.
 4. **Translate the changed FR content into EN**, mirroring the structure: same heading hierarchy, same bullet lists, same callouts. Never translate: code chunks, commands, file paths, figure paths, URLs, footnote identifiers, shortcodes (`{{< checkpoint appliN >}}`, `{{< slides ... >}}`, `{{< include ... >}}`), step names (`appliN`, `appli20a`...).
 5. **Update frontmatter** `title-en` / `description-en` if the FR fields changed.
-6. **Check the chapter opening box** (see below) if the chapter's content, objectives, prerequisites or referenced application steps changed.
+6. **Flag opening-box drift** in the report if the chapter's content, objectives, prerequisites or referenced application steps changed. Do not update boxes here: that is the job of the separate `sync-opening-boxes` skill, which runs only on explicit request.
 7. **Check slide anchors** (see above) if slide titles changed.
 8. **Report** at the end: files updated, what was translated, anything flagged as untranslated or inconsistent, any anchor issue. Let the user validate the rendering (`uv run quarto preview`, FR and EN profiles) unless they asked you to run it.
-
-## Chapter opening box
-
-Every lecture chapter (not the slides) opens with a collapsible callout-tip box: `Dans ce chapitre` / `In this chapter`, with `Objectifs` / `Objectives`, `Prérequis` / `Prerequisites`, `Mise en pratique` / `Hands-on practice`. When a chapter changes, verify the box still matches (objectives added/removed, new prerequisites, a step of the running example renamed or moved) and update it in **both** languages. `linux101.qmd`, `git.qmd` and `yaml101.qmd` have no "Mise en pratique" entry.
 
 ## Formatting rules (from AGENTS.md)
 

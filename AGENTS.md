@@ -2,11 +2,15 @@
 
 ## What this repository is
 
-This repository holds the Quarto website of the course on putting data science projects into production (https://ensae-reproductibilite.github.io/website/). The course is written for students in data science, statistics and data engineering, and more broadly for anyone working with data who wants to understand what it takes to run and maintain data products in production.
+This repository holds the chapters, slides and application of the course on putting data science projects into production (https://ensae-reproductibilite.github.io/website/). The course is written for students in data science, statistics and data engineering, and more broadly for anyone working with data who wants to understand what it takes to run and maintain data products in production.
 
 Write for that audience. The site is teaching material, not reference documentation: explanations come before tools, each new concept is motivated by a problem the reader has just met, and jargon is introduced before it is used.
 
-## The running example ("fil rouge")
+## Slides
+
+The lecture slides (reveal.js) live in `slides/`, part of the website Quarto project (their reveal.js extensions sit in the root `_extensions/`). They exist in French (`slides/index.qmd`, `sections/`) and English (`slides/index-en.qmd`, `sections/en/`), and are rendered with the website: the `fr` profile renders the French deck to `/website/slides/`, the `en` profile the English one to `/website/en/slides/`. Each chapter embeds its section of the slides in an iframe whose anchor (`#/section-title`) must match a slide title in `slides/sections/`. When you change a chapter's content, check that the matching slides (`slides/sections/*.qmd`) stay consistent, and the other way round.
+
+## Application ("fil rouge")
 
 [chapters/application.qmd](chapters/application.qmd) applies the principles of the lectures to one continuous scenario: the reader inherits a project far from any standard, a single notebook (`dvf.ipynb` in `../application`), that must be put into production and then kept alive. Each exercise ("application") is one step forward towards production.
 
@@ -15,9 +19,25 @@ Write for that audience. The site is teaching material, not reference documentat
 - The steps form a chain. Never introduce in step N a practice the course only teaches later (tests, typing, logging, containers...), and never "fix" the starting project beyond what the current step asks: its flaws are the exercise.
 - When you change what a step asks, check the steps that follow: their instructions, snippets and checkpoints must still be consistent with it.
 
+## Working on the website
+
+- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks.
+- Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
+- Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
+- **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
+- **Work on a separate branch.** Before making changes, create a new branch from the current one. Only commit directly to the active branch when the user explicitly asks for it.
+- **NO PUSH !!** You cannot push code. Only user can.
+
+## Style rules
+
+- **Blank line before bullet lists**: In Quarto, always leave a blank line between a paragraph and a bullet list that follows it. Without this blank line, the list may not be rendered as a proper `<ul>` element. This applies to `-`, `*` and `+` bullets.
+- **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
+- **Bold syntax**: Prefer `**mot**` over `__mot__` for bold text. Both are valid Pandoc markdown, but `**` is the more common convention and avoids confusion with italic markers.
+- **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
+
 ## Related repositories
 
-The running example spans four sibling repositories. Ask before modifying any repository other than this one, even when the task seems to require it.
+The application spans four sibling repositories. Ask before modifying any repository other than this one, even when the task seems to require it.
 
 | Path | Role |
 |---|---|
@@ -33,50 +53,3 @@ Rules across these repositories:
 - **Keep names in sync.** A step name (`appli20a`, `appli25_llm`...) must match across the `_appliN.qmd` file, the `checkpoint` shortcodes, the folders in `application-correction-admin` and the tags. Renaming one means renaming all of them.
 - **Keep the instructions and the corrections in sync.** A change to the instructions of a step usually requires a change to its correction in `application-correction-admin`, and the other way round. Report both sides, even if you only touch one.
 - **Worktrees per repository.** The worktree rule above applies in each sibling repository: create the worktree inside the repository you are changing.
-
-## Slides
-
-The lecture slides (reveal.js) live in `slides/`, part of the website Quarto project (their reveal.js extensions sit in the root `_extensions/`). They exist in French (`slides/index.qmd`, `sections/`) and English (`slides/index-en.qmd`, `sections/en/`), and are rendered with the website: the `fr` profile renders the French deck to `/website/slides/`, the `en` profile the English one to `/website/en/slides/`. Each chapter embeds its section of the slides in an iframe whose anchor (`#/section-title`) must match a slide title in `slides/sections/`. When you change a chapter's content, check that the matching slides (`slides/sections/*.qmd`) stay consistent, and the other way round.
-
-## Working on the website
-
-- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks.
-- Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
-- Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
-
-## Opening box of each chapter
-
-Every lecture chapter in `chapters/` (not the slides) opens with a box that tells the reader what the chapter covers before it starts. Use a collapsible tip callout, open by default so the reader can fold it:
-
-```markdown
-::: {.callout-tip collapse="false" title="Dans ce chapitre"}
-**Objectifs**
-
-- ...
-
-**Prérequis** : ...
-
-**Mise en pratique** : ...
-:::
-```
-
-- **Objectifs / Objectives**: what the reader will be able to do at the end of the chapter, as a bullet list.
-- **Prérequis / Prerequisites**: the chapters or skills needed beforehand, with links to the chapters concerned.
-- **Mise en pratique / Hands-on practice**: the part of the [running example](chapters/application.qmd) where the chapter is applied, with a link to it.
-- `linux101.qmd`, `git.qmd` and `yaml101.qmd` have no "Mise en pratique" entry, since no step of the running example is dedicated to them. They keep the "Objectifs" and "Prérequis" entries.
-- **Keep the box up to date.** Whenever you change a chapter, check that its box still matches the content: objectives added or removed, new prerequisites, a step of the running example renamed or moved. Update the box.
-- **The other way round too.** When a step or a part of the running example is added, renamed, moved or removed (`application.qmd`, `chapters/applications/_appliN.qmd`), check the "Mise en pratique" entry of every chapter that points to it, and update its link and description.
-
-# Various rules
-
-- **Blank line before bullet lists**: In Quarto, always leave a blank line between a paragraph and a bullet list that follows it. Without this blank line, the list may not be rendered as a proper `<ul>` element. This applies to `-`, `*` and `+` bullets.
-- **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
-- **Bold syntax**: Prefer `**mot**` over `__mot__` for bold text. Both are valid Pandoc markdown, but `**` is the more common convention and avoids confusion with italic markers.
-- **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
-
-
-## Commits and branches
-
-- **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
-- **Work on a separate branch.** Before making changes, create a new branch from the current one. Only commit directly to the active branch when the user explicitly asks for it.
-- **NO PUSH !!** You cannot push code. Only user can.  
