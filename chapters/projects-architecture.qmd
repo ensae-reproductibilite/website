@@ -165,6 +165,8 @@ La modularité est un principe fondamental de programmation qui consiste à divi
 
 [^1]: À cet égard, `Python` est beaucoup plus fiable que `R`. Dans `R`, si deux scripts utilisent des fonctions dont le nom est identique mais issues de packages différents, il y aura un conflit. En `Python`, chaque module sera importé comme un _package_ en soi.
 
+Dans les scripts, on utilise des **chemins relatifs** uniquement — jamais de chemins absolus propres à une machine — pour que le projet fonctionne à l’identique sur n’importe quel environnement.
+
 ## Vers la séparation du stockage du code, des données et de l'environnement d'exécution
 
 La séparation du stockage du **code**, des **données** et de **l’environnement d’exécution** est importante pour plusieurs raisons :
@@ -180,33 +182,34 @@ Le prochain chapitre sera consacré à la gestion des dépendances. Il montrera 
 
 ## Configurations sensibles : secrets et jetons
 
-L'exécution d'un code peut dépendre de paramètres personnels (jetons d’authentification, mots de passe...). **Ils ne doivent jamais apparaître dans le code source partagé.**
+L'exécution d'un code peut dépendre de paramètres personnels (jetons d’authentification, mots de passe...). **Ils ne doivent jamais apparaître dans le code source partagé** ni être versionnés.
 
-✅ Bonne pratique : stocker ces configurations dans un **fichier séparé**, non versionné (`.gitignore`), au format `YAML` — plus lisible que `JSON`.
+✅ Bonne pratique : passer ces configurations au code sous forme de **variables d'environnement**, regroupées dans un fichier `.env` à la racine du projet, **déclaré dans le `.gitignore`** dès la création du dépôt, et lues via la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/). On versionne à la place un fichier `.env.example` contenant les mêmes variables avec des valeurs factices, qui documente la configuration attendue sans révéler les secrets (voir le [chapitre `Git`](/chapters/git.qmd)).
 
-### Exemple `secrets.yaml`
+### Exemple `.env`
 
-````yaml
-token:
-    api_insee: "toto"
-    api_github: "tokengh"
-pwd:
-    base_pg: "monmotdepasse"
-````
+```bash
+API_INSEE="toto"
+API_GITHUB="tokengh"
+BASE_PG_PASSWORD="monmotdepasse"
+```
 
 ### Lecture en Python
 
 ```python
-import yaml
+import os
 
-with open('secrets.yaml') as f:
-    secrets = yaml.safe_load(f)
+from dotenv import load_dotenv
+
+load_dotenv()  # charge les variables définies dans le fichier .env
 
 # utilisation du secret
-jeton_insee = secrets['token']['api_insee']
+jeton_insee = os.getenv("API_INSEE")
 ```
 
-Ce mécanisme transforme le fichier en un **dictionnaire Python** dans lequel il est facile de naviguer.
+Le fichier `.env` n'étant pas versionné, chaque utilisateur du projet crée le sien à partir du `.env.example`. En cas de *leak* d'un secret, il faut le **révoquer et le renouveler** : le supprimer du dépôt ne suffit pas, il reste lisible dans l'historique Git (voir le [chapitre `Git`](/chapters/git.qmd)).
+
+En production, le fichier `.env` ne suffit plus : les secrets sont confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement — le code continue de les lire de la même manière (voir le chapitre [Déploiement](/chapters/deployment.qmd)).
 
 # 3️⃣ Adopter les standards communautaires
 
