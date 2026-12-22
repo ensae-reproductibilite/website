@@ -283,41 +283,39 @@ Les tests unitaires sont des tests automatisés qui vérifient le bon fonctionne
 
 Les tests unitaires sont utiles lorsqu'on travaille sur un code de taille conséquente ou lorsqu'on partage son code à d'autres personnes, car ils permettent de s'assurer que les modifications apportées ne créent pas de nouvelles erreurs.
 
-En `Python`, on peut utiliser le package `unittest` pour écrire des tests unitaires. Voici un exemple tiré de ce [site](https://gayerie.dev/docs/python/python3/unittest.html) :
+En `Python`, [`pytest`](https://docs.pytest.org/) est l'outil de référence pour écrire et exécuter des tests : il détecte automatiquement les fonctions dont le nom commence par `test_` et offre des rapports d'erreur très lisibles (voir le [chapitre `code-quality`](/chapters/code-quality.qmd)) ; le module `unittest` de la librairie standard est l'alternative historique. Voici un exemple :
 
-```python
-# fichier test_str.py
-import unittest
+```{.python filename="test_str.py"}
+def test_reversed():
+    resultat = reversed("abcd")
+    assert "".join(resultat) == "dcba"
 
-class ChaineDeCaractereTest(unittest.TestCase):
 
-    def test_reversed(self):
-        resultat = reversed("abcd")
-        self.assertEqual("dcba", "".join(resultat))
+def test_sorted():
+    resultat = sorted("dbca")
+    assert resultat == ["a", "b", "c", "d"]
 
-    def test_sorted(self):
-        resultat = sorted("dbca")
-        self.assertEqual(['a', 'b', 'c', 'd'], resultat)
 
-    def test_upper(self):
-        resultat = "hello".upper()
-        self.assertEqual("HELLO", resultat)
-
-    def test_erreur
-
-if __name__ == '__main__':
-    unittest.main()
+def test_upper():
+    resultat = "hello".upper()
+    assert resultat == "HELLO"
 ```
 
-Pour vérifier que les tests fonctionnent, on exécute ce script depuis la ligne de commande :
+Pour vérifier que les tests fonctionnent, on les exécute depuis la ligne de commande :
 
-```python
-python3 test_str.py
-.
-----------------------------------------------------------------------
-Ran 1 test in 0.000s
+```{.bash filename="terminal"}
+pytest test_str.py
+```
 
-OK
+```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+collected 3 items
+
+test_str.py ...                                                          [100%]
+
+============================== 3 passed in 0.02s ===============================
 ```
 
 Si on écrit des tests unitaires, il est important de les maintenir ! Prendre du temps pour écrire des tests unitaires qui ne sont pas maintenus et donc ne renvoient plus de diagnostics pertinents est du temps perdu.
