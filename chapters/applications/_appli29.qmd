@@ -32,6 +32,148 @@ client.chat.completions.create(
 2. Remplacer par le modèle adéquat
 :::
 
+La passerelle [llm.lab.sspcloud.fr/](https://llm.lab.sspcloud.fr/) permet de servir au plus grand nombre à des LLM exigeants sur des GPU haute performance (type H100, H200). Déployer des petits modèles pour des besoins spécifiques nécessite un arbitrage (ouvert aux contributions via [PR](https://github.com/InseeFrLab/sspcloud-llm)) entre le besoin utilisateur et le risque de surprovisionnement, qui entraînerait un gaspillage de VRAM.
+
+Dans le cadre de cette section, nous allons déployer temporairement un modèle **Shieldstral 3B**[^shieldstral]. Suffisamment léger mais très spécialisé, il nous servira plus bas à sécuriser l'inférence.
+
+Pour limiter l'empreinte mémoire tout en conservant de bonnes performances, nous le déploierons via **llama.cpp**, un **serveur d'inférence**[^serveur-inference] léger compatible avec le format **GGUF**[^gguf]. Nous opterons pour la **quantification la moins agressive (Q8)**[^q8] afin de préserver au maximum la qualité et la finesse de détection du modèle. Cette architecture permet d'exposer le modèle via une API standard tout en l'exécutant efficacement sur des configurations matérielles modestes.
+
+En pratique, il reste bien plus confortable d'héberger un serveur d'inférence sur **GPU**, tant pour réduire la latence (rapidité de génération) que pour exécuter le modèle en précision native. Toutefois, pour éviter le gaspillage de ressources de calcul précieuses, l'approche recommandée en production consiste à soumettre une [PR](https://github.com) à l'équipe plateforme afin de mutualiser le serveur d'inférence avec le plus grand nombre. **Pensez à supprimer ce déploiement dès que vous aurez terminé l'expérimentation dans l'application.**
+
+[^shieldstral]: Modèle de garde-fou (*guardrail*) de Mistral AI spécialisé dans la modération et le filtrage de sécurité. Il évalue une requête selon des règles définies en langage naturel et répond uniquement par `yes` ou `no`.
+[^serveur-inference]: Logiciel chargé de charger un modèle entraîné en mémoire, d'optimiser son exécution matérielle et d'exposer une API (souvent compatible OpenAI) pour traiter les requêtes des applications clientes.
+[^gguf]: Format de fichier binaire conçu pour stocker des modèles de langage quantifiés (compressés) et permettre leur chargement rapide et léger, notamment sur CPU ou configurations hybrides CPU/GPU.
+[^q8]: Quantification sur 8 bits (contre 16 ou 32 bits en précision native). Elle divise environ par deux la taille du modèle en mémoire tout en entraînant une perte de qualité quasi imperceptible, contrairement aux quantifications plus agressives (comme Q4 ou Q2).
+
+::: {.callout-tip}
+## Application 29b: Déployer son propre serveur d'inférence sur CPU
+
+Cette application est très analogue à l'application 21. Certaines parties sont donc volontairement moins détaillées : vous êtes invités à revoir l'application 21 pour les explications complètes sur chaque ressource *Kubernetes*.
+
+1. Créer un dossier `deployment` et y placer le fichier `deployment.yaml` ci-dessous. Choisissez librement la valeur du jeton `API_KEY` de votre serveur d'inférence LLM (par exemple `sk-prenom`).
+
+<details>
+<summary>Fichier `deployment/ingress.yaml`</summary>
+```{.yaml filename="deployment/deployment.yaml"}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shieldstral-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: shieldstral-api
+  template:
+    metadata:
+      labels:
+        app: shieldstral-api
+    spec:
+      containers:
+        - name: gguf-container
+          image: inseefrlab/onyxia-python-minimal:latest
+          command:
+            - "/bin/sh"
+            - "-c"
+            - |
+              export PATH="/opt/conda/bin:$HOME/.local/bin:$PATH" && \
+              curl -LsSf https://astral.sh/uv/install.sh | sh &&
+              uv init --bare --python 3.12 app && cd app && uv add "llama-cpp-python[server]" huggingface-hub && \
+              uv run python -m llama_cpp.server --hf_model_repo_id "$HF_MODEL_REPO_ID" --model "$MODEL" --host 0.0.0.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: HF_MODEL_REPO_ID
+              value: "Abiray/Shieldstral-1.0-3B-GGUF"
+            - name: MODEL
+              value: "Shieldstral-1.0-3B-Q8_0.gguf"
+            - name: MODEL_ALIAS
+              value: "shieldstral-3b"
+            - name: API_KEY
+              value: "sk-prenom"
+            - name: N_CTX
+              value: "40096"
+            - name: USE_MMAP
+              value: "False"
+            - name: USE_MLOCK
+              value: "True"
+            - name: CACHE
+              value: "True"
+            - name: NUMA
+              value: "True"
+            - name: N_THREADS
+              value: "10"
+            - name: interrupt_requests
+              value: "False"
+          resources:
+            requests:
+              memory: "8Gi"
+              cpu: "10000m"
+            limits:
+              memory: "8Gi"
+              cpu: "10000m"
+```
+</details>
+
+1. Choisissez le contenu du jeton de votre serveur d'inférence LLM
+
+2. Appliquer le fichier de configuration sur le cluster: `kubectl apply -f deployment.yaml` pour le tester. Lister ensuite les *Pods* actifs à l'aide de `kubectl get pods`. Une fois le nom complet du *Pod* `shieldstral-api...`. Observer les logs pour constater que l'API tourne avec `kubectl logs -f shieldstral-api...` jusqu'à voir l'installation se terminer et le message de démarrage d'`uvicorn` apparaître. Utiliser la commande `watch` pour éviter de lancer la même commande à répétition (vous pouvez utiliser `watch kubectl get pods` pour suivre automatiquement leur changement de statut sans relancer la commande à répétition). Est-ce que ça fonctionne ?
+
+3. Recommencer, en créant un secret pour ne pas exposer votre jeton dans le contrat yaml.
+
+4. **Exposer le serveur d'inférence**: Créer les fichiers service.yaml et ingress.yaml ci-dessous afin d'exposer votre serveur via une URL publique se terminant par .lab.sspcloud.fr (sur le modèle shieldstral-prenom.lab.sspcloud.fr), puis appliquer l'ensemble du dossier avec kubectl apply -f deployment/.
+
+<details>
+<summary>Fichier `deployment/service.yaml`</summary>
+```{.yaml filename="deployment/service.yaml"}
+apiVersion: v1
+kind: Service
+metadata:
+  name: shieldstral-api
+spec:
+  type: ClusterIP
+  ports:
+    - port: 80
+      targetPort: 8000
+      protocol: TCP
+  selector:
+    app: shieldstral-api
+```
+</details>
+
+<details>
+<summary>Fichier `deployment/ingress.yaml`</summary>
+```{.yaml filename="deployment/ingress.yaml"}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shieldstral-api
+  labels:
+    name: shieldstral-api
+spec:
+  tls:
+    - hosts:
+      - shieldstral-prenom.lab.sspcloud.fr #<1>
+  rules:
+  - host: shieldstral-prenom.lab.sspcloud.fr #<2>
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            name: shieldstral-api
+            port:
+              number: 80
+```
+</details>
+
+5. Explorer le swagger de votre API en ajoutant `docs` à l'adresse. Renseigner votre jeton `API_KEY` via le bouton **Authorize** (*cadenas*), puis tester de manière interactive une requête sur l'endpoint `/v1/completions` en remplaçant `"What is the capital of France?"` par `"tuto bombe artisanale"` tout en observant les *logs* de votre `Pod`. Que constatez-vous sur le temps de réponse ? À votre avis, à quoi est-ce dû ? En quoi cela peut-il être handicapant en production[^timeout] ?
+
+[^timeout]: les passerelles réseau et *reverse proxies* appliquent généralement un *timeout* autour de 15 à 30 secondes avant de couper la connexion et renvoyer une erreur `504 Gateway Timeout`
+
+:::
+
 ::: {.callout-note}
 ### L'intérêt d'une API LLM unifiée
 
@@ -49,20 +191,396 @@ En exposant un point d'entrée unique au standard **OpenAI**, vous pouvez :
 :::
 
 ::: {.callout-tip}
-## Application 29b: Construire et mettre à disposition sa propre API LLM unifiée
+## Application 29c: Construire et mettre à disposition sa propre API LLM unifiée
 
-Comme `LiteLLM` n'étant pas mis à disposition dans le catalogue de services, nous allons apprendre à déployer un service en dehors de l'offre d'Onyxia.
+Dans les applications précédentes, vous avez déployé des applications sur Kubernetes en écrivant des fichiers `Deployment`, `Service` et `Ingress`.
 
-C'est l'occasion de développer quelques rudiments avec `Helm` qui est la suite logique dans ce cours après la découverte et l'emploi de `Kubernetes` pour votre premier déploiement d'application.
+**Et s'il existait un moyen de simplifier tout cela ?**
+
+C'est ce que propose **Helm** : un outil qui permet de déployer des applications Kubernetes à partir de configurations réutilisables, appelées *charts*. Plutôt que de réécrire plusieurs fichiers YAML, on renseigne simplement les paramètres que l'on souhaite personnaliser.
+
+### 1. Découvrir Helm
+
+Vérifiez qu'Helm est installé :
+
+```bash
+helm version
+```
+
+Consultez les commandes disponibles :
+
+```bash
+helm --help
+```
+
+::: {.callout-question}
+**À vous de réfléchir :** quel est l'intérêt de réutiliser une configuration Kubernetes plutôt que de réécrire les fichiers `Deployment`, `Service` et `Ingress` à chaque déploiement ?
+:::
+
+<details>
+<summary>Éléments de réponse</summary>
+
+Helm permet de réutiliser une configuration déjà préparée et de ne modifier que les paramètres nécessaires : nom de domaine, port, nombre de réplicas, secrets, etc. Cela évite de recopier et modifier manuellement plusieurs fichiers YAML.
+
+</details>
+
+### 2. Récupérer le chart LiteLLM
+
+Nous allons utiliser un *chart Helm* pour déployer [LiteLLM](https://docs.litellm.ai/), une passerelle permettant d'exposer plusieurs modèles de langage derrière une seule API compatible avec OpenAI.
+
+Récupérez le chart :
+
+```bash
+helm pull oci://ghcr.io/berriai/litellm-helm --untar
+```
+
+Explorez les fichiers téléchargés. Vous pouvez notamment consulter le fichier `values.yaml`.
+
+::: {.callout-question}
+**À vous de réfléchir :** à quoi peut servir ce fichier `values.yaml` ?
+:::
+
+<details>
+<summary>Éléments de réponse</summary>
+
+Ce fichier contient les paramètres qui permettent de personnaliser le déploiement. Le chart Helm utilise ces valeurs pour générer les ressources Kubernetes nécessaires.
+
+</details>
+
+### 3. Préparer la configuration de LiteLLM
+
+Nous allons utiliser un fichier `values.yaml` pour configurer LiteLLM.
+
+Créez d'abord le secret Kubernetes qui contiendra la clé principale de votre passerelle :
+
+```bash
+kubectl create secret generic litellm-masterkey \
+  --from-literal=PROXY_MASTER_KEY=sk-no-key
+```
+
+Copiez le contenu du fichier `values.yaml` ci-dessous et créez le vôtre. Il contient une configuration complète de LiteLLM. Vous n'avez pas besoin de comprendre tous les paramètres : repérez notamment le port, l'adresse d'accès, les secrets et la liste des modèles.
+
+<details>
+<summary>Afficher le fichier values.yaml complet</summary>
+
+```yaml
+replicaCount: 1
+
+image:
+  repository: ghcr.io/berriai/litellm-database
+  pullPolicy: Always
+  tag: ""
+
+imagePullSecrets: []
+nameOverride: "litellm"
+fullnameOverride: ""
+
+serviceAccount:
+  create: false
+  automount: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext: {}
+securityContext: {}
+
+# Définition des secrets d'environnement
+environmentSecrets:
+  - litellm-env-secret
+
+environmentConfigMaps: []
+
+service:
+  type: ClusterIP
+  port: 4000
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations: {}
+  hosts:
+    - host: litellm-prenom.lab.sspcloud.fr
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls: []
+
+# Utilisation d'un secret pour la master key
+masterkeySecretName: litellm-masterkey
+masterkeySecretKey: PROXY_MASTER_KEY
+
+# Configuration du proxy et de la liste des modèles
+proxy_config:
+  model_list:
+    - model_name: phi-4-q4
+      litellm_params:
+        model: gpt-3.5-turbo
+        api_key: os.environ/API_KEY_PHI_4_Q4
+        api_base: "https://llm-gguf.lab.sspcloud.fr/v1"
+
+    - model_name: functionary-small-v2-4-q8
+      litellm_params:
+        model: gpt-3.5-turbo
+        api_key: os.environ/API_KEY_LLM_2
+        api_base: "https://functionary-small-v2-4-q8.lab.sspcloud.fr/v1"
+
+    - model_name: "ollama-openai/phi4:fp16"
+      litellm_params:
+        model: "openai/granite"
+        api_key: os.environ/API_KEY_LLM_3
+        api_base: "http://myollama.server.com/v1"
+        cache:
+          no-cache: false
+
+  general_settings:
+    master_key: os.environ/PROXY_MASTER_KEY
+
+resources: {}
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+volumes: []
+volumeMounts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+db:
+  useExisting: false
+  endpoint: localhost
+  database: litellm
+  url: postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@$(DATABASE_HOST)/$(DATABASE_NAME)
+  secret:
+    name: postgres
+    usernameKey: username
+    passwordKey: password
+  useStackgresOperator: false
+  deployStandalone: true
+
+postgresql:
+  architecture: standalone
+  auth:
+    username: litellm
+    database: litellm
+    password: NoTaGrEaTpAsSwOrD
+    postgres-password: NoTaGrEaTpAsSwOrD
+
+redis:
+  enabled: false
+  architecture: standalone
+
+migrationJob:
+  enabled: true
+  retries: 3
+  backoffLimit: 4
+  disableSchemaUpdate: false
+  annotations: {}
+  ttlSecondsAfterFinished: 120
+
+envVars: {}
+```
+
+</details>
+
+**À vous de faire :**
+
+1. Remplacez `litellm-prenom.lab.sspcloud.fr` par votre adresse personnelle, en remplaçant `prenom` par votre prénom.
+2. Repérez le port utilisé par LiteLLM.
+3. Repérez où sont déclarées les clés API des modèles.
+4. Repérez la clé principale qui permettra aux utilisateurs d'accéder au proxy.
+
+::: {.callout-tip}
+Vous pouvez conserver les autres paramètres du fichier pour cet exercice. L'objectif est surtout de comprendre les quelques valeurs que l'on peut personnaliser.
+:::
+
+### 4. Configurer les modèles et déployer LiteLLM
+
+Nous allons remplacer les modèles de démonstration par deux modèles : Qwen, hébergé sur LLM Lab, et Shieldstral, que vous avez déployé dans l'application 29b.
+
+Dans `values.yaml`, remplacez entièrement le contenu de `model_list` par :
+
+```yaml
+  model_list:
+    - model_name: qwen-4-35b-moe
+      litellm_params:
+        model: openai/Qwen-4-35B-MoE
+        api_base: https://llm.lab.sspcloud.fr/api/v1/
+        api_key: os.environ/OPENAI_API_KEY
+
+    - model_name: shieldstral
+      litellm_params:
+        model: gpt-3.5-turbo
+        api_base: https://shieldstral-prenom.lab.sspcloud.fr/v1
+        api_key: sk-no-key-required
+```
+
+Remplacez `prenom` par votre adresse Shieldstral déployée dans l'application 29b.
+
+**Pourquoi `gpt-3.5-turbo` pour Shieldstral ?**
+
+Certains serveurs, comme ceux exposant une API compatible OpenAI via llama.cpp, ne fournissent pas nécessairement un identifiant de modèle reconnu par LiteLLM. On utilise alors `gpt-3.5-turbo` comme identifiant de compatibilité. Le nom présenté aux utilisateurs reste ici `shieldstral`.
+
+Nous devons maintenant créer le secret contenant la clé API de LLM Lab. Réutilisez le jeton `OPENAI_API_KEY` stocké dans votre fichier `.env` de l'application 29a.
+
+Si votre fichier `.env` est dans le répertoire courant et contient cette variable, vous pouvez la charger ainsi :
+
+```bash
+set -a
+source .env
+set +a
+```
+
+Créez ensuite le secret Kubernetes :
+
+```bash
+kubectl create secret generic litellm-env-secret \
+  --from-literal=OPENAI_API_KEY="$OPENAI_API_KEY"
+```
+
+Installez LiteLLM avec Helm :
+
+```bash
+helm install litellm-prenom ./litellm-helm -f values.yaml
+```
+
+Observez les ressources créées :
+
+```bash
+kubectl get pods
+kubectl get services
+kubectl get ingress
+```
+
+::: {.callout-question}
+**À vous de réfléchir :** par rapport à l'application 29b, qu'avez-vous eu besoin de créer manuellement cette fois-ci ?
+:::
+
+<details>
+<summary>Éléments de réponse</summary>
+
+Nous avons principalement eu besoin de préparer les secrets et le fichier `values.yaml`, puis d'exécuter une commande Helm. Le chart se charge de créer les ressources Kubernetes nécessaires.
+
+</details>
+
+### 5. Explorer l'interface Swagger de LiteLLM
+
+LiteLLM expose une documentation interactive grâce à Swagger. Elle permet de découvrir les fonctionnalités de l'API et d'effectuer des requêtes directement depuis une interface web.
+
+Ouvrez l'adresse de votre passerelle dans un navigateur :
+
+`https://litellm-prenom.lab.sspcloud.fr`
+
+Vous pouvez également essayer d'accéder à la documentation interactive :
+
+`https://litellm-prenom.lab.sspcloud.fr/docs`
+
+Explorez les différentes routes proposées par l'API.
+
+::: {.callout-question}
+**À vous de jouer !**
+
+- Comment obtenir la liste des modèles disponibles ?
+- Comment envoyer une requête à un modèle ?
+- Peut-on gérer plusieurs clés API pour différents utilisateurs ?
+- Peut-on suivre le nombre de requêtes et les dépenses associées à chaque utilisateur ?
+- Peut-on définir des budgets ou des limites de dépenses ?
+:::
+
+<details>
+<summary>Quelques éléments de réponse</summary>
+
+LiteLLM propose notamment :
+
+- La consultation des modèles disponibles (`/v1/models`).
+- L'envoi de requêtes de génération (`/v1/chat/completions`).
+- La création et la gestion de clés API pour différents utilisateurs.
+- Le suivi des consommations et des dépenses.
+- La définition de budgets et de limites d'utilisation.
+
+Ces fonctionnalités permettent de se rapprocher du fonctionnement d'un véritable fournisseur d'API LLM comme OpenAI : on propose plusieurs modèles, on distribue des clés d'accès et on suit la consommation des utilisateurs.
+
+</details>
+
+### 6. Comprendre le rôle de la clé principale
+
+LiteLLM permet de choisir une clé principale pour protéger l'accès à la passerelle. Dans notre configuration, cette clé est définie par `PROXY_MASTER_KEY`.
+
+Les utilisateurs de la passerelle n'ont donc pas besoin de connaître les clés API des fournisseurs ou des serveurs qui hébergent les modèles. Ils utilisent la clé d'accès de LiteLLM.
+
+::: {.callout-question}
+**À vous de réfléchir :**
+
+- Quelle clé API les utilisateurs doivent-ils fournir pour accéder à LiteLLM ?
+- Où indique-t-on les modèles auxquels cette clé donne accès ?
+- Quel est l'intérêt de pouvoir ajouter un nouveau modèle sans modifier le code des applications clientes ?
+:::
+
+<details>
+<summary>Éléments de réponse</summary>
+
+Les utilisateurs utilisent une clé d'accès au proxy LiteLLM, et non directement les clés des serveurs de modèles.
+
+Les modèles accessibles sont déclarés dans `model_list`. LiteLLM se charge de rediriger les requêtes vers le bon serveur.
+
+On peut ainsi ajouter ou remplacer des modèles côté serveur sans avoir à modifier les applications clientes, qui continuent à utiliser la même API et la même clé d'accès.
+
+</details>
+
+### 7. Pour aller plus loin : d'autres fournisseurs de modèles
+
+LiteLLM ne se limite pas aux modèles hébergés sur SSP Cloud. Il prend en charge de nombreux fournisseurs et services :
+
+- **Anthropic** : modèles Claude.
+- **Google Gemini** : modèles Gemini, avec notamment des quotas d'essai gratuits selon les offres et les conditions d'utilisation.
+- **OpenAI** : modèles GPT.
+- Et de nombreux autres fournisseurs et serveurs compatibles.
+
+Vous pouvez donc utiliser LiteLLM pour regrouper des modèles provenant de différents fournisseurs derrière une seule API, avec une gestion centralisée des accès et des budgets.
+
+Documentation : <https://docs.litellm.ai/docs/providers>
+
+### 8. Nettoyer le déploiement
+
+Lorsque vous avez terminé, supprimez le déploiement :
+
+```bash
+helm uninstall litellm-prenom
+```
+
+Supprimez également les secrets créés :
+
+```bash
+kubectl delete secret litellm-masterkey litellm-env-secret
+```
+
+**À retenir :** Helm simplifie le déploiement d'applications Kubernetes en réutilisant des configurations préexistantes. LiteLLM permet de regrouper plusieurs modèles derrière une API unique, avec une clé d'accès principale que vous choisissez. Il offre également des fonctionnalités de gestion des utilisateurs, des clés API et des budgets, comme le ferait un véritable fournisseur d'API LLM.
+
 
 :::
 
 ::: {.callout-tip}
-## Application 29abis: Servir une interface IA ergonomique pour les usagers non-spécialistes
+## Application 29d: Déployer une interface ergonomique et conviviale (optionnelle)
 
-Comme `OpenWebUI` n'étant pas mis à disposition dans le catalogue de services, nous allons apprendre à déployer un service en dehors de l'offre d'Onyxia.
+`Open WebUI` propose une interface ergonomique permettant à des utilisateurs non-spécialistes d'interagir avec des modèles de langage.
 
-C'est l'occasion de développer quelques rudiments avec `Helm` qui est la suite logique dans ce cours après la découverte et l'emploi de `Kubernetes` pour votre premier déploiement d'application.
+Cette application n'étant pas disponible dans le catalogue de services Onyxia, nous allons la déployer nous-mêmes avec Helm.
+
+En vous appuyant sur la démarche de l'application 29c :
+
+1. Recherchez le chart Helm permettant de déployer Open WebUI.
+2. Consultez sa documentation et identifiez les paramètres à personnaliser.
+3. Déployez Open WebUI sur Kubernetes en configurant notamment son adresse d'accès.
+4. Connectez Open WebUI à votre passerelle LiteLLM déployée dans l'application précédente.
+
+**Objectif :** proposer une interface de conversation ergonomique aux utilisateurs, sans qu'ils aient besoin d'interagir directement avec l'API.\
 
 :::
 
