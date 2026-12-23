@@ -191,6 +191,14 @@ annotations:
 :::
 
 ::: {.callout-note}
+## Alternative : Utiliser un service vLLM sur GPU via le catalogue de services
+
+Le catalogue de services du SSPCloud propose directement des **services vLLM** permettant de déployer un serveur d'inférence sur GPU.
+
+Cette solution offre de meilleures performances que le déploiement sur CPU et limite les problèmes de *timeout*. Elle nécessite toutefois de mobiliser un GPU, une ressource limitée sur le cluster. Pour éviter de multiplier les déploiements, il peut donc être intéressant de mutualiser un service vLLM via une passerelle commune.
+:::
+
+::: {.callout-note}
 ### L'intérêt d'une API LLM unifiée
 
 Quand on intègre plusieurs LLM dans un projet, la tentation est grande de développer et déployer ou utiliser **une API par modèle** (une pour le chat, une autre pour les *embeddings*, une troisième pour un modèle *open-source*...). 
@@ -1050,30 +1058,497 @@ Nous allons utiliser `Langfuse` pour gérer les versions de nos prompts indépen
 - Quel est l'intérêt de séparer le prompt du code applicatif ?
 - Pourquoi conserver plusieurs versions d'un prompt ?
 - Comment retrouver les informations associées à une génération passée ?
-- Quelles informations peuvent aider à repérer une génération trop lente ou trop coûteuse
+- Quelles informations peuvent aider à repérer une génération trop lente ou trop coûteuse ?
 :::
 
+
+\::: {.callout-tip}
+
+## Application 31 : Évaluer un prompt avec Promptfoo et promouvoir sur Langfuse avec GitHub Actions
+
+Jusqu'ici, nous avons appris à gérer nos prompts et à tracer les générations avec Langfuse. Mais comment savoir si une nouvelle version du prompt améliore réellement les résultats, sans introduire de régression ?
+
+Nous allons mettre en place une évaluation automatisée avec **Promptfoo**, en utilisant un jeu de données de référence (*Golden Set*) enregistré dans Langfuse. Une action GitHub permettra de lancer cette évaluation manuellement. Si les tests réussissent, la version évaluée sera promue avec le label `staging`.
+
+Dans un contexte de production, le même principe peut être appliqué avec des environnements et des validations distincts pour `staging` et `production`. Nous nous limiterons ici à une seule promotion vers `staging`, afin de nous concentrer sur le mécanisme d'évaluation.
+
+### 1. Préparer un Golden Set dans Langfuse
+
+Un Golden Set est un ensemble de cas de test pour lesquels nous disposons d'une entrée et d'un résultat de référence. Il servira à comparer les réponses produites par différentes versions de notre prompt.
+
+Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter les exemples ci-dessous. Pour chaque item, renseigner `input` comme entrée et `expected_output` comme résultat attendu.
+
+```{=html}
+<video src="applications/figures/goldenset_langfuse.mp4" controls autoplay loop muted playsinline style="width: 100%; border-radius: 4px;">
+</video>
+```
+
+\<details> \<summary>Afficher les exemples du Golden Set à saisir dans Langfuse\</summary>
+
+**Exemple 1 — Appartement à Paris**
+
+```json
+{
+  "input": {
+    "adresse": "10 rue de Rivoli, 75004 Paris",
+    "type_local": "Appartement",
+    "surface": 45,
+    "nombre_pieces": 2
+  },
+  "expected_output": {
+    "prix_m2": 16000
+  }
+}
+```
+
+**Exemple 2 — Appartement à Lyon**
+
+```json
+{
+  "input": {
+    "adresse": "25 cours Lafayette, 69006 Lyon",
+    "type_local": "Appartement",
+    "surface": 65,
+    "nombre_pieces": 3
+  },
+  "expected_output": {
+    "prix_m2": 7000
+  }
+}
+```
+
+**Exemple 3 — Petit appartement à Bordeaux**
+
+```json
+{
+  "input": {
+    "adresse": "8 rue des Écoles, 33000 Bordeaux",
+    "type_local": "Appartement",
+    "surface": 28,
+    "nombre_pieces": 1
+  },
+  "expected_output": {
+    "prix_m2": 5200
+  }
+}
+```
+
+**Exemple 4 — Maison à Lille**
+
+```json
+{
+  "input": {
+    "adresse": "12 rue Nationale, 59000 Lille",
+    "type_local": "Maison",
+    "surface": 110,
+    "nombre_pieces": 5
+  },
+  "expected_output": {
+    "prix_m2": 2800
+  }
+}
+```
+
+**Exemple 5 — Maison à Guéret**
+
+```json
+{
+  "input": {
+    "adresse": "5 rue du Bourg, 23000 Guéret",
+    "type_local": "Maison",
+    "surface": 90,
+    "nombre_pieces": 4
+  },
+  "expected_output": {
+    "prix_m2": 1800
+  }
+}
+```
+
+Ces valeurs sont des exemples pédagogiques destinés à illustrer l'évaluation. Elles ne constituent pas des prix de référence immobiliers certifiés.
+
+\</details>
+
+### 2. Préparer le prompt pour l'évaluation
+
+Dans l'application précédente, le prompt était conçu pour générer plusieurs biens à la fois, avec des statistiques calculées à partir de DVF. Pour l'évaluation avec Promptfoo, nous allons utiliser un prompt qui traite un bien à la fois.
+
+Dans Langfuse, adapter le prompt pour qu'il accepte une variable `input` et renvoie un objet JSON contenant `prix_m2`. Par exemple :
+
+```text
+Tu es un simulateur de prix immobiliers en France.
+
+À partir des informations du bien immobilier fournies en entrée,
+génère un prix au m² vraisemblable.
+
+Tiens compte :
+- de la localisation ;
+- du type de bien (maison ou appartement) ;
+- de la surface ;
+- du nombre de pièces.
+
+Le prix doit être positif, cohérent avec le marché immobilier
+local et arrondi à l'euro près.
+
+Ne modifie pas les informations du bien.
+N'invente pas de caractéristiques supplémentaires.
+
+Entrée :
+{{input}}
+
+Renvoie uniquement un objet JSON de la forme :
+{"prix_m2": 5000}
+```
+
+Publier cette version dans Langfuse et lui attribuer le label `latest`.
+
+### 3. Préparer les fichiers d'évaluation Promptfoo
+
+Promptfoo permet de définir les cas de test et les critères utilisés pour évaluer les réponses du LLM.
+
+Créer le fichier `tests/evals/promptfooconfig.yaml` :
+
+```yaml
+description: "Evaluation du prompt immobilier depuis Langfuse"
+
+prompts:
+  - file://langfuse_eval.py:create_prompt
+
+providers:
+  - id: openai:chat:qwen-4-35b-moe
+    config:
+      apiBaseUrl: ${OPENAI_BASE_URL}
+      apiKey: ${OPENAI_API_KEY}
+      temperature: 0
+
+tests:
+  - file://langfuse_eval.py:generate_tests
+
+defaultTest:
+  options:
+    provider:
+      id: openai:chat:gemma-26b-moe
+      config:
+        apiBaseUrl: ${OPENAI_BASE_URL}
+        apiKey: ${OPENAI_API_KEY}
+        temperature: 0
+
+  assert:
+    - type: is-json
+
+    - type: python
+      value: file://langfuse_eval.py:check_price_within_20_percent
+
+    - type: latency
+      threshold: 10000
+
+    - type: llm-rubric
+      value: |
+        Evalue la qualité de la réponse produite.
+
+        Vérifie que :
+        - le prix est cohérent avec les caractéristiques du bien ;
+        - la localisation et le type de bien sont pris en compte ;
+        - la réponse respecte les consignes du prompt ;
+        - aucune caractéristique du bien n'est inventée.
+
+        Le contrôle de l'écart numérique avec le prix de référence
+        est effectué séparément par une assertion automatique.
+```
+
+L'endpoint OpenAI-compatible de LLM Lab est renseigné dans `OPENAI_BASE_URL`.
+
+L'évaluation comporte plusieurs critères :
+
+- **JSON valide** : la réponse doit respecter le format attendu.
+- **Écart de prix inférieur ou égal à 20 %** : le prix généré doit rester suffisamment proche du prix de référence.
+- **Latence** : le temps de réponse doit rester inférieur à 10 secondes.
+- **Évaluation qualitative** : un LLM-as-a-judge examine la cohérence générale de la réponse.
+
+Le LLM-as-a-judge est défini dans la configuration Promptfoo, avec le modèle utilisé comme fournisseur d'évaluation (`defaultTest.options.provider`) et les critères à examiner dans l'assertion `llm-rubric`. Il n'est pas configuré dans Langfuse.
+
+Créer ensuite le fichier `tests/evals/langfuse_eval.py` :
+
+```python
+import json
+import os
+
+from langfuse import get_client
+
+
+PROMPT_NAME = "NOM_DE_VOTRE_PROMPT"
+DATASET_NAME = "golden-set-generation"
+
+
+def create_prompt(context):
+    """Récupère la version du prompt à évaluer."""
+    langfuse = get_client()
+
+    version = os.environ["LANGFUSE_PROMPT_VERSION"]
+
+    prompt = langfuse.get_prompt(
+        PROMPT_NAME,
+        version=int(version)
+    )
+
+    return prompt.prompt
+
+
+def generate_tests():
+    """Récupère les cas de test du Golden Set."""
+    langfuse = get_client()
+    dataset = langfuse.get_dataset(DATASET_NAME)
+
+    tests = []
+
+    for item in dataset.items:
+        tests.append({
+            "description": f"Cas {item.id}",
+            "vars": {
+                "input": json.dumps(
+                    item.input,
+                    ensure_ascii=False
+                ),
+                "reference": json.dumps(
+                    item.expected_output,
+                    ensure_ascii=False
+                )
+            }
+        })
+
+    if not tests:
+        raise ValueError("Le Golden Set est vide.")
+
+    return tests
+
+
+def check_price_within_20_percent(output, context):
+    """Vérifie que le prix généré ne s'écarte pas de plus de 20 %."""
+
+    try:
+        result = json.loads(output)
+
+        generated_price = float(result["prix_m2"])
+
+        reference = context["vars"]["reference"]
+        reference = json.loads(reference)
+
+        expected_price = float(reference["prix_m2"])
+
+        if generated_price <= 0 or expected_price <= 0:
+            return False
+
+        relative_error = abs(
+            generated_price - expected_price
+        ) / expected_price
+
+        return relative_error <= 0.20
+
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+        return False
+```
+
+Remplacer `NOM_DE_VOTRE_PROMPT` par le nom donné au prompt lors de son enregistrement manuel dans Langfuse.
+
+Ce fichier réalise trois opérations :
+
+- `create_prompt` récupère une version précise du prompt dans Langfuse ;
+- `generate_tests` récupère les exemples du Golden Set ;
+- `check_price_within_20_percent` compare le prix généré au prix de référence et vérifie que l'écart relatif ne dépasse pas 20 %.
+
+Par exemple, pour un prix de référence de 5 000 €/m², le test accepte une réponse comprise entre 4 000 et 6 000 €/m².
+
+### 4. Créer une GitHub Action pour automatiser l'évaluation et la promotion
+
+Nous allons exécuter l'ensemble de l'évaluation dans GitHub Actions. Il n'est donc pas nécessaire d'installer Node.js ou Promptfoo dans l'environnement local.
+
+Créer le fichier `.github/workflows/eval-prompt.yaml` à partir de l'exemple de la [documentation Promptfoo](https://www.promptfoo.dev/docs/integrations/github-action/) :
+
+```yaml
+name: Evaluation et promotion du prompt
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+
+      LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY }}
+      LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY }}
+      LANGFUSE_BASE_URL: ${{ secrets.LANGFUSE_BASE_URL }}
+
+      LANGFUSE_PROMPT_NAME: NOM_DE_VOTRE_PROMPT
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Installer les dépendances Python
+        run: uv sync --frozen
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Identifier la version candidate
+        id: candidate
+        run: |
+          RESPONSE=$(curl -fsS \
+            -u "${LANGFUSE_PUBLIC_KEY}:${LANGFUSE_SECRET_KEY}" \
+            "${LANGFUSE_BASE_URL}/api/public/v2/prompts?name=${LANGFUSE_PROMPT_NAME}&label=latest")
+
+          VERSION=$(echo "$RESPONSE" | jq -r \
+            '[.data[].versions[] | select(.labels | index("latest"))][0].version')
+
+          if [ -z "$VERSION" ] || [ "$VERSION" = "null" ]; then
+            echo "Impossible de trouver la version latest."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Version candidate : $VERSION"
+
+      - name: Evaluer le prompt
+        env:
+          LANGFUSE_PROMPT_VERSION: ${{ steps.candidate.outputs.version }}
+          PROMPTFOO_PYTHON: .venv/bin/python
+        run: |
+          npx promptfoo@latest eval \
+            -c tests/evals/promptfooconfig.yaml \
+            --no-cache \
+            -o tests/evals/results.json
+
+      - name: Promouvoir vers staging
+        if: success()
+        run: |
+          curl -fsS -X PATCH \
+            -u "${LANGFUSE_PUBLIC_KEY}:${LANGFUSE_SECRET_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{"newLabels":["staging"]}' \
+            "${LANGFUSE_BASE_URL}/api/public/v2/prompts/${LANGFUSE_PROMPT_NAME}/versions/${{ steps.candidate.outputs.version }}"
+
+      - name: Archiver les résultats
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-evaluation-results
+          path: tests/evals/results.json
+          if-no-files-found: ignore
+```
+
+Remplacer `NOM_DE_VOTRE_PROMPT` par le nom du prompt créé dans Langfuse, comme dans le fichier Python précédent.
+
+Dans les paramètres du dépôt GitHub, ajouter les secrets suivants :
+
+- `OPENAI_API_KEY` : clé d'accès au fournisseur LLM.
+- `LANGFUSE_PUBLIC_KEY` : clé publique du projet Langfuse.
+- `LANGFUSE_SECRET_KEY` : clé secrète du projet Langfuse.
+- `LANGFUSE_BASE_URL` : URL de l'instance Langfuse.
+
+Ajouter également la variable de dépôt `OPENAI_BASE_URL` avec l'URL de l'API compatible OpenAI de LLM Lab, par exemple `https://llm.lab.sspcloud.fr/api`.
+
+La version candidate est récupérée automatiquement depuis Langfuse à partir du label `latest`. Elle est ensuite transmise à Promptfoo pour garantir que l'évaluation porte bien sur cette version précise.
+
+Si tous les tests réussissent, GitHub Actions appelle directement l'API de Langfuse pour attribuer le label `staging` à cette version. Aucun script Python supplémentaire n'est nécessaire pour cette opération.
+
+### 5. Déclencher et vérifier le workflow
+
+Commiter les fichiers dans le dépôt GitHub, puis ouvrir l'onglet **Actions**.
+
+1. Sélectionner le workflow « Evaluation et promotion du prompt ».
+2. Cliquer sur **Run workflow**.
+3. Vérifier que les tests Promptfoo sont exécutés sur les exemples du Golden Set.
+4. Si les tests réussissent, vérifier dans Langfuse que la version candidate porte désormais le label `staging`.
+5. Si les tests échouent, vérifier que l'étape de promotion n'a pas été exécutée.
+
+Pour tester le mécanisme d'échec, modifier temporairement le prompt afin qu'il ne renvoie plus un JSON valide. Relancer le workflow et vérifier que la promotion est bloquée.
+
+### 6. À vous de réfléchir
+
+1. Pourquoi est-il important d'évaluer un prompt sur un jeu de données de référence plutôt que de se contenter de quelques essais manuels ?
+2. Quelle différence faites-vous entre une assertion déterministe, comme la vérification d'un écart de prix inférieur à 20 %, et une évaluation qualitative par un LLM ?
+3. Pourquoi récupérer une version précise du prompt pour l'évaluation, plutôt que de récupérer `latest` à chaque appel ?
+4. Que se passerait-il si une nouvelle version du prompt était promue vers `staging` alors que les tests échouent ?
+5. Comment pourrait-on adapter ce workflow pour gérer plusieurs environnements, notamment `staging` et `production` ?
+:::
+
+Jusqu'ici, nous avons appris à qualifier notre prompt et à mettre en place des tests pour évaluer ses évolutions avant de les déployer en production. Une fois cette étape validée, nous pouvons promouvoir notre version vers l'environnement de production.
+
+Mais le travail ne s'arrête pas au déploiement. Il devient alors nécessaire de disposer d'un minimum d'observabilité sur le comportement du LLM en conditions réelles. Il s'agit à la fois de surveiller des aspects techniques (rupture du format JSON attendu, réponse incomplète ou non conforme) et de repérer des générations inhabituelles ou incohérentes qui mériteraient l'attention d'un expert métier.
+
+Les LLM-as-a-judge offrent une possibilité intéressante pour automatiser une partie de cette surveillance : ils peuvent examiner les générations, attribuer des scores et signaler certains cas à approfondir. Nous allons découvrir plusieurs évaluateurs dans Langfuse et créer un évaluateur adapté à notre cas d'usage immobilier.
+
+
 ::: {.callout-tip}
-## Application 31: Logguer les données dans S3 (répéter l'expérience x fois ?)
+**Application 32 : Évaluer et observer les générations avec des LLM-as-a-judge**
+
+Jusqu'ici, nous avons appris à qualifier notre prompt et à tester ses évolutions avant de le déployer en production. Mais une fois le modèle déployé, il faut également surveiller son comportement en conditions réelles.
+
+Il s'agit de détecter aussi bien des problèmes techniques (réponses non conformes au format attendu, informations manquantes) que des générations inhabituelles ou incohérentes qui mériteraient l'attention d'un expert métier.
+
+Les *LLM-as-a-judge* permettent d'automatiser une partie de cette surveillance en confiant à un autre modèle l'évaluation des générations. Nous allons découvrir cette fonctionnalité dans Langfuse.
+
+1. **Configurer la connexion LLM**
+
+   Dans les paramètres de Langfuse, accéder aux *LLM Connections* et créer une nouvelle connexion :
+
+   - Choisir le fournisseur `OpenAI`.
+   - Donner un nom à la connexion, par exemple `LLM Lab`.
+   - Renseigner l'URL de base de LLM Lab, en terminant par `/api`.
+   - Renseigner la clé API et le nom du modèle à utiliser pour les évaluations (par exemple `qwen-4-35b-moe`).
+   - Compléter les autres paramètres dans *Advanced Settings*, en vous aidant de la capture d'écran fournie.
+
+   ![](/chapters/applications/figures/llm_connection_advanced_settings_langfuse.png)
+
+   Cette connexion sera utilisée par Langfuse pour exécuter les évaluations, indépendamment du modèle appelé par notre application.
+
+2. **Créer un évaluateur personnalisé**
+
+   Dans la section *LLM-as-a-Judge*, cliquer sur *Set Evaluator*, puis choisir un évaluateur de type `Custom`.
+
+   - Donner un nom à l'évaluateur et sélectionner la connexion LLM configurée précédemment.
+   - Rédiger les instructions du juge : il devra apprécier la plausibilité du prix au m² généré au regard de la localisation, du type de bien, de la surface et du nombre de pièces.
+   - Ajouter les variables suivantes dans le prompt d'évaluation : `{{adresse}}`, `{{surface}}`, `{{type_local}}`, `{{nombre_pieces}}` et `{{output}}`.
+   - Associer chacune de ces variables aux champs correspondants de la trace. En particulier, `{{output}}` doit récupérer la réponse produite par notre LLM.
+   - Définir le format du résultat attendu, par exemple un score accompagné d'une justification.
+
+   Lancer l'évaluateur sur plusieurs traces et examiner les scores et justifications obtenus.
+
+3. **Comparer les évaluateurs**
+
+   Langfuse propose également des évaluateurs prédéfinis, comme `Answer Relevancy` ou `Hallucination`. Les tester sur quelques traces et comparer leurs résultats avec ceux de votre évaluateur personnalisé.
+
+   Attention : les prompts des évaluateurs prédéfinis ne sont pas modifiables, contrairement à ceux des évaluateurs de type `Custom`.
+
+   Examiner enfin les tokens consommés, la latence et les coûts associés aux évaluations. Tester plusieurs combinaisons d'évaluateurs pour observer les compromis entre niveau de surveillance et coût.
+
+   **À vous de réfléchir**
+
+   - Est-il pertinent d'évaluer toutes les générations ou seulement un échantillon ?
+   - Quels cas mériteraient d'être signalés à un expert métier ?
 
 :::
 
-::: {.callout-tip}
-## Application 32: construire un golden set avec `Label Studio` via labellisation métier
 
-:::
 
 ::: {.callout-tip}
-## Application 33: évaluer le prompt avec `promptfoo`
-
-:::
-
-::: {.callout-tip}
-## Application 34: automatiser le test de prompt pour sa qualification
-
-:::
-
-::: {.callout-tip}
-## Application 35: CRON job pour évaluer la performance du modèle sur données annotées
+## Application 34: CRON job pour évaluer la performance du modèle sur données annotées
 
 :::
