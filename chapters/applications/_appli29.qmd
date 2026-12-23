@@ -614,7 +614,7 @@ Nous allons maintenant définir notre _pipeline_ pour générer des données imm
 * Un schéma définissant le format des données attendues en sortie. Il permet de cadrer l'_output_ du LLM ;
 * Des données réelles issues de DVF, utilisées de deux façons :
     + Des biens immobiliers tirés aléatoirement, qui fourniront les caractéristiques des logements à enrichir : adresse, type de bien, surface et nombre de pièces ;
-    + Une distribution agrégée des prix au m² observés dans DVF, qui permettra au LLM de générer des valeurs vraisemblables pour la variable `prix_m2`.
+    + Une distribution agrégée des prix au m² observés dans DVF, qui permettra au LLM de générer des valeurs vraisemblables pour la variable `prix`.
 
 Nous allons adopter de bonnes pratiques pour éviter d'ajouter un monolithe à notre projet :
 
@@ -665,10 +665,10 @@ Règles :
 - Évite les valeurs aberrantes et les prix systématiquement proches de la médiane.
 
 Contraintes :
-- prix_m2 doit être un nombre strictement positif.
-- prix_m2 doit être arrondi à l'euro près.
+- prix doit être un nombre strictement positif.
+- prix doit être arrondi à l'euro près.
 - Ne modifie pas les champs d'entrée.
-- Ajoute uniquement le champ prix_m2.
+- Ajoute uniquement le champ prix.
 - Renvoie uniquement un JSON valide.
 - Renvoie un tableau de {N} objets.
 
@@ -707,14 +707,14 @@ Fichier `src/synthetic_data/schema_generation.json`
         },
         "surface": { "type": "number", "exclusiveMinimum": 0 },
         "nombre_pieces": { "type": "integer", "minimum": 1 },
-        "prix_m2": { "type": "number", "exclusiveMinimum": 0 }
+        "prix": { "type": "number", "exclusiveMinimum": 0 }
       },
       "required": [
         "adresse",
         "type_local",
         "surface",
         "nombre_pieces",
-        "prix_m2"
+        "prix"
       ]
     }
   }
@@ -791,15 +791,15 @@ def compute_observed_distribution_price(
     stat_agg_query = f"""
     SELECT
         type_local,
-        min(prix_m2) AS prix_m2_min,
-        quantile_cont(prix_m2, 0.25) AS prix_m2_q1,
-        quantile_cont(prix_m2, 0.50) AS prix_m2_q2,
-        quantile_cont(prix_m2, 0.75) AS prix_m2_q3,
-        max(prix_m2) AS prix_m2_max
+        min(prix) AS prix_min,
+        quantile_cont(prix, 0.25) AS prix_q1,
+        quantile_cont(prix, 0.50) AS prix_q2,
+        quantile_cont(prix, 0.75) AS prix_q3,
+        max(prix) AS prix_max
     FROM (
         SELECT
             type_local,
-            valeur_fonciere / surface_reelle_bati AS prix_m2
+            valeur_fonciere / surface_reelle_bati AS prix
         FROM read_parquet('{path}')
         WHERE
             type_local IN ('Maison', 'Appartement')
@@ -1064,7 +1064,7 @@ Nous allons utiliser `Langfuse` pour gérer les versions de nos prompts indépen
 
 \::: {.callout-tip}
 
-## Application 31 : Évaluer un prompt avec Promptfoo et promouvoir sur Langfuse avec GitHub Actions
+## Application 31 : Évaluer un prompt avec Promptfoo et le promouvoir sur Langfuse avec GitHub Actions
 
 Jusqu'ici, nous avons appris à gérer nos prompts et à tracer les générations avec Langfuse. Mais comment savoir si une nouvelle version du prompt améliore réellement les résultats, sans introduire de régression ?
 
@@ -1076,14 +1076,15 @@ Dans un contexte de production, le même principe peut être appliqué avec des 
 
 Un Golden Set est un ensemble de cas de test pour lesquels nous disposons d'une entrée et d'un résultat de référence. Il servira à comparer les réponses produites par différentes versions de notre prompt.
 
-Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter les exemples ci-dessous. Pour chaque item, renseigner `input` comme entrée et `expected_output` comme résultat attendu.
+Dans Langfuse, créer un dataset nommé `golden-set`, puis ajouter les exemples ci-dessous. Pour chaque item, renseigner `input` comme entrée et `expected_output` comme résultat attendu.
 
 ```{=html}
 <video src="applications/figures/goldenset_langfuse.mp4" controls autoplay loop muted playsinline style="width: 100%; border-radius: 4px;">
 </video>
 ```
 
-\<details> \<summary>Afficher les exemples du Golden Set à saisir dans Langfuse\</summary>
+<details> 
+<summary>Afficher les exemples du Golden Set à saisir dans Langfuse</summary>
 
 **Exemple 1 — Appartement à Paris**
 
@@ -1096,7 +1097,7 @@ Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter le
     "nombre_pieces": 2
   },
   "expected_output": {
-    "prix_m2": 16000
+    "prix": 16000
   }
 }
 ```
@@ -1112,7 +1113,7 @@ Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter le
     "nombre_pieces": 3
   },
   "expected_output": {
-    "prix_m2": 7000
+    "prix": 7000
   }
 }
 ```
@@ -1128,7 +1129,7 @@ Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter le
     "nombre_pieces": 1
   },
   "expected_output": {
-    "prix_m2": 5200
+    "prix": 5200
   }
 }
 ```
@@ -1144,7 +1145,7 @@ Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter le
     "nombre_pieces": 5
   },
   "expected_output": {
-    "prix_m2": 2800
+    "prix": 2800
   }
 }
 ```
@@ -1160,20 +1161,21 @@ Dans Langfuse, créer un dataset nommé `golden-set-generation`, puis ajouter le
     "nombre_pieces": 4
   },
   "expected_output": {
-    "prix_m2": 1800
+    "prix": 1800
   }
 }
 ```
 
 Ces valeurs sont des exemples pédagogiques destinés à illustrer l'évaluation. Elles ne constituent pas des prix de référence immobiliers certifiés.
-
-\</details>
+</details>
 
 ### 2. Préparer le prompt pour l'évaluation
 
 Dans l'application précédente, le prompt était conçu pour générer plusieurs biens à la fois, avec des statistiques calculées à partir de DVF. Pour l'évaluation avec Promptfoo, nous allons utiliser un prompt qui traite un bien à la fois.
 
-Dans Langfuse, adapter le prompt pour qu'il accepte une variable `input` et renvoie un objet JSON contenant `prix_m2`. Par exemple :
+Dans Langfuse, adapter le prompt pour qu'il accepte une variable `input` et renvoie un objet JSON contenant `prix`. 
+
+Par exemple:
 
 ```text
 Tu es un simulateur de prix immobiliers en France.
@@ -1197,7 +1199,7 @@ Entrée :
 {{input}}
 
 Renvoie uniquement un objet JSON de la forme :
-{"prix_m2": 5000}
+{"prix": 5000}
 ```
 
 Publier cette version dans Langfuse et lui attribuer le label `latest`.
@@ -1277,7 +1279,7 @@ from langfuse import get_client
 
 
 PROMPT_NAME = "NOM_DE_VOTRE_PROMPT"
-DATASET_NAME = "golden-set-generation"
+DATASET_NAME = "golden-set"
 
 
 def create_prompt(context):
@@ -1328,12 +1330,12 @@ def check_price_within_20_percent(output, context):
     try:
         result = json.loads(output)
 
-        generated_price = float(result["prix_m2"])
+        generated_price = float(result["prix"])
 
         reference = context["vars"]["reference"]
         reference = json.loads(reference)
 
-        expected_price = float(reference["prix_m2"])
+        expected_price = float(reference["prix"])
 
         if generated_price <= 0 or expected_price <= 0:
             return False
@@ -1487,6 +1489,7 @@ Pour tester le mécanisme d'échec, modifier temporairement le prompt afin qu'il
 3. Pourquoi récupérer une version précise du prompt pour l'évaluation, plutôt que de récupérer `latest` à chaque appel ?
 4. Que se passerait-il si une nouvelle version du prompt était promue vers `staging` alors que les tests échouent ?
 5. Comment pourrait-on adapter ce workflow pour gérer plusieurs environnements, notamment `staging` et `production` ?
+
 :::
 
 Jusqu'ici, nous avons appris à qualifier notre prompt et à mettre en place des tests pour évaluer ses évolutions avant de les déployer en production. Une fois cette étape validée, nous pouvons promouvoir notre version vers l'environnement de production.
@@ -1549,6 +1552,10 @@ Les *LLM-as-a-judge* permettent d'automatiser une partie de cette surveillance e
 
 
 ::: {.callout-tip}
-## Application 34: CRON job pour évaluer la performance du modèle sur données annotées
+## Application 33: Protection des données personnelles : Presidio et GLiNER. Détecter et anonymiser les données avant leur transmission au LLM.
+:::
+
+::: {.callout-tip}
+## Application 34: Modération et garde-fous : Shieldstral via LiteLLM. Autoriser, encadrer ou bloquer les requêtes, puis contrôler les réponses.
 
 :::
