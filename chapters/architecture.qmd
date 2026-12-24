@@ -28,104 +28,21 @@ Dans le chapitre précédent, nous avons vu comment produire du code auto-docume
 
 Le principe directeur de ce chapitre est la **modularité**, déclinée à l'échelle du projet tout entier : **séparer les couches** qui le composent — code, données, configuration et secrets — plutôt que de tout mélanger. Ainsi, chaque couche a sa logique et son cycle de vie propres : le code évolue avec les besoins, les données au fil de l'intégration de nouvelles sources, la configuration et les secrets avec l'intégration de nouveaux services (requêtage d'API, accès à des bases de données, etc.). Les séparer permet de faire évoluer chaque couche de manière plus indépendante et limite ainsi le risque qu'un changement mal anticipé dans une partie du projet se répercute au projet dans son ensemble. Par ailleurs, une structure modulaire permet d'entrer plus rapidement dans une base de code que l'on a pas forcément développé soi-même, ce qui facilite sa **maintenabilité** dans le temps.
 
-![Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible](/static/environment_messy.png){fig-alt="Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible"}
+![Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent dans un unique dossier de projet : l'architecture du projet n'est pas lisible.](/static/environment_messy.png){fig-alt="Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible"}
 
-![Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux](/static/environment_clean.png){fig-alt="Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux"}
+![Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux.](/static/environment_clean.png){fig-alt="Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux"}
 
-Ces principes d'architecture servent donc les mêmes objectifs que le chapitre précédent — **lisibilité** et **maintenabilité** — et y en ajoutent de nouveaux :
+Ces principes d'architecture servent donc les mêmes objectifs que le chapitre précédent — **lisibilité** et **maintenabilité** — et en ajoutent de nouveaux :
 
 - **portabilité** : en séparant nettement les _inputs_ et leur provenance (le code sur une forge `Git`, les données sur un service de stockage dédié, etc.), on rend moins coûteux un changement d'environnement de calcul (ex : passer d'un projet développé en local à une instracture _cloud_). L'application de ces principes est donc un préalable indispensable avant le [chapitre sur la Portabilité](/chapters/portability.qmd) ;  
 - **sécurité** : maintenir une séparation nette entre le code et les données / secrets du projet limitent les risques que ces derniers fuitent à travers du code.
 
-Ce chapitre décline ce principe en quatre temps :
+Ce chapitre est décliné en quatre grands principes :
 
-1. Reconnaître les **limites des _notebooks_** pour la mise en production : utiles pour l'exploration, ils cèdent la place à des scripts pour l'industrialisation ;
-2. Approfondir la **modularité** : du découpage du code en modules à la séparation des couches code, données, configuration et secrets ;
-3. S'appuyer sur les **standards communautaires** : _cookiecutters_, organisation des tests, _package_ `Python` ;
+1. Reconnaître les **limites des _notebooks_** pour la mise en production : utiles pour l'exploration, ils doivent céder leur place à des scripts lorsqu'on entre dans la phase d'**industrialisation** ;
+2. Adopter une **architecture modulaire** : du découpage du code en modules à la séparation des couches (code, données, configuration et secrets) ;
+3. S'appuyer sur les **standards communautaires** pour choisir une architecture **lisible et évolutive** :  _cookiecutters_, organisation des tests, _package_ `Python` ;
 4. **(Auto-)documenter** son projet.
-
-## Démonstration par l'exemple
-
-Voici un exemple d'organisation de projet, qui vous rappellera peut-être des souvenirs :
-
-::: {.filetree}
-- report.ipynb
-- correlation.png
-- data.csv
-- data2.csv
-- fig1.png
-- figure 2 (copy).png
-- report.pdf
-- partial data.csv
-- script.py
-- `script_final.py`
-:::
-_Source : [eliocamp.github.io](https://eliocamp.github.io/reproducibility-with-r/materials/day1/02-projects/)_
-
-L'architecture du projet présentée ci-dessous rend sa compréhension difficile. Parmi les principales questions :
-
-- Quelles sont les données en entrée de chaine ?
-- Dans quel ordre les données intermédiaires sont-elles créées ?
-- Quel est l'objet des productions graphiques ?
-- Tous les codes sont-ils utilisés dans ce projet ?
-
-En organisant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet.
-
-::: {.filetree}
-- README.md {Documentation}
-- .gitignore {Configuration}
-- data {Données
-  - raw
-    - data.csv
-    - data2.csv
-  - interim
-    - partial data.csv }
-- notebooks {Notebooks
-  - report.ipynb }
-- src {Code
-  - script.py
-  - `script_final.py` }
-- reports {Productions
-  - report.pdf
-  - figures
-    - fig1.png
-    - figure 2 (copy).png
-    - figure10.png
-    - correlation.png }
-:::
-
-::: {.callout-note}
-
-Comme `Git` est un prérequis, tout projet présente un fichier `.gitignore` (il est très important, surtout quand on manipule des données qui ne doivent pas se retrouver sur `Github` ou `Gitlab`).
-
-Un projet présente aussi systématiquement un fichier `README.md` à la racine, qui sert à la documentation publique du projet. Nous reviendrons dessus à la fin du chapitre.
-:::
-
-La structure du projet est à présent beaucoup plus claire : où se trouve la donnée, les codes, les _outputs_, etc. Il reste néanmoins des zones d'ombre : quelle est la différence entre `data.csv` et `data2.csv` ? Quels scripts doivent être exécutés -- et dans quel ordre -- pour produire les _outputs_ du projet ? Ce projet manque toujours à ce stade d'**auto-documentation** : en choisissant simplement des conventions de nommage plus parlantes pour les différents fichiers, on rend instantanément sa structure encore beaucoup plus lisible.
-
-::: {.filetree}
-- README.md {Documentation}
-- .gitignore {Configuration}
-- data {Données
-  - raw
-    - `dpe_logement_202103.csv`
-    - `dpe_logement_202003.csv`
-  - interim
-    - `dpe_logement_merged_preprocessed.csv` }
-- notebooks {Notebooks
-  - report.ipynb }
-- src {Code
-  - preprocessing.py
-  - generate_plots.py }
-- reports {Productions
-  - report.pdf
-  - figures
-    - `histogram_energy_diagnostic.png`
-    - `barplot_consumption_pcs.png`
-    - `correlation_matrix.png` }
-:::
-
-Simplement en adoptant une structure plus standard et en choisissant des conventions de nommage pertinentes pour les fichiers, on aboutit à un projet beaucoup plus transparent pour un utilisateur qui ne l'aurait pas développé -- ou le soi du futur qui y revient plusieurs mois après. L'idée est donc d'appliquer de telles conventions dès le début d'un projet de code et de s'y tenir tout du long de son développement, afin de réduire la nécessité de gros [refactoring](https://en.wikipedia.org/wiki/Code_refactoring) ultérieur très coûteux.
 
 # 1️⃣ Les _notebooks_ montrent leurs limites pour la mise en production
 
@@ -341,9 +258,94 @@ Il existe plusieurs outils pour installer un package dans le système à partir 
 
 Le package fait la transition entre un code modulaire et un code portable, concept sur lequel nous reviendrons dans le prochain chapitre.
 
-# 4️⃣ Documenter son projet
+# 4️⃣ (Auto-)documentation du projet
 
-Le principe premier, illustré dans l'exemple, est de privilégier l'**autodocumentation** via des nommages pertinents des dossiers et des fichiers.
+Le principe premier, illustré dans l'exemple, est de privilégier l'**autodocumentation** via des nommages pertinents des dossiers et des fichiers. La documentation traditionnelle reste également essentielle, en particulier à travers un fichier `README.md` qui documente le but du projet, son utilisation, ses règles de contribution.
+
+## Auto-documentation : démonstration par l'exemple
+
+Voici un exemple d'organisation de projet, qui vous rappellera peut-être des souvenirs :
+
+::: {.filetree}
+- report.ipynb
+- correlation.png
+- data.csv
+- data2.csv
+- fig1.png
+- figure 2 (copy).png
+- report.pdf
+- partial data.csv
+- script.py
+- `script_final.py`
+:::
+_Source : [eliocamp.github.io](https://eliocamp.github.io/reproducibility-with-r/materials/day1/02-projects/)_
+
+L'architecture du projet présentée ci-dessous rend sa compréhension difficile. Parmi les principales questions :
+
+- Quelles sont les données en entrée de chaine ?
+- Dans quel ordre les données intermédiaires sont-elles créées ?
+- Quel est l'objet des productions graphiques ?
+- Tous les codes sont-ils utilisés dans ce projet ?
+
+En organisant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet.
+
+::: {.filetree}
+- README.md {Documentation}
+- .gitignore {Configuration}
+- data {Données
+  - raw
+    - data.csv
+    - data2.csv
+  - interim
+    - partial data.csv }
+- notebooks {Notebooks
+  - report.ipynb }
+- src {Code
+  - script.py
+  - `script_final.py` }
+- reports {Productions
+  - report.pdf
+  - figures
+    - fig1.png
+    - figure 2 (copy).png
+    - figure10.png
+    - correlation.png }
+:::
+
+::: {.callout-note}
+
+Comme `Git` est un prérequis, tout projet présente un fichier `.gitignore` (il est très important, surtout quand on manipule des données qui ne doivent pas se retrouver sur `Github` ou `Gitlab`).
+
+Un projet présente aussi systématiquement un fichier `README.md` à la racine, qui sert à la documentation publique du projet. Nous reviendrons dessus à la fin du chapitre.
+:::
+
+La structure du projet est à présent beaucoup plus claire : où se trouve la donnée, les codes, les _outputs_, etc. Il reste néanmoins des zones d'ombre : quelle est la différence entre `data.csv` et `data2.csv` ? Quels scripts doivent être exécutés -- et dans quel ordre -- pour produire les _outputs_ du projet ? Ce projet manque toujours à ce stade d'**auto-documentation** : en choisissant simplement des conventions de nommage plus parlantes pour les différents fichiers, on rend instantanément sa structure encore beaucoup plus lisible.
+
+::: {.filetree}
+- README.md {Documentation}
+- .gitignore {Configuration}
+- data {Données
+  - raw
+    - `dpe_logement_202103.csv`
+    - `dpe_logement_202003.csv`
+  - interim
+    - `dpe_logement_merged_preprocessed.csv` }
+- notebooks {Notebooks
+  - report.ipynb }
+- src {Code
+  - preprocessing.py
+  - generate_plots.py }
+- reports {Productions
+  - report.pdf
+  - figures
+    - `histogram_energy_diagnostic.png`
+    - `barplot_consumption_pcs.png`
+    - `correlation_matrix.png` }
+:::
+
+Simplement en adoptant une structure plus standard et en choisissant des conventions de nommage pertinentes pour les fichiers, on aboutit à un projet beaucoup plus transparent pour un utilisateur qui ne l'aurait pas développé -- ou le soi du futur qui y revient plusieurs mois après. L'idée est donc d'appliquer de telles conventions dès le début d'un projet de code et de s'y tenir tout du long de son développement, afin de réduire la nécessité de gros [refactoring](https://en.wikipedia.org/wiki/Code_refactoring) ultérieur très coûteux.
+
+## Le fichier `README.md`
 
 Le fichier `README.md`, situé à la racine du projet, est à la fois la carte d'identité et la vitrine du projet. Sur `Github` et `Gitlab`, comme il s'agit de l'élément qui s'affiche en accueil, ce fichier fait office de première impression, instant très court qui peut être déterminant sur la valeur évaluée d'un projet.
 
