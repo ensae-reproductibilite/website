@@ -103,7 +103,7 @@ En pratique pour les utilisateurs, ces implémentations sont relativement proche
 
 Pendant longtemps, `conda` en tant que *package manager* s'est avéré très pratique en *data science*, dans la mesure où il gérait non seulement les dépendances `Python` mais aussi dans d'autres langages, comme des dépendances `C`, très utilisées par les principales librairies de _data science_ et dont l'installation peut être complexe sur certains systèmes d'exploitation. Néanmoins, depuis quelques années, l'installation de _packages_ par `pip` se fait de plus en plus par le biais de [_wheels_](https://pythonwheels.com/) qui sont des versions pré-compilées des librairies systèmes, propres à chaque configuration système.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Une différence conceptuelle entre `pip` et `conda`
 
 L'autre différence majeure avec `pip` est que `Conda` utilise une méthode plus avancée — et donc également plus coûteuse en temps — de résolution des dépendances.
@@ -116,7 +116,7 @@ les (in)compatibilités de versions, est lourd à mettre en oeuvre. Le projet [`
 
 `pip+venv` présente l'avantage de la simplicité, `conda` de la fiabilité. Selon les projets, on privilégiera l'un ou l'autre. Néanmoins, si le projet est amené à fonctionner de manière isolée dans un conteneur, `venv` suffira amplement car l'isolation sera fournie par le conteneur comme nous le verrons ultérieurement.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## C'est différent en {{< fa brands r-project >}} ?
 
 On lit souvent, notamment chez les _aficionados_ de {{< fa brands r-project >}} que la gestion des environnements en `Python` est chaotique. C'était vrai au début des années 2010 mais c'est quelques peu exagéré aujourd'hui.
@@ -345,7 +345,7 @@ ModuleNotFoundError: No module named 'numpy'
 
 Notre environnement peut être enrichi, lorsque nécessaire, avec l'installation d'un _package_ par le biais de la ligne de commande. La procédure est très similaire entre `pip` (pour les environnements `venv`) et `conda`.
 
-::: {.callout-caution collapse="true"}
+::: {.callout-caution collapse="false"}
 ## Mélanger `pip` et `conda`
 
 Il est techniquement possible d'installer des _packages_ par le biais de `pip` en étant situé dans un environnement virtuel `conda`[^sspcloud-note]. Ce n'est pas un problème pour de l'expérimentation et ça permet de développer rapidement.
@@ -737,7 +737,7 @@ Comme pour les environnements virtuels, il existe différentes implémentations 
 
 `Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents système d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
 
-::: {.callout-warning collapse="true"}
+::: {.callout-warning collapse="false"}
 ## Besoins en espace disque
 
 Il est également recommandé d'avoir de l'espace disque libre car certaines images (concept sur lequel nous reviendrons), une fois décompressées et construites, peuvent être lourdes selon la richesse des librairies installées dessus. Elles peuvent rapidement prendre quelques Gigas d'espace disque.
@@ -766,7 +766,7 @@ L'image va être uploadée (*push*) sur un dépôt (*registry*), public ou priv�
 [^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches.  
 Le second correspond à la version vivante du premier.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Mettre à disposition son image `Docker`
 
 Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `Github` ou `Gitlab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.html), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
@@ -865,7 +865,7 @@ Ici, on copie d'abord le fichier `requirements.txt` du projet, qui spécifie les
 6. `EXPOSE` : informe `Docker` que le conteneur "écoute" sur le port 5000, qui est le port par défaut utilisé par le serveur web de `Flask`. Ceci est lié à la nature du fonctionnement de `Flask` qui lance un _localhost_ sur un port donné, en l'occurrence le port 5000. ;
 7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, on lance la commande `flask run` qui sait automatiquement quelle application lancer du fait de la commande `ENV` spécifiée précédemment. On ajoute l'option `--host=0.0.0.0` pour que ce soit l'application déployée sur le _localhost_ (notre application `Flask`) qui soit mis à disposition de l'utilisateur final.
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 ## Choisir l'image de base
 
 Dans l'idéal, on essaie de partir d'une couche la plus petite possible pour limiter la taille de l'image finalement obtenue. Il n'est en effet pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}}.
@@ -881,7 +881,7 @@ Par essai et erreur. Lors de l'étape de [build](#build) que l'on verra juste ap
 Il est recommandé, avant d'essayer de créer une image `Docker`, de passer par l'étape intermédiaire dans la démarche de reproductibilité qu'est la création d'un script shell (`.sh`). Cette approche graduelle est illustrée dans [l'application fil rouge](/chapters/application.qmd).
 
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## L'instruction `COPY`
 La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine: pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
 :::
