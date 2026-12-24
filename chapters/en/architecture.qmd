@@ -1,26 +1,26 @@
 <details>
 <summary>
-Expand the _slides_ below or [click here](https://ensae-reproductibilite.github.io/website/en/slides/#/project-structure) to display them in full screen.
+Expand the _slides_ below or [click here](https://ensae-reproductibilite.github.io/website/en/slides/#/project-architecture) to display them in full screen.
 </summary>
 
 
-{{< slides project-structure >}}
+{{< slides project-architecture >}}
 
 </details>
 
 # Introduction
 
-Structuring a project immediately helps identify both the code elements and ancillary parts, such as dependencies to manage, documentation, etc. High-quality scripts alone are not enough to ensure the overall quality of a _data science_ project.
+A well-defined project architecture immediately helps identify both the code elements and ancillary parts, such as dependencies to manage, documentation, etc. High-quality scripts alone are not enough to ensure the overall quality of a _data science_ project.
 
 A clear and methodical organization of code and data makes the project easier to understand and facilitates updating and evolving the code. It’s much easier to improve a production pipeline when its components are clearly and distinctly separated rather than all mixed together.
 
-![](/static/avant-apres-projet.webp){fig-alt="Animation showing the transition from a messy project, where data, code, configuration and deliverables are mixed together, to a structured project where they are kept separate and feed a machine that produces the final deliverable"}
+![](/static/avant-apres-projet.webp){fig-alt="Animation showing the transition from a messy project, where data, code, configuration and deliverables are mixed together, to a well-organized project where they are kept separate and feed a machine that produces the final deliverable"}
 
-*Before / after: from a messy project to a structured project — diagrams from the [Git & R best practices course](https://github.com/InseeFrLab/formation-bonnes-pratiques-git-R) (InseeFrLab, MIT license).*
+*Before / after: from a messy project to a well-organized project — diagrams from the [Git & R best practices course](https://github.com/InseeFrLab/formation-bonnes-pratiques-git-R) (InseeFrLab, MIT license).*
 
-As in the previous chapter, the goal of a good project structure is to enhance both the **readability** and **maintainability** of the code. Also like before, the organization of a project combines formal rules driven by the language (e.g., how the language handles interdependence between scripts) with arbitrary conventions that may evolve over time.
+As in the previous chapter, the goal of good project architecture is to enhance both the **readability** and **maintainability** of the code. Also like before, the organization of a project combines formal rules driven by the language (e.g., how the language handles interdependence between scripts) with arbitrary conventions that may evolve over time.
 
-The goal is to remain pragmatic in how we structure the project, adapting it to its intended purpose. Depending on whether the final deliverable is an API or a web app, the technical solution we implement will require different script structures. However, some universal principles can still apply, and we should allow ourselves flexibility if the project's _outputs_ change over time.
+The goal is to remain pragmatic about project architecture, adapting it to its intended purpose. Depending on whether the final deliverable is an API or a web app, the technical solution we implement will require different script layouts. However, some universal principles can still apply, and we should allow ourselves flexibility if the project's _outputs_ change over time.
 
 The first and non-negotiable step is to use `Git` ([see dedicated chapter](/chapters/git.qmd)). With `Git`, bad practices that could hinder the project’s future development become very obvious and can be fixed early on.
 
@@ -28,14 +28,14 @@ The key principles are as follows:
 
 1. Favor scripts over notebooks — a specific concern for _data science_ projects
 2. Organize your project modularly
-3. Adopt community standards for project structure
+3. Adopt community standards for project architecture
 4. (Self)-document your project
 
 These principles are a direct continuation of those covered in the previous chapter.
 
 ## Demonstration by Example
 
-Here’s an example of a project structure that might bring back memories:
+Here’s an example of project architecture that might bring back memories:
 
 ```
 ├── report.qmd
@@ -51,14 +51,14 @@ Here’s an example of a project structure that might bring back memories:
 ```
 _Source : [eliocamp.github.io](https://eliocamp.github.io/reproducibility-with-r/materials/day1/02-projects/)_
 
-The following project structure makes it difficult to understand the project. Some key questions arise:
+The following project architecture makes it difficult to understand the project. Some key questions arise:
 
 - What are the input data to the pipeline?
 - In what order are the intermediate data generated?
 - What is the purpose of the graphical outputs?
 - Are all the scripts actually used in this project?
 
-By structuring the folder using simple rules — for example, organizing it into _inputs_ and _outputs_ folders — we can significantly improve the project's readability.
+By applying simple rules to the folder — for example, organizing it into _inputs_ and _outputs_ folders — we can significantly improve the project's readability.
 
 ```
 ├── README.md
@@ -94,7 +94,7 @@ A project using continuous integration will also include specific files:
 
 :::
 
-By simply changing the file names, the project structure becomes much more readable:
+By simply changing the file names, the project architecture becomes much more readable:
 
 ```
 ├── README.md
@@ -145,11 +145,11 @@ These issues are particularly tied to the challenges of _data science_:
 
 The recommendations in this course aim to make long-term maintenance of data science projects as lightweight as possible by promoting code that can be reused by others (or yourself in the future). The best practice is to use self-contained `Python` scripts (with respect to dependencies) encapsulated within a more or less formal processing pipeline. Depending on the project and infrastructure, this might be a single `Python` script or a formal pipeline. The level of formalism should be adjusted depending on available time.
 
-# 2️⃣ Fostering a Modular Structure
+# 2️⃣ Fostering Modular Architecture
 
 In the previous chapter, we recommended using functions. Grouping several functions into a file is called a **module**.
 
-Modularity is a fundamental programming principle that involves dividing a program into several independent modules or scripts, each with a specific purpose. As previously mentioned, structuring a project into modules makes the code more **readable**, **maintainable**, and **reusable**. `Python` provides a flexible and powerful import system, which allows control over variable scope, name conflicts, and dependencies between modules[^1-en].
+Modularity is a fundamental programming principle that involves dividing a program into several independent modules or scripts, each with a specific purpose. As previously mentioned, a modular project architecture makes the code more **readable**, **maintainable**, and **reusable**. `Python` provides a flexible and powerful import system, which allows control over variable scope, name conflicts, and dependencies between modules[^1-en].
 
 [^1-en]: In this regard, `Python` is much more reliable than `R`. In `R`, if two scripts use functions with the same name but from different packages, there will be a conflict. In `Python`, each module is imported as its own _package_.
 
@@ -247,18 +247,18 @@ Si on écrit des tests unitaires, il est important de les maintenir ! Prendre du
 
 ## Transformer son projet en _package_ `Python`
 
-Le _package_ est la structure aboutie d'un projet `Python` autosuffisant. Il s'agit d'une manière formelle de contrôler la reproductibilité d'un projet car :
+Le _package_ formalise l'architecture d'un projet `Python` autosuffisant. Il s'agit d'une manière formelle de contrôler la reproductibilité d'un projet car :
 
 - le _package_ assure une gestion cohérente des dépendances
-- le _package_ offre une certaine structure pour la documentation
+- le _package_ offre un cadre pour la documentation
 - le _package_ facilite la réutilisation du code
 - le _package_ permet des économies d'échelle, car on peut réutiliser l'un des packages pour un autre projet
 - le _package_ facilite le déboggage car il est plus facile d'identifier une erreur quand elle est dans un package
 - ...
 
-En `Python`, le _package_ est une structure peu contraignante si on a adopté les bonnes pratiques de structuration de projet. À partir de la structure modulaire précédemment évoquée, il n'y a qu'un pas vers le package : l'ajout d'un fichier `pyproject.toml` qui contrôle la construction du _package_ ([voir ici](https://py-pkgs.org/03-how-to-package-a-python)).
+En `Python`, le _package_ est peu contraignant si on a adopté les bonnes pratiques d'architecture de projet. À partir de l'architecture modulaire précédemment évoquée, il n'y a qu'un pas vers le package : l'ajout d'un fichier `pyproject.toml` qui contrôle la construction du _package_ ([voir ici](https://py-pkgs.org/03-how-to-package-a-python)).
 
-Il existe plusieurs outils pour installer un package dans le système à partir d'une structure de fichiers locale. Les deux principaux sont :
+Il existe plusieurs outils pour installer un package dans le système à partir d'une arborescence locale de fichiers. Les deux principaux sont :
 
 - [`setuptools`](https://pypi.org/project/setuptools/)
 - [`poetry`](https://python-poetry.org/)
@@ -269,9 +269,9 @@ Le package fait la transition entre un code modulaire et un code portable, conce
 
 ## _Cookiecutters_
 
-In `Python`, there are standardized project structure templates: called [`cookiecutters`](https://cookiecutter.readthedocs.io/en/stable/). These are community-maintained templates for project directory trees (`.py` files as well as documentation, config, etc.) that can be used as a starting point.
+In `Python`, standardized project architecture templates are called [`cookiecutters`](https://cookiecutter.readthedocs.io/en/stable/). These are community-maintained templates for project directory trees (`.py` files as well as documentation, config, etc.) that can be used as a starting point.
 
-The idea behind [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) is to offer ready-to-use templates to **initialize** a project with a scalable structure. We'll follow the structure proposed by the [_cookiecutter data science_](https://drivendata.github.io/cookiecutter-data-science/) community template. The syntax to use is:
+The idea behind [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) is to offer ready-to-use templates to **initialize** a project with a scalable architecture. We'll follow the architecture proposed by the [_cookiecutter data science_](https://drivendata.github.io/cookiecutter-data-science/) community template. The syntax to use is:
 
 ```bash
 $ pip install cookiecutter
@@ -281,7 +281,7 @@ $ cookiecutter https://github.com/drivendata/cookiecutter-data-science
 The template is customizable, particularly for integrating with remote storage systems. The generated directory tree is large enough to support diverse project types — you typically won't need every single component included by default.
 
 <details>
-<summary>Full structure generated by the cookiecutter data science template</summary>
+<summary>Full project architecture generated by the cookiecutter data science template</summary>
 
 *(Identique au bloc ci-dessus – déjà internationalisé)*
 
@@ -338,18 +338,18 @@ If you write unit tests, it’s important to maintain them! Spending time writin
 
 ## Turning Your Project Into a `Python` _Package_
 
-A _package_ is the finalized structure of a self-contained `Python` project. It provides a formal way to ensure the reproducibility of a project because:
+A _package_ formalizes the architecture of a self-contained `Python` project. It provides a formal way to ensure the reproducibility of a project because:
 
 - the _package_ handles dependencies consistently
-- the _package_ offers built-in documentation structure
+- the _package_ offers a built-in documentation framework
 - the _package_ facilitates code reuse
 - the _package_ enables scalability—you can reuse a package across projects
 - the _package_ simplifies debugging since it's easier to pinpoint errors in a package
 - ...
 
-In `Python`, packages are relatively easy to set up if you follow good project structuring practices. From the previously discussed modular structure, it’s a short step to a package: simply add a `pyproject.toml` file to control how the _package_ is built ([see here](https://py-pkgs.org/03-how-to-package-a-python)).
+In `Python`, packages are relatively easy to set up if you follow good project architecture practices. From the previously discussed modular architecture, it’s a short step to a package: simply add a `pyproject.toml` file to control how the _package_ is built ([see here](https://py-pkgs.org/03-how-to-package-a-python)).
 
-There are several tools for installing a package locally from a file structure. The two most common are:
+There are several tools for installing a package locally from a file layout. The two most common are:
 
 - [`setuptools`](https://pypi.org/project/setuptools/)
 - [`poetry`](https://python-poetry.org/)

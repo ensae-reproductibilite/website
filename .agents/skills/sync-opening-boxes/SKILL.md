@@ -41,7 +41,7 @@ Not all chapters actually have a box yet. Derive the list of chapters that have 
 
 ## Where the EN box lives
 
-- Chapters with an EN version included from a separate file (`big-data`, `code-quality`, `introduction`, `portability`, `projects-architecture`): the EN box is in `chapters/en/<name>.qmd`.
+- Chapters with an EN version included from a separate file (`big-data`, `code-quality`, `introduction`, `portability`, `architecture`): the EN box is in `chapters/en/<name>.qmd`.
 - Chapters with an inline EN block (e.g. `galerie`): the EN box sits in the `when-profile="en"` block of the same file.
 - FR-only chapters (no `content-visible` block): only the FR box exists; flag the missing EN version, do not create it.
 

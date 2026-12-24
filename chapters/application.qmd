@@ -95,7 +95,7 @@ Si vous suivez ces premières applications, vous devriez acquérir les notions s
 
 - Utilisation du **terminal** (voir [Linux 101](/chapters/linux101.qmd)) ;
 - **Qualité du code** (voir [Qualité du code](/chapters/code-quality.qmd)) ;
-- **Architecture de projets** (voir [Architecture des projets](/chapters/projects-architecture.html)) ;
+- **Architecture des projets** (voir [Architecture des projets](/chapters/architecture.html)) ;
 - **Contrôle de version** avec `Git` (voir [Rappels `Git`](/chapters/git.qmd)) ;
 - **Travail collaboratif** avec `Git` et `GitHub` (voir [Rappels `Git`](/chapters/git.qmd)).
 :::
@@ -198,7 +198,7 @@ un processus, il serait possible d'adopter le paradigme de la **programmation or
 Cela ne se remarque pas encore vraiment car nous avons de nombreuses définitions de fonctions (plus d'une centaine de lignes) mais notre chaine de production est beaucoup plus concise : les diagnostics de qualité tiennent en une boucle et chaque indicateur récupéré sur l'API Melodi en un appel de fonction. Cette auto-discipline facilitera grandement les étapes ultérieures. Cela aurait été néanmoins beaucoup moins coûteux en temps d'adopter ces bons gestes de manière plus précoce.
 
 
-# Partie 2 : adoption d'une structure modulaire {#partie2}
+# Partie 2 : adoption d'une architecture modulaire {#partie2}
 
 Dans la partie précédente, on a appliqué de manière incrémentale de nombreuses bonnes pratiques vues tout au long du cours. Ce faisant, on s'est déjà considérablement rapprochés d'un possible partage du code : celui-ci est lisible et intelligible. Le code est proprement versionné sur un dépôt `GitHub`.
 
@@ -212,7 +212,7 @@ Dans cette partie nous allons continuer les améliorations incrémentales de not
 
 1. Modularisation du code `Python` pour séparer les différentes
 étapes de notre _pipeline_ ;
-1. Adopter une structure standardisée pour notre projet afin
+1. Adopter une architecture standardisée pour notre projet afin
 d'autodocumenter l'organisation de celui-ci ;
 1. Documenter les _packages_ indispensables à l'exécution du code ;
 4. Stocker les données dans un environnement adéquat
@@ -227,9 +227,9 @@ Nous allons profiter de la modularisation pour adopter une structure applicative
 {{< include "./applications/_appli5.qmd" >}}
 
 
-## Étape 2 : adopter une architecture standardisée de projet
+## Étape 2 : adopter une architecture de projet standardisée
 
-On dispose maintenant d'une application `Python` fonctionnelle. Néanmoins, le projet est certes plus fiable mais sa structuration laisse à désirer et s'il continuait à être organisé de la même manière à mesure qu'il devenait plus ambitieux il deviendrait de plus en plus difficile de rentrer à nouveau dans celui-ci après une pause de quelques jours.
+On dispose maintenant d'une application `Python` fonctionnelle. Néanmoins, le projet est certes plus fiable mais son architecture laisse à désirer et s'il continuait à être organisé de la même manière à mesure qu'il devenait plus ambitieux il deviendrait de plus en plus difficile de rentrer à nouveau dans celui-ci après une pause de quelques jours.
 
 <details>
 <summary>Etat actuel du projet 🙈</summary>
@@ -255,26 +255,26 @@ On dispose maintenant d'une application `Python` fonctionnelle. Néanmoins, le p
 
 </details>
 
-Comme cela est expliqué dans la partie [Structure des projets](/chapters/projects-architecture.html), on va adopter une structure certes arbitraire mais qui va faciliter l'autodocumentation de notre projet. De plus, une telle structure va faciliter des évolutions optionnelles comme la _packagisation_ du projet. Passer d'une structure modulaire bien faite à un _package_ est quasi-immédiat en `Python`.
+Comme cela est expliqué dans la partie [Architecture des projets](/chapters/architecture.html), on va adopter une architecture certes arbitraire mais qui va faciliter l'autodocumentation de notre projet. De plus, une telle architecture va faciliter des évolutions optionnelles comme la _packagisation_ du projet. Passer d'une architecture modulaire bien faite à un _package_ est quasi-immédiat en `Python`.
 
-On va donc modifier l'architecture de notre projet pour la rendre plus standardisée. Pour cela, on va s'inspirer des structures [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) qui génèrent des _templates_ de projet. En l'occurrence notre source d'inspiration sera le [_template datascience_](https://drivendata.github.io/cookiecutter-data-science/) issu d'un effort communautaire pour déterminer la localisation adéquate des éléments communs à tout projet de science de données.
+On va donc modifier l'architecture de notre projet pour la rendre plus standardisée. Pour cela, on va s'inspirer des _templates_ [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) qui définissent une architecture de projet. En l'occurrence notre source d'inspiration sera le [_template datascience_](https://drivendata.github.io/cookiecutter-data-science/) issu d'un effort communautaire pour déterminer la localisation adéquate des éléments communs à tout projet de science de données.
 
 ::: {.callout-note}
-L'idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l'on utilise pour **initialiser** un projet, afin de bâtir à l'avance une structure évolutive. La syntaxe à utiliser dans ce cas est la suivante :
+L'idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l'on utilise pour **initialiser** un projet, afin de bâtir à l'avance une architecture évolutive. La syntaxe à utiliser dans ce cas est la suivante :
 
 ```{.bash filename="terminal"}
 pip install cookiecutter
 cookiecutter https://github.com/drivendata/cookiecutter-data-science -c v1
 ```
 
-Ici, on a déjà un projet, on va donc faire les choses dans l'autre sens : on va s'inspirer de la structure proposée afin de réorganiser celle de notre projet selon les standards communautaires.
+Ici, on a déjà un projet, on va donc faire les choses dans l'autre sens : on va s'inspirer de l'architecture proposée afin de réorganiser notre projet selon les standards communautaires.
 :::
 
-En s'inspirant du _cookiecutter data science_ on va adopter la structure suivante:
+En s'inspirant du _cookiecutter data science_ on va adopter l'architecture suivante :
 
 <details>
 <summary>
-Structure recommandée
+Architecture recommandée
 </summary>
 
 ::: {.filetree}
@@ -439,14 +439,14 @@ Le taux de couverture est souvent mis en avant par les gros projets comme indica
 
 ## Étape 2 : transformer son projet en package (optionnel)
 
-Notre projet est modulaire, ce qui le rend assez simple à transformer en _package_ en s'inspirant de la structure du `cookiecutter` adapté. En fait, il ne nous manque qu'un fichier essentiel, le principal distinguant un projet classique d'un package : `pyproject.toml`. de [cet ouvrage](https://py-pkgs.org/03-how-to-package-a-python#package-structure).
+Notre projet est modulaire, ce qui le rend assez simple à transformer en _package_ en s'inspirant de l'architecture du `cookiecutter` adapté. En fait, il ne nous manque qu'un fichier essentiel, le principal distinguant un projet classique d'un package : `pyproject.toml`. de [cet ouvrage](https://py-pkgs.org/03-how-to-package-a-python#package-structure).
 
 Ce fichier permet de contrôler de manière formelle l'interaction entre nos scripts et le monde extérieur (l'isolation plus ou moins forte entre notre _package_ et le reste de l'écosystème `Python`) tout en donnant des indications à `Python` sur la manière de construire et installer notre _package_ fait maison.
 
-On va créer un _package_ nommé `dvfml` qui encapsule tout notre code et qui sera appelé par notre script principal. La structure attendue est la suivante:
+On va créer un _package_ nommé `dvfml` qui encapsule tout notre code et qui sera appelé par notre script principal. L'architecture attendue est la suivante :
 
 <details>
-<summary>Structure visée</summary>
+<summary>Architecture visée</summary>
 
 ::: {.filetree}
 - application
@@ -472,7 +472,7 @@ On va créer un _package_ nommé `dvfml` qui encapsule tout notre code et qui se
 </details>
 
 <details>
-<summary>Rappel: structure actuelle</summary>
+<summary>Rappel : architecture actuelle</summary>
 
 ::: {.filetree}
 - application
@@ -503,9 +503,9 @@ Il existe plusieurs _frameworks_ pour construire un _package_. Nous allons privi
 
 {{< checkpoint appli8 "Reprendre à partir d'ici" "true" "pre-appli10" >}}
 
-Dans la partie précédente, on a appliqué de manière incrémentale de nombreuses bonnes pratiques vues dans les chapitres [Qualité du code](/chapters/code-quality.html) et [Structure des projets](/chapters/projects-architecture.html) tout au long du cours.
+Dans la partie précédente, on a appliqué de manière incrémentale de nombreuses bonnes pratiques vues dans les chapitres [Qualité du code](/chapters/code-quality.html) et [Architecture des projets](/chapters/architecture.html) tout au long du cours.
 
-Ce faisant, on s'est déjà considérablement rapproché d'une possible mise en production : le code est lisible, la structure du projet est normalisée et évolutive, et le code est proprement versionné sur un dépôt `GitHub` {{< fa brands github >}}.
+Ce faisant, on s'est déjà considérablement rapproché d'une possible mise en production : le code est lisible, l'architecture du projet est normalisée et évolutive, et le code est proprement versionné sur un dépôt `GitHub` {{< fa brands github >}}.
 
 
 <details>

@@ -33,7 +33,7 @@ Keep only files that contain French prose: `chapters/*.qmd` (FR part), `slides/s
 
 Each chapter lives in `chapters/<name>.qmd`. The French prose sits inside a `::: {.content-visible when-profile="fr"}` block; the English version is either:
 
-- **included from a separate file**: the `when-profile="en"` block contains `{{< include "/chapters/en/<name>.qmd" >}}`, and the EN prose lives in `chapters/en/<name>.qmd` (currently: `big-data`, `code-quality`, `introduction`, `portability`, `projects-architecture`) ;
+- **included from a separate file**: the `when-profile="en"` block contains `{{< include "/chapters/en/<name>.qmd" >}}`, and the EN prose lives in `chapters/en/<name>.qmd` (currently: `big-data`, `code-quality`, `introduction`, `portability`, `architecture`) ;
 - **inline**: the EN prose sits directly in the `when-profile="en"` block of the same file (currently: `galerie`).
 
 The YAML frontmatter carries both languages: `title` / `title-en` and `description` / `description-en`. Update the `-en` fields when the FR fields change.
@@ -80,7 +80,7 @@ Chapters embed slides with `{{< slides some-anchor >}}` and link to them with `#
 | Mise en pratique | Hands-on practice |
 | Application fil rouge | Running example (navbar: "Application") |
 | Qualité du code | Code quality |
-| Structure des projets | Projects structure |
+| Architecture des projets | Project architecture |
 | Traitement des données volumineuses | Big data |
 | Portabilité | Portability |
 | Déploiement | Deployment |
