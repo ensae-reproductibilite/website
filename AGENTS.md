@@ -25,7 +25,6 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 - Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
 - Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
 - **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
-- **Work on a separate branch.** Before making changes, create a new branch from the current one. Only commit directly to the active branch when the user explicitly asks for it.
 - **NO PUSH !!** You cannot push code. Only user can.
 
 ## Style rules
