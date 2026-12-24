@@ -24,17 +24,18 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 # Introduction
 
-Dans le chapitre précédent, nous avons vu comment produire du code de qualité — fonctions, nommage, tests. Mais un projet de _data science_ ne se résume pas à son code : il mêle aussi des **données**, de la **configuration**, des **secrets** et des livrables. Des scripts de bonne qualité ne suffisent donc pas à faire un projet de qualité : encore faut-il que l'ensemble soit organisé pour qu'on s'y retrouve immédiatement.
+Dans le chapitre précédent, nous avons vu comment produire du code auto-documenté et respectant des standards de qualité. Mais un projet de _data science_ ne se résume pas à son code : il mêle aussi des **données**, de la **configuration**, des **secrets**, et produit _in fine_ des livrables (tables de données, site internet, API, etc.). Des _scripts_ de bonne qualité ne suffisent donc pas à faire un _projet_ de qualité : encore faut-il que l'ensemble soit organisé pour qu'on s'y retrouve immédiatement.
 
-Le principe directeur de ce chapitre est la **modularité**, déclinée à l'échelle du projet tout entier : **séparer les couches** qui le composent — code, données, configuration et secrets — plutôt que de tout mélanger. Chaque couche a sa logique et son cycle de vie propres : le code évolue avec les besoins, les données avec les sources, les secrets avec les habilitations. Les séparer permet de faire évoluer chaque couche indépendamment, de comprendre le projet en un coup d'œil et d'éviter qu'une donnée sensible ou un jeton d'authentification ne se retrouve dans le code versionné.
+Le principe directeur de ce chapitre est la **modularité**, déclinée à l'échelle du projet tout entier : **séparer les couches** qui le composent — code, données, configuration et secrets — plutôt que de tout mélanger. Ainsi, chaque couche a sa logique et son cycle de vie propres : le code évolue avec les besoins, les données au fil de l'intégration de nouvelles sources, la configuration et les secrets avec l'intégration de nouveaux services (requêtage d'API, accès à des bases de données, etc.). Les séparer permet de faire évoluer chaque couche de manière plus indépendante et limite ainsi le risque qu'un changement mal anticipé dans une partie du projet se répercute au projet dans son ensemble. Par ailleurs, une structure modulaire permet d'entrer plus rapidement dans une base de code que l'on a pas forcément développé soi-même, ce qui facilite sa **maintenabilité** dans le temps.
 
-![Projet désordonné : éléments mélangés](/static/environment_messy.png){fig-alt="Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent, sans séparation des responsabilités"}
+![Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible](/static/environment_messy.png){fig-alt="Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible"}
 
-![Projet bien organisé : séparation des couches constitutives du projet](/static/environment_clean.png){fig-alt="Schéma d'un projet bien organisé : les données, le code et la configuration, séparés, alimentent une machine exécutant le code, qui produit le livrable final"}
+![Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux](/static/environment_clean.png){fig-alt="Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux"}
 
-Cette organisation sert les mêmes objectifs que le chapitre précédent — **lisibilité** et **maintenabilité** — et y ajoute la **portabilité** (le projet fonctionne à l'identique sur n'importe quelle machine) et la **sécurité** (données et secrets hors du code). Elle reste pragmatique : l'architecture s'adapte à la finalité du projet — un modèle exposé par une API ne s'organise pas comme un site web — et à sa phase de vie, mais certains principes sont universels.
+Ces principes d'architecture servent donc les mêmes objectifs que le chapitre précédent — **lisibilité** et **maintenabilité** — et y en ajoutent de nouveaux :
 
-Le premier geste, non négociable, est d'utiliser `Git` ([voir le chapitre dédié](/chapters/git.qmd)) : les mauvaises pratiques d'organisation y deviennent visibles très tôt et peuvent être corrigées avant de pénaliser le projet.
+- **portabilité** : en séparant nettement les _inputs_ et leur provenance (le code sur une forge `Git`, les données sur un service de stockage dédié, etc.), on rend moins coûteux un changement d'environnement de calcul (ex : passer d'un projet développé en local à une instracture _cloud_). L'application de ces principes est donc un préalable indispensable avant le [chapitre sur la Portabilité](/chapters/portability.qmd) ;  
+- **sécurité** : maintenir une séparation nette entre le code et les données / secrets du projet limitent les risques que ces derniers fuitent à travers du code.
 
 Ce chapitre décline ce principe en quatre temps :
 
@@ -68,7 +69,7 @@ L'architecture du projet présentée ci-dessous rend sa compréhension difficile
 - Quel est l'objet des productions graphiques ?
 - Tous les codes sont-ils utilisés dans ce projet ?
 
-En organisant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet
+En organisant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet.
 
 ::: {.filetree}
 - README.md {Documentation}
@@ -97,16 +98,10 @@ En organisant le dossier en suivant des règles simples, par exemple en séparan
 
 Comme `Git` est un prérequis, tout projet présente un fichier `.gitignore` (il est très important, surtout quand on manipule des données qui ne doivent pas se retrouver sur `Github` ou `Gitlab`).
 
-Un projet présente aussi un fichier `README.md` à la racine, nous reviendrons dessus.
-
-Un projet qui utilise l'intégration continue contiendra également des fichiers spécifiques :
-
-- si vous utilisez `Gitlab`, les instructions sont stockées dans le fichier `.gitlab-ci.yml` ;
-- si vous utilisez `Github`, cela se passe dans le dossier `.github/workflows`.
-
+Un projet présente aussi systématiquement un fichier `README.md` à la racine, qui sert à la documentation publique du projet. Nous reviendrons dessus à la fin du chapitre.
 :::
 
-En changeant simplement le nom des fichiers, on rend l'architecture du projet très lisible :
+La structure du projet est à présent beaucoup plus claire : où se trouve la donnée, les codes, les _outputs_, etc. Il reste néanmoins des zones d'ombre : quelle est la différence entre `data.csv` et `data2.csv` ? Quels scripts doivent être exécutés -- et dans quel ordre -- pour produire les _outputs_ du projet ? Ce projet manque toujours à ce stade d'**auto-documentation** : en choisissant simplement des conventions de nommage plus parlantes pour les différents fichiers, on rend instantanément sa structure encore beaucoup plus lisible.
 
 ::: {.filetree}
 - README.md {Documentation}
@@ -130,7 +125,7 @@ En changeant simplement le nom des fichiers, on rend l'architecture du projet tr
     - `correlation_matrix.png` }
 :::
 
-Maintenant, le type de données en entrée de chaine est clair, le lien entre les scripts, les données intermédiaires et les productions est transparent.
+Simplement en adoptant une structure plus standard et en choisissant des conventions de nommage pertinentes pour les fichiers, on aboutit à un projet beaucoup plus transparent pour un utilisateur qui ne l'aurait pas développé -- ou le soi du futur qui y revient plusieurs mois après. L'idée est donc d'appliquer de telles conventions dès le début d'un projet de code et de s'y tenir tout du long de son développement, afin de réduire la nécessité de gros [refactoring](https://en.wikipedia.org/wiki/Code_refactoring) ultérieur très coûteux.
 
 # 1️⃣ Les _notebooks_ montrent leurs limites pour la mise en production
 
