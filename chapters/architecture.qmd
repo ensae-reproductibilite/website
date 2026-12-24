@@ -45,7 +45,7 @@ Ce chapitre est décliné en quatre grands principes :
 4. **(Auto-)documenter** son projet.
 
 
-# 1️⃣ Passer des _notebooks_ aux scripts pour industrialiser le projet
+# Passer des _notebooks_ aux scripts pour l'industrialisation
 
 Les _notebooks_ Jupyter sont très pratiques pour **tâtonner, expérimenter et communiquer**. Ils sont donc un point d'entrée intéressant en début de projet (pour l'**expérimentation**) et en fin de projet (pour la **communication**). En revanche, **leur nature interactive se prête très mal à la phase d'industrialisation** d'un projet, qui va nécessiter d'exécuter des scripts de manière ordonnancée sur un serveur, d'ajouter des contrôles automatiques à la chaîne, etc. Il n'est donc pas question de proscrire leur usage, mais de restreindre celui-ci aux phases pertinentes du cycle de vie du projet.
 
@@ -129,36 +129,104 @@ Ces limites traduisent simplement le fait qu'un projet de _data science_ **chang
 
 Concrètement, la transition se fait souvent en exportant le _notebook_ en script (depuis `VSCode` ou avec `jupytext`), puis en nettoyant le code obtenu : c'est précisément le point de départ du chapitre [Application](/chapters/application.qmd), où le projet fil rouge part d'un _notebook_ monolithique `dvf.ipynb` dont la conversion en script `.py` est la première étape.
 
-# 2️⃣ Adopter une architecture modulaire
 
-Dans le chapitre précédent, nous avons recommandé l'utilisation des fonctions. Le regroupement de plusieurs fonctions dans un fichier est appelé un **module**.
+# Adopter une architecture modulaire
 
-La modularité est un principe fondamental de programmation qui consiste à diviser un programme en plusieurs modules ou scripts indépendants, chacun ayant une fonctionnalité spécifique. Comme indiqué précédemment, une architecture de projet modulaire permet de rendre le code plus **lisible**, **facile à maintenir** et **réutilisable**. `Python` fournit un système d'importation flexible et puissant, qui permet de contrôler la portée des variables, les conflits de noms et les dépendances entre les modules[^1].
+La modularité est un principe fondamental de programmation qui consiste à **diviser un programme en plusieurs modules ou scripts indépendants, chacun ayant une fonctionnalité spécifique**. Comme indiqué précédemment, une architecture de projet modulaire permet de rendre le code plus **lisible**, **facile à maintenir** et **réutilisable**. `Python` fournit un système d'importation flexible et puissant, qui permet de contrôler la portée des variables, les conflits de noms et les dépendances entre les modules.
 
-[^1]: À cet égard, `Python` est beaucoup plus fiable que `R`. Dans `R`, si deux scripts utilisent des fonctions dont le nom est identique mais issues de packages différents, il y aura un conflit. En `Python`, chaque module sera importé comme un _package_ en soi.
+## Principes de modularité
+
+Dans le chapitre précédent, nous avons incité à écrire des **fonctions** plutôt qu'une suite d'instructions en ligne, pour rendre le code plus **reproductible** et plus lisible. Une étape supplémentaire consiste à **regrouper ces fonctions dans des modules** — des fichiers `.py` au périmètre thématique, rassemblés dans un dossier `src/` — puis à les faire appeler par un **script principal**, `main.py` placé à la racine du projet, qui joue le rôle de **chef d'orchestre** : il importe les fonctions des modules et enchaîne les étapes de la chaîne de traitement, sans contenir lui-même la logique métier.
+
+Concrètement, la structure d'un projet organisé selon ce principe ressemble à ceci (on retrouve la chaîne de traitement de la @fig-pipeline-scripts) :
+
+::: {.filetree}
+- `main.py` # Chef d'orchestre, à la racine du projet : importe les modules et enchaîne les étapes
+- `src` {Modules
+  - `get_data.py` # Récupération des données
+  - `preprocess.py` # Pré-traitement des données
+  - `train.py` # Entraînement du modèle
+  - `predict.py` # Prédiction }
+:::
+
+Chaque module se contente de **définir des fonctions**, destinées à être **importées** par d'autres fichiers. Le `main.py`, lui, est le **point d'entrée** du projet : c'est lui que l'on exécute, avec `python main.py`. Le code suivant illustre cette distinction :
+
+```{.python filename="main.py"}
+from src.get_data import load_data
+from src.preprocess import clean_data
+from src.train import train_model
+from src.predict import make_predictions
+
+
+def main():
+    data = load_data("data/raw/dvf.csv")
+    data = clean_data(data)
+    model = train_model(data)
+    make_predictions(model, data)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Le bloc `if __name__ == "__main__":` est la **signature du script principal**. En `Python`, un même fichier `.py` peut être soit **importé** (comme un module), soit **exécuté** directement (comme un script) : dans le premier cas, la variable spéciale `__name__` contient le nom du module ; dans le second, elle vaut `"__main__"`. Le bloc ne s'exécute donc **que lorsque le fichier est lancé comme un script** — et jamais lorsqu'il est importé par un autre. Les modules, qui ne font que définir des fonctions importées ailleurs, n'ont pas besoin de ce garde-fou (un module peut éventuellement avoir le sien pour être testé à la main, mais ce n'est pas son rôle dans la chaîne).
+
+Cette structure est un gage de **lisibilité** et d'**évolutivité**. Chaque module a une **responsabilité unique** que son nom résume, et le `main.py` se lit comme le **plan de la chaîne de traitement** : quelques lignes suffisent à comprendre le projet. Surtout, **ajouter une fonctionnalité devient simple** : dans une structure monolithique — un unique script ou _notebook_ de plusieurs centaines de lignes —, une nouvelle étape impose de modifier un fichier déjà long, avec le risque d'y casser l'existant ; ici, on crée un nouveau module (ou on complète un module existant) et on ajoute son appel dans `main.py`, **sans toucher au reste du code**.
+
+::: {.callout-warning}
+## Imports explicites et conflits de noms
+
+Cette maîtrise des conflits de noms n'est toutefois **pas automatique** : elle dépend de la forme des _imports_.
+
+- `import module`, puis `module.fonction()` : le nom est **qualifié** par le module, deux fonctions homonymes peuvent coexister sans ambiguïté ;
+- `from module import fonction` : le nom rejoint l'espace de noms du script. C'est pratique, mais si deux modules exportent une fonction du même nom, le second _import_ **écrase le précédent silencieusement**, sans erreur ni avertissement ;
+- `from module import *` est à **proscrire** : les noms importés n'apparaissent pas dans le code, impossible de savoir d'où vient chaque fonction, et les écrasements passent inaperçus.
+
+```python
+from module1 import f  # f désigne module1.f
+from module2 import f  # f désigne désormais module2.f : module1.f est perdu, sans aucun message
+```
+
+Le _linter_ [`Ruff`](https://docs.astral.sh/ruff/), présenté au chapitre précédent, permet de repérer ces situations avec la commande `ruff check`.
+:::
+
+::: {.callout-warning}
+## Pas de chemins absolus dans les scripts
 
 Dans les scripts, on utilise des **chemins relatifs** uniquement — jamais de chemins absolus propres à une machine — pour que le projet fonctionne à l’identique sur n’importe quel environnement.
+:::
 
-## Vers la séparation du stockage du code, des données et de l'environnement d'exécution
+## Séparer le code des données et de l'environnement d'exécution
 
-La séparation du stockage du **code**, des **données** et de **l’environnement d’exécution** est importante pour plusieurs raisons :
+La modularité a également un sens plus macro, au niveau de l'architecture globale du projet. Comme évoqué en introduction, la cible est un projet qui stocke ses **inputs** — **code**, **données**, **configuration** et **secrets** — **séparément de la couche de calcul** : chaque couche a ainsi son emplacement et son cycle de vie propres. Le schéma cible est le suivant :
 
-1. **Sécurité des données**  
-   En séparant les données du code, il est plus difficile d'accéder aux informations sensibles par erreur.
-2. **Cohérence et portabilité**  
-   Un environnement isolé garantit que le code fonctionne de façon reproductible, indépendamment de la machine hôte.
-3. **Modularité et flexibilité**  
-   On peut adapter ou mettre à jour les composants (code, données, environnement) indépendamment.
+![Schéma cible : le code, les données, la configuration et les secrets sont stockés séparément et alimentent la couche de calcul, qui produit les livrables finaux.](/static/architecture/environment_clean.png){#fig-architecture-cible fig-alt="Schéma d'un projet bien organisé : les inputs (code, données, configuration et secrets) sont séparés de la couche de calcul et de la production des livrables finaux"}
 
-Le prochain chapitre sera consacré à la gestion des dépendances. Il montrera comment lier environnement et code pour améliorer la portabilité du projet.
+Les sections suivantes déclinent ce schéma, couche par couche.
 
-## Configurations sensibles : secrets et jetons
+### Le code : versionner et héberger sur une forge logicielle
 
-L'exécution d'un code peut dépendre de paramètres personnels (jetons d’authentification, mots de passe...). **Ils ne doivent jamais apparaître dans le code source partagé** ni être versionnés.
+Le code d'un projet se **versionne avec `Git`** et s'**héberge sur une forge logicielle** (`GitHub`, `GitLab`...), comme le présente le [chapitre `Git`](/chapters/git.qmd) :
 
-✅ Bonne pratique : passer ces configurations au code sous forme de **variables d'environnement**, regroupées dans un fichier `.env` à la racine du projet, **déclaré dans le `.gitignore`** dès la création du dépôt, et lues via la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/). On versionne à la place un fichier `.env.example` contenant les mêmes variables avec des valeurs factices, qui documente la configuration attendue sans révéler les secrets (voir le [chapitre `Git`](/chapters/git.qmd)).
+```bash
+git clone https://github.com/<username>/<project_name>.git
+```
 
-### Exemple `.env`
+Sur une infrastructure de conteneurs éphémères comme ceux du SSP Cloud, ce n'est pas une option : le système de fichiers d'un conteneur est détruit avec lui, et sans dépôt distant le code est perdu à chaque nouvelle session. Mais au-delà de cette contrainte, la forge est surtout une **garantie de reproductibilité** : n'importe quel environnement — poste d'un collaborateur, serveur d'intégration continue, conteneur neuf — récupère le même code, à l'identique, avec tout son historique. Le dépôt distant constitue ainsi la **source de vérité** du projet.
+
+### Les données : une couche de stockage dédiée
+
+Les données suivent la même logique. Un projet qui conserve ses données **en stockage local** — dans le dossier du projet, sur le disque de la machine — fonctionne sur son poste, mais pas sur une infrastructure conteneurisée : pour les mêmes raisons que le code, le stockage local d'un conteneur éphémère est détruit avec lui et n'est pas partageable entre les machines de calcul. Il faut donc une **couche de stockage séparée de l'environnement d'exécution**, depuis laquelle le code lit les données d'entrée et écrit les résultats. Contrairement au code, les données n'ont pas vocation à être versionnées sur la forge : chaque couche a son propre lieu de stockage (voir le [chapitre `Git`](/chapters/git.qmd)).
+
+Dans le monde _cloud_, cette couche de stockage standard est le **stockage objet**, interrogé via l'API `S3` — du nom du service *Amazon Simple Storage Service*, devenu un standard de facto, y compris pour des solutions _open-source_ comme [`MinIO`](https://min.io/). Concrètement, les données y sont désignées par des URI du type `s3://mon-bucket/chemin/vers/fichier.parquet`, que le code lit et écrit directement, sans passer par le disque local. Le [chapitre suivant](/chapters/big-data.qmd), consacré au traitement des données volumineuses, présente ces sujets plus en détail.
+
+### Configurations sensibles : secrets et jetons
+
+Un projet se dote généralement de **fichiers de configuration** qui paramètrent son exécution — chemins vers les données, hyperparamètres d'un modèle, options de traitement... : ces paramètres non sensibles ont vocation à être **versionnés** avec le code, dans des formats dédiés (`yaml`, `toml`...). À l'inverse, l'exécution du code peut dépendre de **paramètres personnels** (jetons d'authentification, mots de passe...) : ces **secrets** ne doivent **jamais** apparaître dans le code source partagé ni être versionnés.
+
+✅ Bonne pratique : passer ces secrets au code sous forme de **variables d'environnement**, regroupées dans un fichier `.env` à la racine du projet, **déclaré dans le `.gitignore`** dès la création du dépôt, et lues via la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/). On versionne à la place un fichier `.env.example` contenant les mêmes variables avec des valeurs factices, qui documente la configuration attendue sans révéler les secrets (voir le [chapitre `Git`](/chapters/git.qmd)).
+
+#### Exemple `.env`
 
 ```bash
 API_INSEE="toto"
@@ -166,7 +234,7 @@ API_GITHUB="tokengh"
 BASE_PG_PASSWORD="monmotdepasse"
 ```
 
-### Lecture en Python
+#### Lecture en Python
 
 ```python
 import os
@@ -183,8 +251,7 @@ Le fichier `.env` n'étant pas versionné, chaque utilisateur du projet crée le
 
 En production, le fichier `.env` ne suffit plus : les secrets sont confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement — le code continue de les lire de la même manière (voir le chapitre [Déploiement](/chapters/deployment.qmd)).
 
-
-# 3️⃣ S'appuyer sur les standards communautaires pour définir l'architecture
+# S'appuyer sur les standards communautaires pour définir l'architecture
 
 ## Les _cookiecutters_
 
@@ -318,7 +385,7 @@ Il existe plusieurs outils pour installer un package dans le système à partir 
 Le package fait la transition entre un code modulaire et un code portable, concept sur lequel nous reviendrons dans le prochain chapitre.
 
 
-# 4️⃣ (Auto-)documenter son projet
+# (Auto-)documenter son projet
 
 Le principe premier, illustré dans l'exemple, est de privilégier l'**autodocumentation** via des nommages pertinents des dossiers et des fichiers. La documentation traditionnelle reste également essentielle, en particulier à travers un fichier `README.md` qui documente le but du projet, son utilisation, ses règles de contribution.
 

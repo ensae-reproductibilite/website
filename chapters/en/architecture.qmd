@@ -149,9 +149,24 @@ The recommendations in this course aim to make long-term maintenance of data sci
 
 In the previous chapter, we recommended using functions. Grouping several functions into a file is called a **module**.
 
-Modularity is a fundamental programming principle that involves dividing a program into several independent modules or scripts, each with a specific purpose. As previously mentioned, a modular project architecture makes the code more **readable**, **maintainable**, and **reusable**. `Python` provides a flexible and powerful import system, which allows control over variable scope, name conflicts, and dependencies between modules[^1-en].
+Modularity is a fundamental programming principle that involves dividing a program into several independent modules or scripts, each with a specific purpose. As previously mentioned, a modular project architecture makes the code more **readable**, **maintainable**, and **reusable**. `Python` provides a flexible and powerful import system, which allows control over variable scope, name conflicts, and dependencies between modules.
 
-[^1-en]: In this regard, `Python` is much more reliable than `R`. In `R`, if two scripts use functions with the same name but from different packages, there will be a conflict. In `Python`, each module is imported as its own _package_.
+::: {.callout-warning}
+## Explicit imports and name conflicts
+
+This control over name conflicts is however **not automatic**: it depends on the import style.
+
+- `import module`, then `module.function()`: the name is **qualified** by the module, so two functions with the same name can coexist unambiguously;
+- `from module import function`: the name is bound in the script's namespace. Convenient, but if two modules export a function with the same name, the second import **silently overrides the previous one**, with no error or warning;
+- `from module import *` must be **avoided**: imported names appear nowhere in the code, you can no longer tell where each function comes from, and overrides go unnoticed.
+
+```python
+from module1 import f  # f refers to module1.f
+from module2 import f  # f now refers to module2.f: module1.f is lost, without any message
+```
+
+When in doubt, prefer qualified imports (`import module`) or explicit aliases (`from module import f as f_module`), and keep the imports at the top of the script tidy: they document the module's dependencies. The [`Ruff`](https://docs.astral.sh/ruff/) _linter_, introduced in the previous chapter, can also spot these situations (rules `F811` for redefinitions, `F403` and `F405` for star imports).
+:::
 
 ## Separating Code, Data, and Execution Environment Storage
 
