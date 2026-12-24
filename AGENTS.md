@@ -6,6 +6,17 @@ This repository holds the chapters, slides and application of the course on putt
 
 Write for that audience. The site is teaching material, not reference documentation: explanations come before tools, each new concept is motivated by a problem the reader has just met, and jargon is introduced before it is used.
 
+## Working on the website
+
+The chapters of the website are `.qmd` files located in `chapters/`.
+
+- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks.
+- Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
+- **No headless browser in this environment** (no Chromium, no Playwright): do not attempt screenshots or any other visual check, they cannot run here. After a change, verification means rendering the modified Quarto file (e.g. `uv run quarto render chapters/architecture.qmd`), checking that the build passes, and inspecting the generated HTML in `_site/` when something specific needs checking (presence of an element, table or layout structure...).
+- **Visual inspection is done only by the user.** You may start `uv run quarto preview` so the user can review the rendering, but never claim a visual validation yourself.
+- **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
+- **NO PUSH !!** You cannot push code. Only user can.
+
 ## Slides
 
 The lecture slides (reveal.js) live in `slides/`, part of the website Quarto project (their reveal.js extensions sit in the root `_extensions/`). They exist in French (`slides/index.qmd`, `sections/`) and English (`slides/index-en.qmd`, `sections/en/`), and are rendered with the website: the `fr` profile renders the French deck to `/website/slides/`, the `en` profile the English one to `/website/en/slides/`. Each chapter embeds its section of the slides in an iframe whose anchor (`#/section-title`) must match a slide title in `slides/sections/`. When you change a chapter's content, check that the matching slides (`slides/sections/*.qmd`) stay consistent, and the other way round.
@@ -19,30 +30,14 @@ The lecture slides (reveal.js) live in `slides/`, part of the website Quarto pro
 - The steps form a chain. Never introduce in step N a practice the course only teaches later (tests, typing, logging, containers...), and never "fix" the starting project beyond what the current step asks: its flaws are the exercise.
 - When you change what a step asks, check the steps that follow: their instructions, snippets and checkpoints must still be consistent with it.
 
-## Working on the website
-
-- The site is bilingual through Quarto profiles (`_quarto-fr.yml`, `_quarto-en.yml`). Content in both languages sits side by side in `::: {.content-visible when-profile="fr"}` and `when-profile="en"` blocks.
-- Code chunks are not executed (`eval: false`): code shown in the pages is not checked by the build, so check it against the matching correction in `application-correction-admin`.
-- Run `uv run quarto preview` after a change to check that the webpages that changed build correctly. The user then previews the rendering and validates the changes.
-- **No agent attribution.** Never add a `Co-Authored-By` trailer, a "Generated with ..." line or any other mention of an agent to commit messages, merge requests or pull requests. The user is the sole author of every commit.
-- **NO PUSH !!** You cannot push code. Only user can.
-
-## Style rules
-
-- **Blank line before bullet lists**: In Quarto, always leave a blank line between a paragraph and a bullet list that follows it. Without this blank line, the list may not be rendered as a proper `<ul>` element. This applies to `-`, `*` and `+` bullets.
-- **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
-- **Bold syntax**: Prefer `**mot**` over `__mot__` for bold text. Both are valid Pandoc markdown, but `**` is the more common convention and avoids confusion with italic markers.
-- **Italic syntax**: Prefer `_mot_` over `*mot*` for italic text, so that it is easier to distinguish from bold syntax just by the syntax. 
-- **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
-
 ## Related repositories
 
-The application spans four sibling repositories. Ask before modifying any repository other than this one, even when the task seems to require it.
+The application spans four sibling repositories, located on the parent repository of this one (`~/home/work`). You can read context in those repositories if needed for a task, but you must ask before modifying any repository other than this one, even when the task seems to require it.
 
 | Path | Role |
 |---|---|
 | `.` (website) | The instructions. It is the reference: when in doubt about what a step must contain, the instructions here win. |
-| `../application-correction-admin` | Source of truth for the corrections. `src/appliN/` holds the expected project state after step N, `gitops/appliN/` the expected Kubernetes manifests. `update-tags.sh` turns each folder into a tag. It has its own `CLAUDE.md`, which applies when working there (propagation of changes to later steps, each step runs on its own, linter from step 2 on, no dependency file before the step that introduces it). |
+| `../application-correction-admin` | Source of truth for the corrections. `src/appliN/` holds the expected project state after step N, `gitops/appliN/` the expected Kubernetes manifests. `update-tags.sh` turns each folder into a tag. It has its own `AGENTS.md`, which applies when working there (propagation of changes to later steps, each step runs on its own, linter from step 2 on, no dependency file before the step that introduces it). |
 | `../application` | The starting project (notebook) on `main`, plus one tag per step (`appli1`, `appli2`, ...) used by the checkpoints. |
 | `../application-deployment` | The GitOps repository used from the later steps on (around `appli19`/`appli20`). Its tags hold the Kubernetes manifests (`deployment/`, `application.yaml`...) expected at each step. |
 
@@ -52,4 +47,11 @@ Rules across these repositories:
 - **Ask before regenerating or pushing tags.** `update-tags.sh` deletes every local tag and force-pushes the new ones, which immediately changes what students get from the checkpoints. Never run it, or create, move, delete or push a tag, without explicit approval.
 - **Keep names in sync.** A step name (`appli20a`, `appli25_llm`...) must match across the `_appliN.qmd` file, the `checkpoint` shortcodes, the folders in `application-correction-admin` and the tags. Renaming one means renaming all of them.
 - **Keep the instructions and the corrections in sync.** A change to the instructions of a step usually requires a change to its correction in `application-correction-admin`, and the other way round. Report both sides, even if you only touch one.
-- **Worktrees per repository.** The worktree rule above applies in each sibling repository: create the worktree inside the repository you are changing.
+
+## Style rules
+
+- **Blank line before bullet lists**: In Quarto, always leave a blank line between a paragraph and a bullet list that follows it. Without this blank line, the list may not be rendered as a proper `<ul>` element. This applies to `-`, `*` and `+` bullets.
+- **Paragraphs on a single line**: Write each paragraph on a single line in the source file. Do not wrap paragraphs across multiple lines. Quarto/Pandoc joins consecutive lines within a paragraph anyway, so wrapping only makes the source harder to read and diff. This applies to all prose content in `.qmd` files (chapters, slides, applications).
+- **Bold syntax**: Prefer `**mot**` over `__mot__` for bold text. Both are valid Pandoc markdown, but `**` is the more common convention and avoids confusion with italic markers.
+- **Italic syntax**: Prefer `_mot_` over `*mot*` for italic text, so that it is easier to distinguish from bold syntax just by the syntax. 
+- **Open-source, non-platform-specific tools first.** Stay as much as possible on open-source tools that are not specific to one platform. Do not introduce platform-specific CLIs such as `gh` (GitHub CLI) in the course content: teach the standard tools instead (e.g. the `git` command line).
