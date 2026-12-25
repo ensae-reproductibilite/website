@@ -44,9 +44,18 @@ La raison principale est qu'un code ne vit pas dans une bulle isolée, il contie
 - des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
 - des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `Pytorch` a quant à lui besoin de `C++` ;
 - des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_
-qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels].
+qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels] ;
+- des **chemins absolus en dur** dans le code, qui attachent le projet à l'arborescence de fichiers d'une machine particulière.
 
 [^wheels]: Nous reviendrons plus tard sur la manière dont la mise à disposition de _packages_ sous forme précompilée par le biais de _wheels_ offre une solution à ce problème.
+
+::: {.callout-warning}
+## Pas de chemins absolus dans les scripts
+
+Dans les scripts, on utilise des **chemins relatifs** uniquement — jamais de chemins absolus propres à une machine — pour que le projet fonctionne à l’identique sur n’importe quel environnement.
+
+![Un projet développé sous Windows avec des chemins absolus (C:\\Users\\alice\\...) fonctionne sur le poste de dev, mais casse sur un serveur Linux de production avec une FileNotFoundError.](/static/portability/chemins_absolus.png){fig-alt="Deux terminaux côte à côte : à gauche, un terminal Windows où python main.py fonctionne avec le chemin C:\\Users\\alice\\projet\\data\\dvf.csv ; à droite, un terminal Linux de production où la même commande échoue avec FileNotFoundError car le chemin Windows n'existe pas sous Linux."}
+:::
 
 Le premier problème peut être géré relativement facilement en adoptant une architecture de projet ([chapitre précédent](/chapters/architecture.qmd)) avec un fichier `requirements.txt` bien structuré et versionné. Les deux autres nécessitent en général des outils plus avancés.
 
