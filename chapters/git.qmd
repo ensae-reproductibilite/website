@@ -1,6 +1,6 @@
 ---
 title: "Versionner son code et travailler collaborativement avec Git"
-image: https://minio.lab.sspcloud.fr/lgaliana/generative-art/mise-en-prod/snakedolls_compressed.jpg
+image: /static/common/snakedolls_compressed.jpg
 description: |
   Présentation des principes du contrôle de version et du travail collaboratif avec Git et son écosystème.
 order: 3
@@ -36,7 +36,7 @@ Et il n'est pas rare de perdre le fil des versions de son projet lorsque l'on ga
 
 **Exemple de contrôle de version fait "à la main"**
 
-![Capture d'écran d'un explorateur de fichiers montrant de nombreuses copies d'un même fichier avec des suffixes comme « final », « final_v2 », « final_v3 », illustrant le chaos du versionnage manuel](/static/fichiers_multiples.png)
+![Capture d'écran d'un explorateur de fichiers montrant de nombreuses copies d'un même fichier avec des suffixes comme « final », « final_v2 », « final_v3 », illustrant le chaos du versionnage manuel](/static/git/fichiers_multiples.png)
 
 Pourtant, il existe un outil informatique puissant afin de répondre à tous ces besoins : la gestion de version (*version control system* (VCS) en anglais). Ses avantages sont incontestables et permettent de facilement :
 
@@ -69,7 +69,7 @@ Ce cours part du principe que les lecteurs sont déjà familiers avec l'utilisat
 Le graphique suivant illustre les principes fondamentaux de Git.
 
 **Git tout-en-un** ([Source](http://fabacademy.org/2021/labs/bhubaneswar/students/deepak-chaudhry/ia_PPFP.html))
-![Diagramme illustrant l'écosystème Git : les commandes locales (init, add, commit, log, branch, checkout, merge) interagissant avec le dépôt local, et les commandes de synchronisation (clone, push, pull, fetch) avec le dépôt distant](/static/gitallinone.png)
+![Diagramme illustrant l'écosystème Git : les commandes locales (init, add, commit, log, branch, checkout, merge) interagissant avec le dépôt local, et les commandes de synchronisation (clone, push, pull, fetch) avec le dépôt distant](/static/git/gitallinone.png)
 
 Lorsqu'on utilise Git, il est important de **bien distinguer ce qui se passe en local** (sur son poste, sur le serveur sur lequel on travaille...) **de ce qui se passe en *remote***, i.e. en interagissant avec un serveur distant. Comme le montre le graphique, l'essentiel du contrôle de version se passe en réalité en local.
 
@@ -334,7 +334,7 @@ git branch  #<2>
 
 La figure suivante illustre l'effet de cette création sur l'historique Git.
 
-![Diagramme de l'historique Git montrant deux branches (main et testing) pointant vers le même commit, avec HEAD positionné sur main](/static/newbranch.png)
+![Diagramme de l'historique Git montrant deux branches (main et testing) pointant vers le même commit, avec HEAD positionné sur main](/static/git/newbranch.png)
 
 Désormais, deux branches (`main` et `testing`) pointent vers le même commit. Si l'on effectue à présent des commits sur la branche `testing`, on va diverger de la branche principale, ce qui permet de développer une nouvelle fonctionnalité sans risquer d'impacter `main`.
 
@@ -350,11 +350,11 @@ Switched to branch 'testing'
 
 On se situe désormais sur la branche `testing`, sur laquelle on peut laisser libre cours à sa créativité sans risquer d'impacter la branche principale du projet. Mais que se passe-t-il si, pendant que l'on développe sur `testing`, un autre membre du projet commit sur `main` ? On dit que les historiques ont divergé. La figure suivante illustre à quoi ressemble à présent l'historique du projet (et suppose que l'on est repassé sur `main`).
 
-![Diagramme de l'historique Git montrant une divergence entre deux branches : la branche main et la branche testing ont chacune des commits différents à partir d'un ancêtre commun](/static/divergence.png)
+![Diagramme de l'historique Git montrant une divergence entre deux branches : la branche main et la branche testing ont chacune des commits différents à partir d'un ancêtre commun](/static/git/divergence.png)
 
 Cette divergence n'est pas problématique en soi : il est normal que les différentes parties et expérimentations d'un projet avancent à différents rythmes. La figure ci-dessous illustre ce phénomène à l'échelle d'un projet : la branche principale `main` avance linéairement, tandis que des branches de correctif (*Bugfix*) ou de fonctionnalité (*Feature*) divergent avant d'être périodiquement réintégrées.
 
-![Diagramme de branches Git : la branche principale main avance en ligne droite tandis qu'une branche Bugfix (au-dessus) et une branche Feature (en dessous) divergent avant d'être réintégrées](/static/branches.png)
+![Diagramme de branches Git : la branche principale main avance en ligne droite tandis qu'une branche Bugfix (au-dessus) et une branche Feature (en dessous) divergent avant d'être réintégrées](/static/git/branches.png)
 
 ### Branches *remote*
 
@@ -388,7 +388,7 @@ Lorsque deux historiques ont évolué séparément — que ce soit entre deux br
 
 Si l'un des deux historiques est simplement une extension linéaire de l'autre (aucun commit en plus d'un côté), Git peut effectuer une fusion dite **fast-forward** : il lui suffit de rappatrier le commit manquant. L'historique reste parfaitement linéaire.
 
-![Diagramme d'une fusion fast-forward : un historique a un commit d'avance (zyx911) sur l'autre, la fusion rappatrie simplement le commit supplémentaire en local](/static/fast-forward.png)
+![Diagramme d'une fusion fast-forward : un historique a un commit d'avance (zyx911) sur l'autre, la fusion rappatrie simplement le commit supplémentaire en local](/static/git/fast-forward.png)
 
 ```{.bash filename="terminal"}
 # Entre branches locales (main n'a pas bougé : la fusion est un fast-forward) :
@@ -401,11 +401,11 @@ git pull
 
 ### Merge : quand les deux historiques ont divergé
 
-![Diagramme montrant une divergence entre deux historiques : chacun a un commit que l'autre n'a pas (dg34mp d'un côté, zyx911 de l'autre), à partir d'un ancêtre commun](/static/divergence-local-remote.png)
+![Diagramme montrant une divergence entre deux historiques : chacun a un commit que l'autre n'a pas (dg34mp d'un côté, zyx911 de l'autre), à partir d'un ancêtre commun](/static/git/divergence-local-remote.png)
 
 Si chaque historique a au moins un commit que l'autre n'a pas, une fusion fast-forward est impossible. La stratégie par défaut de Git est alors de créer un **commit de merge** qui réconcilie les deux historiques. Ce commit a deux parents : le dernier commit de chaque historique.
 
-![Diagramme d'un commit de merge créé : le commit 3649fc a deux parents (dg34mp et zyx911), réconciliant les deux historiques](/static/merge-commit-local.png)
+![Diagramme d'un commit de merge créé : le commit 3649fc a deux parents (dg34mp et zyx911), réconciliant les deux historiques](/static/git/merge-commit-local.png)
 
 ```{.bash filename="terminal"}
 # Entre branches locales :
@@ -423,7 +423,7 @@ Deux situations peuvent survenir lors de cette fusion :
 
 Une fois la réconciliation effectuée et poussée, les deux historiques sont synchronisés.
 
-![Diagramme après push : les deux dépôts ont le même historique, incluant le commit de merge 3649fc](/static/merge-commit-remote.png)
+![Diagramme après push : les deux dépôts ont le même historique, incluant le commit de merge 3649fc](/static/git/merge-commit-remote.png)
 
 ### Résolution des conflits
 
@@ -484,9 +484,9 @@ Une fois les conflits résolus et les fichiers sauvegardés, on finalise avec `g
 
 Plutôt que de créer un commit de merge, on peut **rebase** : Git réapplique les commits d'un historique un par un au sommet de l'autre, comme s'ils avaient été écrits directement à partir du dernier commit de l'autre. L'historique reste linéaire, sans commit de merge.
 
-![Diagramme avant rebase : le commit dg34mp doit être réappliqué au sommet du commit zyx911](/static/rebase-avant.png)
+![Diagramme avant rebase : le commit dg34mp doit être réappliqué au sommet du commit zyx911](/static/git/rebase-avant.png)
 
-![Diagramme après rebase : le commit a été réappliqué avec un nouveau hash (40r931) au sommet de l'autre historique, l'historique est linéaire](/static/rebase-apres.png)
+![Diagramme après rebase : le commit a été réappliqué avec un nouveau hash (40r931) au sommet de l'autre historique, l'historique est linéaire](/static/git/rebase-apres.png)
 
 ```{.bash filename="terminal"}
 # Entre branches locales :
@@ -513,7 +513,7 @@ Comme on l'a vu précédemment, si le modèle des branches de Git semble idéal 
 
 Le *GitHub Flow* est une méthode d'organisation minimaliste du travail collaboratif, qui est progressivement devenue la norme dans les projets open-source. Elle est résumée par la figure suivante, dont nous détaillons par la suite les différentes étapes.
 
-![Diagramme du workflow GitHub Flow : création d'une branche depuis main, commits sur la branche, ouverture d'une pull request, discussion et review, puis fusion dans main](/static/ghflow.png)
+![Diagramme du workflow GitHub Flow : création d'une branche depuis main, commits sur la branche, ouverture d'une pull request, discussion et review, puis fusion dans main](/static/git/ghflow.png)
 
 ### Définition des rôles des contributeurs
 

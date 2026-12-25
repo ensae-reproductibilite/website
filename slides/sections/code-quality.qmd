@@ -16,7 +16,7 @@
 
 - [**(Auto-)documenter**]{.orange} son code
 
-- Appliquer des [**tests**]{.orange} et des [**contrôles**]{.orange}
+- Contrôler l'[**exécution**]{.orange} et garantir la [**robustesse**]{.orange}
 
 ## :one: Standards de qualité du code {.smaller}
 
@@ -87,11 +87,13 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 - [**Idéal**]{.orange} 💪 : documenter ses fonctions avec des *docstrings*
 :::
 
-## :four: Tests et contrôles de validité {.smaller}
+## :four: Contrôler l'exécution et garantir la robustesse {.smaller}
 
-- Des contrôles [**automatisés**]{.orange}, exécutés à chaque modification
+- Deux moments [**complémentaires**]{.orange} :
+    - **En amont** : des contrôles [**automatisés**]{.orange}, exécutés à chaque modification
+    - **À l'exécution** : [**exceptions**]{.orange} et [**logging**]{.orange}
 
-- Trois familles [**complémentaires**]{.orange} :
+- Trois familles de contrôles [**complémentaires**]{.orange} :
     - [**Tests**]{.blue2} : le code produit-il le bon résultat ?
     - [**Type checking**]{.blue2} : les types sont-ils cohérents ?
     - [**Linting / formatage**]{.blue2} : la forme est-elle conforme ?
@@ -113,3 +115,14 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 - **Type checking** : vérifie des propriétés **générales**, sans exécution
 - Les deux se **combinent**, ne se remplacent pas
 :::
+
+## :four: Exceptions et logging {.smaller}
+
+- [**Exceptions**]{.blue2} : échouer [**explicitement**]{.orange} plutôt que silencieusement
+    - `raise` : signaler soi-même une situation anormale (_fail fast_)
+    - `try` / `except` : attraper l'exception la plus [**précise**]{.orange}, jamais de `except:` nu
+    - Les exceptions font partie du [**contrat**]{.orange} : documentées et testées (`pytest.raises`)
+
+- [**Logging**]{.blue2} : laisser une trace de l'exécution, indispensable sans accès à la console
+    - Module standard [`logging`](https://docs.python.org/3/library/logging.html) : niveaux, horodatage, fichiers
+    - Un _logger_ par module : `logging.getLogger(__name__)`

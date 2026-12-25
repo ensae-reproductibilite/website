@@ -7,7 +7,7 @@ description-en: |
   Présentation des standards permettant de produire du code lisible et maintenable, et d'outils pour faciliter leur adoption.
 order: 4
 href: chapters/code-quality.html
-image: https://minio.lab.sspcloud.fr/lgaliana/generative-art/mise-en-prod/snake_compressed.png
+image: /static/common/snake_compressed.jpg
 ---
 
 <details>
@@ -32,11 +32,11 @@ Ce chapitre constitue une introduction à la question de la qualité du code, pr
 
 ## L'enjeu d'un code lisible et maintenable
 
-Lorsqu'on s'initie à la pratique de la *data science*, il est assez naturel de voir le code d'une manière très fonctionnelle : je veux réaliser une tâche donnée — par exemple un algorithme de classification — et je vais donc assembler dans un *notebook* des bouts de code, souvent trouvés sur internet, jusqu'à obtenir un projet qui réalise la tâche voulue. La structure du projet importe assez peu, tant qu'elle permet d'importer correctement les données nécessaires à la tâche en question.
+Lorsqu'on s'initie à la pratique de la *data science*, il est assez naturel de voir le code d'une manière très fonctionnelle : je veux réaliser une tâche donnée — par exemple un algorithme de classification — et je vais donc assembler dans un *notebook* des bouts de code, souvent trouvés sur internet, jusqu'à obtenir un projet qui réalise la tâche voulue. L'architecture du projet importe assez peu, tant qu'elle permet d'importer correctement les données nécessaires à la tâche en question.
 
 Si cette approche flexible et minimaliste fonctionne très bien lors de la phase d'apprentissage, il est malgré tout indispensable de s'en détacher progressivement à mesure que l'on progresse et que l'on est amené à réaliser des projets plus professionnels ou bien à intégrer des projets collaboratifs. Autrement, on risque de **produire un code complexe à reprendre et à faire évoluer, ce qui pourrait conduire inévitablement à son abandon**.
 
-En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Comme l'explique Guido van Rossum[^guido], **le code est lu bien plus souvent qu'il n'est écrit**, c'est donc avant tout un **outil de communication**. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et la structure de son projet de sorte à le rendre maintenable dans le temps.
+En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Comme l'explique Guido van Rossum[^guido], **le code est lu bien plus souvent qu'il n'est écrit**, c'est donc avant tout un **outil de communication**. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et l'architecture de son projet de sorte à le rendre maintenable dans le temps.
 
 [^guido]: Guido van Rossum est le créateur de `Python` {{< fa brands python >}}, c'est donc quelqu'un qu'il est pertinent d'écouter.
 
@@ -52,9 +52,9 @@ La communauté `Python` a abouti à un certain nombre de normes, dites `PEP` (_P
 
 - la **norme [`PEP257`](https://peps.python.org/pep-0257/)** consacrée à la documentation (_docstrings_).
 
-Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordés dans le [prochain chapitre](/chapters/projects-architecture.qmd).
+Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordés dans le [prochain chapitre](/chapters/architecture.qmd).
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 ## Comparaison avec {{< fa brands r-project >}}
 
 Dans l'univers {{< fa brands r-project >}}, la formalisation a été moins organisée. Ce langage est plus permissif que `Python` sur certains aspects[^r-permissif]. Néanmoins, des standards ont émergé récemment, à travers un certain nombre de _style guides_ dont les plus connus sont le [_tidyverse style guide_](https://style.tidyverse.org/) et le [_google style guide_](https://google.github.io/styleguide/Rguide.html), [MLR style guide](https://github.com/mlr-org/mlr3/wiki/Style-Guide#theoretical-style-guide)...
@@ -74,7 +74,7 @@ Ces conventions ne sont pas non plus immuables : les langages et leurs usages é
 
 Il existe beaucoup de philosophies différentes sur le style de codage et, en fait, le plus important est la **cohérence** : si on choisit une convention, par exemple _snake case_ (`toto_a_la_plage`) plutôt que _camel case_ (`totoALaPlage`), le mieux est de s'y tenir.
 
-# Principe 1️⃣ : Adopter les standards de qualité du code
+# Adopter les standards de qualité du code
 
 Dans la lignée de la vision des bonnes pratiques comme continuum proposée en [introduction](/chapters/introduction.qmd), il n'est pas nécessairement souhaitable d'appliquer toutes les recommandations présentées dans ce chapitre à chaque projet. Sur certains projets, le coût marginal d'adopter certaines pratiques peut excéder les bénéfices induits. Nous recommandons plutôt de voir ces bonnes pratiques comme de bonnes habitudes à acquérir en opérant un va-et-vient régulier entre la pratique et la théorie. Les outils que nous allons proposer seront là pour accélérer la mise en œuvre des bonnes pratiques.
 
@@ -103,7 +103,7 @@ Les deux principaux types d'outils sont les suivants :
 2. **_Formatter_** : programme qui reformate un code pour le rendre conforme à un certain _guide de style_
     + modifie directement le code
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 ## Exemples
 
 - Exemples d’erreurs repérées par un _linter_ :
@@ -183,7 +183,7 @@ Found 2 errors (1 fixed, 1 remaining).
 
 L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas deviner ce que vaut `message` : cette erreur-là doit être corrigée à la main. Sur un fichier sans erreur, la commande affiche simplement `All checks passed!`. On peut également analyser tout un dossier : `ruff check src`.
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 `Ruff` est configurable via le fichier `pyproject.toml` (section `[tool.ruff]`), ce qui permet de définir les règles à activer ou ignorer au niveau du projet. C'est l'approche que nous privilégions dans le fil rouge.
 
 Il est utile de mettre en œuvre des [_pre-commit hooks_](https://pre-commit.com/) qui exécutent `Ruff` automatiquement à chaque _commit_ et bloquent celui-ci en cas d'erreur. Nous verrons comment les mettre en place dans le chapitre [Déploiement](/chapters/deployment.qmd).
@@ -219,7 +219,7 @@ def calcul_moyenne(nombres: list[float]) -> float:
 
 On peut également formater tout un dossier : `ruff format src`.
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 Pour signaler sur `GitHub` la qualité d'un projet utilisant `Ruff`, il est possible d'ajouter un badge dans le `README` :
 
 [![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -239,7 +239,7 @@ La revue de code s'inspire de la méthode du _peer reviewing_ du monde académiq
 
 Un autre avantage de cette approche est qu'elle permet le partage de connaissances entre des personnes expérimentées et des personnes plus débutantes, ce qui permet à ces dernières de monter en compétence. `GitHub` {{< fa brands github >}} et `GitLab` {{< fa brands gitlab >}} proposent des fonctionnalités très pratiques pour la revue de code : discussions, suggestions de modifications...
 
-# Principe 2️⃣ : favoriser une structure modulaire
+# Favoriser une structure modulaire
 
 ## Objectifs
 
@@ -276,7 +276,7 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 
 :::
 
-En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Structure de code](/chapters/projects-architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
+En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Architecture des projets](/chapters/architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
 
 [^env-projet]: Nous présenterons dans ces chapitres les fichiers qui déclarent les dépendances du projet (`pyproject.toml`, `requirements.txt`) et, dans le chapitre [Portabilité](/chapters/portability.qmd), les outils qui gèrent l'environnement d'exécution — plutôt que d'installer les packages à la main dans le script.
 
@@ -292,7 +292,7 @@ En fait, la programmation spaghetti qualifie tout ce qui ne permet pas de déter
 
 :::
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 
 ## Un exemple progressif pour comprendre
 
@@ -405,7 +405,7 @@ df2[['a','b','e']] = df2[['a','b','e']].apply(fix_missing)
 
 Un certain nombre de conseils sont présents dans le [Hitchhiker's Guide to Python](https://docs.python-guide.org/writing/style/) qui vise à faire connaître les préceptes du _"Zen of Python"_ (PEP 20). [Ce post de blog](https://towardsdatascience.com/the-zen-of-python-a-guide-to-pythons-design-principles-93f3f76d088a) illustre quelques-uns de ces principes avec des exemples.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Le _Zen de Python_
 
 Le _"Zen de Python"_ est une collection de principes pour la programmation en `Python`, écrite par Tim Peters en 2004 sous la forme d'aphorismes. Ceux-ci mettent en lumière la philosophie de conception du langage `Python`.
@@ -448,7 +448,7 @@ Namespaces are one honking great idea -- let's do more of those!
 
 
 
-# Principe 3️⃣ : (auto)documenter son code
+# (Auto)-documenter son code
 
 Un code écrit avec des **noms de variables et de fonctions explicites** est autant, voire plus, informatif que les commentaires qui l’accompagnent. C’est pourquoi il est essentiel de respecter des conventions, et de s'y tenir, pour le choix des noms des objets afin d’assurer la lisibilité des programmes.
 
@@ -471,7 +471,7 @@ En résumé, les deux grands principes de la documentation au sein d'un script s
 :::
 
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 ## Le _type hinting_, un élément d'autodocumentation
 
 `Python` propose une fonctionnalité assez plaisante qui est le _`type hinting`_ ([doc officielle](https://docs.python.org/3/library/typing.html) et [tutoriel sur realpython.com](https://realpython.com/lessons/type-hinting/)).
@@ -485,13 +485,13 @@ def calcul_moyenne(df: pd.DataFrame, col: str = "y") -> float:
 
 propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour détecter ce genre d'écart).
 
-Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-appliquer-des-tests-et-des-contrôles-de-validité) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
+Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-contrôler-lexécution-et-garantir-la-robustesse) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
 :::
 
 
 La documentation vise à présenter la démarche générale, éventuellement à travers des exemples, mais aussi à expliciter certains éléments du code (une opération qui n'est pas évidente, des arguments de fonction, etc.). La documentation se mélange donc aux instructions visant à être exécutées mais s'en distingue. Ces principes sont hérités du paradigme de la **"programmation lettrée"** (_Literate programming_) dont l'un des avocats était Donald Knuth.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## _Literate Programming_ (Donald Knuth)
 
 > _"Je crois que le temps est venu pour une amélioration significative de la documentation des programmes, et que le meilleur moyen d'y arriver est de considérer les programmes comme des œuvres littéraires. D'où mon titre, « programmation lettrée »._
@@ -509,15 +509,21 @@ Cela peut amener à distinguer deux types de documentation :
 1. Une documentation générale de type `Jupyter Notebook` ou `Quarto Markdown` qui présente certes du code exécuté mais dont l'objet principal est de présenter une démarche ou des résultats ;
 2. Une documentation de la démarche plus proche du code dont l'un des exemples est les _docstrings_ `Python` (ou son équivalent `R`, la documentation `Roxygen`).
 
-# Principe 4️⃣ : Appliquer des tests et des contrôles de validité
+<<<<<<< Updated upstream
+# Principe 4️⃣ : Contrôler l'exécution et garantir la robustesse
+=======
+# Appliquer des tests et des contrôles de validité
+>>>>>>> Stashed changes
 
-Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe concerne les contrôles **automatisés** : des outils qui vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression.
+Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe rassemble les pratiques qui concourent à **contrôler l'exécution du code et à garantir sa robustesse** : vérifier qu'il produit bien ce qu'on attend de lui, et garder la maîtrise de ce qui se passe lorsque les choses ne se passent pas comme prévu. Ces pratiques interviennent à deux moments.
 
-On distingue trois familles de contrôles complémentaires :
+**En amont de l'exécution**, des contrôles **automatisés** vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression. On distingue trois familles de contrôles complémentaires :
 
 - les **tests**, qui vérifient que le code **produit le bon résultat** en l'exécutant ;
 - la **vérification de types** (_type checking_), qui vérifie la **cohérence des types** sans exécuter le code ;
 - le **linting** et le **formatage** (vus dans le [principe 1](#principe-1-adopter-les-standards-de-qualité-du-code)), qui vérifient la **forme** du code.
+
+**Au moment de l'exécution**, même un code qui passe tous les contrôles peut rencontrer des situations imprévues : un fichier absent, une donnée inattendue, un service distant indisponible. Deux pratiques permettent alors de garder la main : la **gestion des exceptions**, qui détermine _comment_ le code échoue — brutalement et silencieusement, ou proprement et explicitement —, et le **_logging_**, qui laisse une trace de _ce qui s'est passé_. Elles sont indispensables dès que le code tourne sans surveillance, en production mais aussi dans un simple _job_ planifié.
 
 ## Les tests avec `pytest`
 
@@ -528,28 +534,14 @@ Un test est un programme qui exécute une portion du code et vérifie que le ré
 
 Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
 
-L'organisation d'un projet minimal est la suivante :
-
-```
-mon-projet/
-├── pyproject.toml      # configuration du projet et de pytest
-├── conftest.py         # vide : rend la racine importable par les tests
-├── stats.py            # le code à tester
-└── tests/
-    └── test_stats.py   # les tests
-```
-
-Le `conftest.py` (même vide) à la racine permet aux tests d'importer les modules du projet. Le code à tester et les tests vivent dans des fichiers séparés :
+Pour illustrer le principe au plus simple, les tests sont ici définis dans le **même fichier** que la fonction à tester :
 
 ```{.python filename="stats.py"}
-def calcul_moyenne(nombres: list[float]) -> float:
-    return sum(nombres) / len(nombres)
-```
-
-```{.python filename="tests/test_stats.py"}
 import pytest
 
-from stats import calcul_moyenne
+
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
 
 
 def test_calcul_moyenne():
@@ -561,28 +553,19 @@ def test_calcul_moyenne_liste_vide():
         calcul_moyenne([])
 ```
 
-La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
-
-```{.toml filename="pyproject.toml"}
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-```
-
-Le lancement des tests se fait dans le terminal :
+On exécute les tests depuis le terminal en passant le fichier à `pytest` :
 
 ```{.bash filename="terminal"}
-pytest
+pytest stats.py
 ```
 
 ```{.bash}
 ============================= test session starts ==============================
 platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/onyxia/work/mon-projet
-configfile: pyproject.toml
-testpaths: tests
 collected 2 items
 
-tests/test_stats.py ..                                                   [100%]
+stats.py ..                                                              [100%]
 
 ============================== 2 passed in 0.02s ===============================
 ```
@@ -590,6 +573,13 @@ tests/test_stats.py ..                                                   [100%]
 Les deux tests passent. En cas d'échec — ici, on a modifié l'assertion pour attendre `3.0` alors que la fonction renvoie `2.0` —, `pytest` affiche le détail :
 
 ```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+collected 2 items
+
+stats.py F.                                                              [100%]
+
 =================================== FAILURES ===================================
 _____________________________ test_calcul_moyenne ______________________________
 
@@ -598,13 +588,19 @@ _____________________________ test_calcul_moyenne ______________________________
 E       assert 2.0 == 3.0
 E        +  where 2.0 = calcul_moyenne([1.0, 2.0, 3.0])
 
-tests/test_stats.py:7: AssertionError
+stats.py:9: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_stats.py::test_calcul_moyenne - assert 2.0 == 3.0
-========================= 1 failed, 1 passed in 0.03s ==========================
+FAILED stats.py::test_calcul_moyenne - assert 2.0 == 3.0
+========================= 1 failed, 1 passed in 0.04s ==========================
 ```
 
-::: {.callout-tip collapse="true"}
+::: {.callout-note}
+## En pratique, des tests dans des fichiers à part
+
+L'exemple ci-dessus mélange tests et code dans un même fichier, pour illustrer le principe au plus simple. **En pratique, on sépare les deux** : les tests vivent dans des scripts dédiés, regroupés dans un dossier `tests/` à la racine du projet. L'organisation détaillée — nommage des fichiers, imports, configuration de `pytest` — est présentée dans le chapitre [Architecture des projets](/chapters/architecture.qmd#organiser-les-tests).
+:::
+
+::: {.callout-tip collapse="false"}
 ## Bonnes pratiques pour les tests
 
 - **Un test = un comportement vérifié** : des tests courts et ciblés, qui échouent pour une raison identifiable ;
@@ -652,7 +648,7 @@ Found 1 diagnostic
 
 Le vérificateur signale la ligne fautive, le type attendu (`list[float]`) et le type réellement fourni, sans avoir exécuté le code.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Tests et type checking : complémentaires, pas interchangeables
 
 Les tests et la vérification de types ne se remplacent pas l'un l'autre :
@@ -663,14 +659,145 @@ Les tests et la vérification de types ne se remplacent pas l'un l'autre :
 Un projet solide combine les deux, ainsi que le linting : chaque famille de contrôles attrape des erreurs que les autres laissent passer.
 :::
 
+## Gérer les exceptions : échouer explicitement plutôt que silencieusement
+
+Un programme ne rencontre pas toujours le cas nominal : une liste vide, un fichier absent, une API qui ne répond pas. La manière dont le code réagit à ces situations fait partie de sa qualité. Deux mauvaises réactions sont fréquentes : laisser l'erreur passer **silencieusement**, ou la masquer en l'attrapant sans rien en faire. Le _Zen de Python_, cité dans le [principe 2](#principe-2-favoriser-une-structure-modulaire), résume l'exigence : _« Errors should never pass silently. Unless explicitly silenced. »_
+
+### Signaler les situations anormales avec `raise`
+
+Plutôt que de laisser une opération échouer de manière obscure — une `ZeroDivisionError` au milieu d'un calcul, une `KeyError` sur une colonne absente —, un bon réflexe est de **valider les préconditions et de lever soi-même une exception explicite**, avec un message qui explique le problème. C'est le principe du _fail fast_ : mieux vaut échouer tôt, avec une erreur compréhensible, que plus tard, avec un résultat faux.
+
+Reprenons la fonction `calcul_moyenne` des exemples de tests plus haut : sur une liste vide, elle levait une `ZeroDivisionError`, peu parlante. On peut lui donner un comportement explicite :
+
+```{.python filename="stats.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    """Calcule la moyenne d'une liste de nombres.
+
+    Raises:
+        ValueError: si la liste `nombres` est vide.
+    """
+    if len(nombres) == 0:
+        raise ValueError("Impossible de calculer la moyenne d'une liste vide")
+    return sum(nombres) / len(nombres)
+```
+
+L'exception fait partie du **contrat** de la fonction, au même titre que sa valeur de retour : elle se documente dans la `docstring` (section `Raises`) et elle se **teste**, comme on l'a vu avec `pytest.raises`. Le test `test_calcul_moyenne_liste_vide` vu plus haut s'adapte alors :
+
+```python
+def test_calcul_moyenne_liste_vide():
+    with pytest.raises(ValueError):
+        calcul_moyenne([])
+```
+
+### Réagir aux exceptions avec `try` / `except`
+
+La structure `try` / `except` permet de réagir à une erreur sans interrompre le programme. La règle essentielle est d'**attraper l'exception la plus précise possible** :
+
+```python
+nombres = []
+try:
+    moyenne = calcul_moyenne(nombres)
+except ValueError as erreur:
+    print(f"Calcul impossible : {erreur}")
+```
+
+```{.bash}
+Calcul impossible : Impossible de calculer la moyenne d'une liste vide
+```
+
+À l'inverse, le code suivant cumule les défauts :
+
+```python
+try:
+    moyenne = calcul_moyenne(nombres)
+except:
+    pass
+```
+
+Le `except` nu attrape **toutes** les exceptions, y compris les erreurs de programmation qu'on aurait justement voulu voir remonter, et le `pass` **silence** l'erreur sans laisser aucune trace : le programme continue comme si de rien n'était, avec des résultats potentiellement faux. Dans un vrai programme, on ne se contente d'ailleurs pas d'un `print` dans le `except` : on enregistre l'erreur avec le _logging_, comme on le voit dans la section suivante.
+
+::: {.callout-tip collapse="false"}
+## Bonnes pratiques pour les exceptions
+
+- **Lever des exceptions explicites** plutôt que laisser des erreurs obscures (_fail fast_) ;
+- **Attraper l'exception la plus précise possible**, jamais de `except:` nu qui masque aussi les bugs ;
+- **Ne jamais silencer une exception** sans laisser de trace — au minimum, l'enregistrer par _logging_ ;
+- **Documenter et tester les exceptions levées** : elles font partie du contrat de la fonction, comme sa valeur de retour.
+:::
+
+::: {.callout-note collapse="false"}
+## Pour aller plus loin
+
+- Définir ses propres **exceptions métier**, en héritant de `Exception` ou d'un type existant comme `ValueError`, permet de faire parler le code le langage du métier ;
+- `raise ... from ...` permet de **chaîner les exceptions** en conservant la cause initiale, utile lorsqu'on capture une erreur technique pour la retraduire en erreur métier ;
+- les blocs `else` (exécuté si aucune exception n'a eu lieu) et `finally` (exécuté dans tous les cas, par exemple pour fermer un fichier) complètent la structure `try` / `except`.
+:::
+
+## Tracer l'exécution avec le `logging`
+
+Contrôles et exceptions ne suffisent pas à tout anticiper. Une fois le code lancé — sur une machine distante, dans un _job_ planifié, en production —, on ne peut plus regarder par-dessus son épaule : il faut que le programme **laisse des traces** de ce qu'il fait. C'est le rôle du _logging_.
+
+L'utilisation de `print` montre rapidement ses limites : les messages ne persistent pas après la session, ils se mélangent aux résultats, sans horodatage ni niveau de gravité, et il faut les commenter pour les désactiver. Le module standard [`logging`](https://docs.python.org/3/library/logging.html) résout ces problèmes : il **horodate** les messages, les classe par **niveau de gravité** et permet de les diriger vers la console, un fichier ou un service de centralisation.
+
+Les niveaux de gravité, du plus verbeux au plus critique, sont les suivants :
+
+- `DEBUG` : informations de détail, utiles pendant le développement ;
+- `INFO` : étapes clés du déroulement (début et fin d'un traitement, nombre de lignes lues...) ;
+- `WARNING` : situation anormale, mais sans arrêt du programme ;
+- `ERROR` : erreur qui empêche une opération d'aboutir ;
+- `CRITICAL` : erreur grave menaçant l'ensemble du programme.
+
+Voici un exemple de configuration qui envoie les messages à la fois dans la console et dans un fichier :
+
+```{.python filename="mon_script.py"}
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler("mon_script.log"),
+        logging.StreamHandler(),
+    ],
+)
+
+logger = logging.getLogger(__name__)
+
+logger.info("Début du traitement")
+logger.debug("Nombre de lignes lues : 1200")
+logger.warning("Certaines lignes ont été ignorées")
+logger.info("Traitement terminé")
+```
+
+```{.bash}
+2025-06-01 10:00:00,000 INFO Début du traitement
+2025-06-01 10:00:00,000 WARNING Certaines lignes ont été ignorées
+2025-06-01 10:00:00,000 INFO Traitement terminé
+```
+
+Avec le niveau `INFO` configuré ici, le message de niveau `DEBUG` n'apparaît pas : seuls les messages de niveau `INFO` et supérieur sont émis. Passer la configuration à `level=logging.DEBUG` permet de tout voir pendant le développement, puis de ne garder que l'essentiel en production. Les messages sont enregistrés dans `mon_script.log` **et** affichés dans la console, grâce aux deux _handlers_ déclarés.
+
+Plutôt que d'appeler directement les fonctions du module (`logging.info(...)`, `logging.debug(...)`), il est recommandé de créer un **_logger_ dédié par module** avec `logging.getLogger(__name__)`, comme dans l'exemple. Cela permet de régler finement le niveau de chacun — par exemple n'afficher en `DEBUG` que les messages de son propre code, sans être pollué par ceux des librairies tierces. C'est d'ailleurs ce que signale `Ruff` lorsqu'on utilise les appels directs, et c'est la convention que nous adopterons dans le [fil rouge](/chapters/application.qmd).
+
+::: {.callout-tip collapse="false"}
+## Bonnes pratiques pour le _logging_
+
+- Préférer `logging` à `print` pour tracer l'exécution d'un programme appelé à tourner sans surveillance ;
+- Créer un **_logger_ par module** (`logging.getLogger(__name__)`) plutôt que d'appeler directement les fonctions du module `logging` ;
+- Choisir les niveaux avec soin : des _logs_ trop verbeux noient les messages importants dans le bruit, des _logs_ trop rares laissent sans information au moment du diagnostic ;
+- Ne jamais enregistrer d'**informations sensibles** (jetons d'accès, données personnelles) dans les _logs_ ;
+- Penser à ajouter les fichiers de _log_ au `.gitignore`.
+:::
+
 # Conclusion
 
-Les grands messages de ce chapitre peuvent se résumer en quatre points :
+Les grands messages de ce chapitre peuvent se résumer en cinq points :
 
 - **Le code est un outil de communication** : il est lu bien plus souvent qu'il n'est écrit. Se soucier de sa qualité, c'est penser au soi du futur qui reprendra ce code, et aux personnes qui vont maintenir le projet ;
 - **Des standards communautaires ont été définis** dans les différents langages (`PEP8`, `PEP257` en `Python`, _style guides_ en `R`...) : il faut de préférence les suivre, car ils permettent une normalisation des projets qui favorise la lisibilité — même si la **cohérence intra-projet** doit toujours primer en dernière instance ;
 - **Il est impossible de retenir toutes les règles que définissent ces standards par cœur** : des outils comme `Ruff` ou `ty` permettent de les appliquer à peu de frais ;
-- **La vraie valeur de ces standards apparaît lorsqu'ils deviennent des contrôles automatisés** : vus dans ce chapitre en utilisation manuelle, ces outils deviennent un filet de sécurité permanent lorsqu'ils sont lancés systématiquement à chaque _commit_ (via des _pre-commit hooks_) ou à chaque modification du dépôt (via l'**intégration continue**), sans reposer sur la discipline de chacun. Le chapitre [Déploiement](/chapters/deployment.qmd) présente l'approche CI/CD et l'automatisation de ces contrôles, et l'[application fil rouge](/chapters/application.qmd) montre des exemples pratiques de mise en place, étape par étape.
+- **La vraie valeur de ces standards apparaît lorsqu'ils deviennent des contrôles automatisés** : vus dans ce chapitre en utilisation manuelle, ces outils deviennent un filet de sécurité permanent lorsqu'ils sont lancés systématiquement à chaque _commit_ (via des _pre-commit hooks_) ou à chaque modification du dépôt (via l'**intégration continue**), sans reposer sur la discipline de chacun. Le chapitre [Déploiement](/chapters/deployment.qmd) présente l'approche CI/CD et l'automatisation de ces contrôles, et l'[application fil rouge](/chapters/application.qmd) montre des exemples pratiques de mise en place, étape par étape ;
+- **Un code robuste garde la maîtrise de son exécution** : il échoue explicitement (exceptions documentées et testées) plutôt que silencieusement, et il trace ce qu'il fait (_logging_) pour rester observable une fois lancé, notamment en production.
 
 :::::
 
