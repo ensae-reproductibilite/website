@@ -485,7 +485,7 @@ def calcul_moyenne(df: pd.DataFrame, col: str = "y") -> float:
 
 propose d'utiliser deux types d'inputs (un `DataFrame Pandas` et une chaîne de caractères) et indique qu'elle renverra un `float`. À noter que c'est indicatif, non contraignant. En effet, le code ci-dessus fonctionnera si on fournit en argument `col` une liste puisque `Pandas` sait gérer cela à l'étape `df[col].mean()` (auquel cas la fonction renverra une `pd.Series` et non un `float` — d'où l'intérêt d'un vérificateur de types pour détecter ce genre d'écart).
 
-Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-appliquer-des-tests-et-des-contrôles-de-validité) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
+Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hints_ le code suffit à faire comprendre la volonté de la personne l'ayant écrit. Nous verrons dans le [principe 4](#principe-4-contrôler-lexécution-et-garantir-la-robustesse) que ces annotations peuvent également être exploitées par des outils de **vérification automatisée**.
 :::
 
 
@@ -509,15 +509,17 @@ Cela peut amener à distinguer deux types de documentation :
 1. Une documentation générale de type `Jupyter Notebook` ou `Quarto Markdown` qui présente certes du code exécuté mais dont l'objet principal est de présenter une démarche ou des résultats ;
 2. Une documentation de la démarche plus proche du code dont l'un des exemples est les _docstrings_ `Python` (ou son équivalent `R`, la documentation `Roxygen`).
 
-# Principe 4️⃣ : Appliquer des tests et des contrôles de validité
+# Principe 4️⃣ : Contrôler l'exécution et garantir la robustesse
 
-Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe concerne les contrôles **automatisés** : des outils qui vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression.
+Les principes précédents améliorent la qualité du code **lu par des humains**. Ce quatrième principe rassemble les pratiques qui concourent à **contrôler l'exécution du code et à garantir sa robustesse** : vérifier qu'il produit bien ce qu'on attend de lui, et garder la maîtrise de ce qui se passe lorsque les choses ne se passent pas comme prévu. Ces pratiques interviennent à deux moments.
 
-On distingue trois familles de contrôles complémentaires :
+**En amont de l'exécution**, des contrôles **automatisés** vérifient le code à notre place, à chaque modification, sans fatigue ni oubli. L'intérêt est double : détecter les erreurs au plus tôt (idéalement avant le _commit_, au plus tard dans la CI) et pouvoir refactorer avec confiance, puisque les contrôles signalent immédiatement une régression. On distingue trois familles de contrôles complémentaires :
 
 - les **tests**, qui vérifient que le code **produit le bon résultat** en l'exécutant ;
 - la **vérification de types** (_type checking_), qui vérifie la **cohérence des types** sans exécuter le code ;
 - le **linting** et le **formatage** (vus dans le [principe 1](#principe-1-adopter-les-standards-de-qualité-du-code)), qui vérifient la **forme** du code.
+
+**Au moment de l'exécution**, même un code qui passe tous les contrôles peut rencontrer des situations imprévues : un fichier absent, une donnée inattendue, un service distant indisponible. Deux pratiques permettent alors de garder la main : la **gestion des exceptions**, qui détermine _comment_ le code échoue — brutalement et silencieusement, ou proprement et explicitement —, et le **_logging_**, qui laisse une trace de _ce qui s'est passé_. Elles sont indispensables dès que le code tourne sans surveillance, en production mais aussi dans un simple _job_ planifié.
 
 ## Les tests avec `pytest`
 
@@ -653,14 +655,145 @@ Les tests et la vérification de types ne se remplacent pas l'un l'autre :
 Un projet solide combine les deux, ainsi que le linting : chaque famille de contrôles attrape des erreurs que les autres laissent passer.
 :::
 
+## Gérer les exceptions : échouer explicitement plutôt que silencieusement
+
+Un programme ne rencontre pas toujours le cas nominal : une liste vide, un fichier absent, une API qui ne répond pas. La manière dont le code réagit à ces situations fait partie de sa qualité. Deux mauvaises réactions sont fréquentes : laisser l'erreur passer **silencieusement**, ou la masquer en l'attrapant sans rien en faire. Le _Zen de Python_, cité dans le [principe 2](#principe-2-favoriser-une-structure-modulaire), résume l'exigence : _« Errors should never pass silently. Unless explicitly silenced. »_
+
+### Signaler les situations anormales avec `raise`
+
+Plutôt que de laisser une opération échouer de manière obscure — une `ZeroDivisionError` au milieu d'un calcul, une `KeyError` sur une colonne absente —, un bon réflexe est de **valider les préconditions et de lever soi-même une exception explicite**, avec un message qui explique le problème. C'est le principe du _fail fast_ : mieux vaut échouer tôt, avec une erreur compréhensible, que plus tard, avec un résultat faux.
+
+Reprenons la fonction `calcul_moyenne` des exemples de tests plus haut : sur une liste vide, elle levait une `ZeroDivisionError`, peu parlante. On peut lui donner un comportement explicite :
+
+```{.python filename="stats.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    """Calcule la moyenne d'une liste de nombres.
+
+    Raises:
+        ValueError: si la liste `nombres` est vide.
+    """
+    if len(nombres) == 0:
+        raise ValueError("Impossible de calculer la moyenne d'une liste vide")
+    return sum(nombres) / len(nombres)
+```
+
+L'exception fait partie du **contrat** de la fonction, au même titre que sa valeur de retour : elle se documente dans la `docstring` (section `Raises`) et elle se **teste**, comme on l'a vu avec `pytest.raises`. Le test `test_calcul_moyenne_liste_vide` vu plus haut s'adapte alors :
+
+```python
+def test_calcul_moyenne_liste_vide():
+    with pytest.raises(ValueError):
+        calcul_moyenne([])
+```
+
+### Réagir aux exceptions avec `try` / `except`
+
+La structure `try` / `except` permet de réagir à une erreur sans interrompre le programme. La règle essentielle est d'**attraper l'exception la plus précise possible** :
+
+```python
+nombres = []
+try:
+    moyenne = calcul_moyenne(nombres)
+except ValueError as erreur:
+    print(f"Calcul impossible : {erreur}")
+```
+
+```{.bash}
+Calcul impossible : Impossible de calculer la moyenne d'une liste vide
+```
+
+À l'inverse, le code suivant cumule les défauts :
+
+```python
+try:
+    moyenne = calcul_moyenne(nombres)
+except:
+    pass
+```
+
+Le `except` nu attrape **toutes** les exceptions, y compris les erreurs de programmation qu'on aurait justement voulu voir remonter, et le `pass` **silence** l'erreur sans laisser aucune trace : le programme continue comme si de rien n'était, avec des résultats potentiellement faux. Dans un vrai programme, on ne se contente d'ailleurs pas d'un `print` dans le `except` : on enregistre l'erreur avec le _logging_, comme on le voit dans la section suivante.
+
+::: {.callout-tip collapse="false"}
+## Bonnes pratiques pour les exceptions
+
+- **Lever des exceptions explicites** plutôt que laisser des erreurs obscures (_fail fast_) ;
+- **Attraper l'exception la plus précise possible**, jamais de `except:` nu qui masque aussi les bugs ;
+- **Ne jamais silencer une exception** sans laisser de trace — au minimum, l'enregistrer par _logging_ ;
+- **Documenter et tester les exceptions levées** : elles font partie du contrat de la fonction, comme sa valeur de retour.
+:::
+
+::: {.callout-note collapse="false"}
+## Pour aller plus loin
+
+- Définir ses propres **exceptions métier**, en héritant de `Exception` ou d'un type existant comme `ValueError`, permet de faire parler le code le langage du métier ;
+- `raise ... from ...` permet de **chaîner les exceptions** en conservant la cause initiale, utile lorsqu'on capture une erreur technique pour la retraduire en erreur métier ;
+- les blocs `else` (exécuté si aucune exception n'a eu lieu) et `finally` (exécuté dans tous les cas, par exemple pour fermer un fichier) complètent la structure `try` / `except`.
+:::
+
+## Tracer l'exécution avec le `logging`
+
+Contrôles et exceptions ne suffisent pas à tout anticiper. Une fois le code lancé — sur une machine distante, dans un _job_ planifié, en production —, on ne peut plus regarder par-dessus son épaule : il faut que le programme **laisse des traces** de ce qu'il fait. C'est le rôle du _logging_.
+
+L'utilisation de `print` montre rapidement ses limites : les messages ne persistent pas après la session, ils se mélangent aux résultats, sans horodatage ni niveau de gravité, et il faut les commenter pour les désactiver. Le module standard [`logging`](https://docs.python.org/3/library/logging.html) résout ces problèmes : il **horodate** les messages, les classe par **niveau de gravité** et permet de les diriger vers la console, un fichier ou un service de centralisation.
+
+Les niveaux de gravité, du plus verbeux au plus critique, sont les suivants :
+
+- `DEBUG` : informations de détail, utiles pendant le développement ;
+- `INFO` : étapes clés du déroulement (début et fin d'un traitement, nombre de lignes lues...) ;
+- `WARNING` : situation anormale, mais sans arrêt du programme ;
+- `ERROR` : erreur qui empêche une opération d'aboutir ;
+- `CRITICAL` : erreur grave menaçant l'ensemble du programme.
+
+Voici un exemple de configuration qui envoie les messages à la fois dans la console et dans un fichier :
+
+```{.python filename="mon_script.py"}
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    handlers=[
+        logging.FileHandler("mon_script.log"),
+        logging.StreamHandler(),
+    ],
+)
+
+logger = logging.getLogger(__name__)
+
+logger.info("Début du traitement")
+logger.debug("Nombre de lignes lues : 1200")
+logger.warning("Certaines lignes ont été ignorées")
+logger.info("Traitement terminé")
+```
+
+```{.bash}
+2025-06-01 10:00:00,000 INFO Début du traitement
+2025-06-01 10:00:00,000 WARNING Certaines lignes ont été ignorées
+2025-06-01 10:00:00,000 INFO Traitement terminé
+```
+
+Avec le niveau `INFO` configuré ici, le message de niveau `DEBUG` n'apparaît pas : seuls les messages de niveau `INFO` et supérieur sont émis. Passer la configuration à `level=logging.DEBUG` permet de tout voir pendant le développement, puis de ne garder que l'essentiel en production. Les messages sont enregistrés dans `mon_script.log` **et** affichés dans la console, grâce aux deux _handlers_ déclarés.
+
+Plutôt que d'appeler directement les fonctions du module (`logging.info(...)`, `logging.debug(...)`), il est recommandé de créer un **_logger_ dédié par module** avec `logging.getLogger(__name__)`, comme dans l'exemple. Cela permet de régler finement le niveau de chacun — par exemple n'afficher en `DEBUG` que les messages de son propre code, sans être pollué par ceux des librairies tierces. C'est d'ailleurs ce que signale `Ruff` lorsqu'on utilise les appels directs, et c'est la convention que nous adopterons dans le [fil rouge](/chapters/application.qmd).
+
+::: {.callout-tip collapse="false"}
+## Bonnes pratiques pour le _logging_
+
+- Préférer `logging` à `print` pour tracer l'exécution d'un programme appelé à tourner sans surveillance ;
+- Créer un **_logger_ par module** (`logging.getLogger(__name__)`) plutôt que d'appeler directement les fonctions du module `logging` ;
+- Choisir les niveaux avec soin : des _logs_ trop verbeux noient les messages importants dans le bruit, des _logs_ trop rares laissent sans information au moment du diagnostic ;
+- Ne jamais enregistrer d'**informations sensibles** (jetons d'accès, données personnelles) dans les _logs_ ;
+- Penser à ajouter les fichiers de _log_ au `.gitignore`.
+:::
+
 # Conclusion
 
-Les grands messages de ce chapitre peuvent se résumer en quatre points :
+Les grands messages de ce chapitre peuvent se résumer en cinq points :
 
 - **Le code est un outil de communication** : il est lu bien plus souvent qu'il n'est écrit. Se soucier de sa qualité, c'est penser au soi du futur qui reprendra ce code, et aux personnes qui vont maintenir le projet ;
 - **Des standards communautaires ont été définis** dans les différents langages (`PEP8`, `PEP257` en `Python`, _style guides_ en `R`...) : il faut de préférence les suivre, car ils permettent une normalisation des projets qui favorise la lisibilité — même si la **cohérence intra-projet** doit toujours primer en dernière instance ;
 - **Il est impossible de retenir toutes les règles que définissent ces standards par cœur** : des outils comme `Ruff` ou `ty` permettent de les appliquer à peu de frais ;
-- **La vraie valeur de ces standards apparaît lorsqu'ils deviennent des contrôles automatisés** : vus dans ce chapitre en utilisation manuelle, ces outils deviennent un filet de sécurité permanent lorsqu'ils sont lancés systématiquement à chaque _commit_ (via des _pre-commit hooks_) ou à chaque modification du dépôt (via l'**intégration continue**), sans reposer sur la discipline de chacun. Le chapitre [Déploiement](/chapters/deployment.qmd) présente l'approche CI/CD et l'automatisation de ces contrôles, et l'[application fil rouge](/chapters/application.qmd) montre des exemples pratiques de mise en place, étape par étape.
+- **La vraie valeur de ces standards apparaît lorsqu'ils deviennent des contrôles automatisés** : vus dans ce chapitre en utilisation manuelle, ces outils deviennent un filet de sécurité permanent lorsqu'ils sont lancés systématiquement à chaque _commit_ (via des _pre-commit hooks_) ou à chaque modification du dépôt (via l'**intégration continue**), sans reposer sur la discipline de chacun. Le chapitre [Déploiement](/chapters/deployment.qmd) présente l'approche CI/CD et l'automatisation de ces contrôles, et l'[application fil rouge](/chapters/application.qmd) montre des exemples pratiques de mise en place, étape par étape ;
+- **Un code robuste garde la maîtrise de son exécution** : il échoue explicitement (exceptions documentées et testées) plutôt que silencieusement, et il trace ce qu'il fait (_logging_) pour rester observable une fois lancé, notamment en production.
 
 :::::
 
