@@ -45,7 +45,7 @@ Ce chapitre est décliné en quatre grands principes :
 
 1. Reconnaître les **limites des _notebooks_** pour la mise en production : utiles pour l'exploration, ils doivent céder leur place à des scripts lorsqu'on entre dans la phase d'**industrialisation** ;
 2. Adopter une **architecture modulaire** : du découpage du code en modules à la séparation des couches (code, données, configuration et secrets) ;
-3. S'appuyer sur les **standards communautaires** pour choisir une architecture **lisible et évolutive** :  _cookiecutters_, organisation des tests, _package_ `Python` ;
+3. S'appuyer sur les **standards communautaires** pour choisir une architecture **lisible et évolutive** : architecture _standard_ minimale, organisation des tests, _package_ `Python` ;
 4. **(Auto-)documenter** son projet.
 
 
@@ -305,72 +305,89 @@ Le fichier `.env` convient au **développement local**, mais montre ses limites 
 Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
 :::
 
-# S'appuyer sur les standards communautaires pour définir l'architecture
+# S'appuyer sur les standards communautaires pour choisir une architecture de projet
 
-## Les _templates_ de projets
+## Une architecture minimale pour la _data science_
 
-En `Python`, il existe des modèles d'architecture de projet : les [`cookiecutters`](https://cookiecutter.readthedocs.io/en/stable/). Il s'agit de modèles d’arborescences de fichiers (fichiers `Python` mais également tout type de fichiers) proposés par la communauté et téléchargeables comme point de départ d’un projet.
+Plutôt que d'adopter d'emblée un _template_ très complet, on recommande de partir d'une **architecture standard minimale**, dans l'esprit de ce que génère la commande d'initialisation d'un projet `uv init` de la libairie [uv](https://docs.astral.sh/uv/). Elle génère en particulier un fichier `pyproject.toml` -- vu dans le chapitre précédent -- qui configure les dépendances du projet, un dossier `src/nom_du_projet/` qui contient le code source du projet, et un script `main.py` placé à la racine qui est dédié au rôle d'ordonnanceur. On y rajoute conventionnellement un fichier `.env.example` qui, comme vu précédemment, sert de _template_ des variables d'environnement à fournir au projet.
 
-L’idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l’on utilise pour **initialiser** un projet, afin de bâtir à l’avance une architecture évolutive. On va s’inspirer de l'architecture du [_template data science_](https://cookiecutter-data-science.drivendata.org/) développé par la communauté DrivenData, dont voici l’arborescence actuelle (version 2) :
+Un projet de _data science_ n'est toutefois pas qu'un projet de développement logiciel : on **ajoute à cette base les éléments propres à la démarche de _data science_** : un dossier `notebooks/` pour y stocker les notebooks d'exploration et de communication, et un dossier `reports/` pour les livrables (analyses, figures...). On obtient ainsi une structure minimale et standard pour un projet de _data science_, mais très **évolutive**. Au fur et à mesure de l'évolution du projet, le _package_ (`src/nom_du_projet`) s'étoffe généralement (sous-dossiers, modules plus complexes, etc.), mais l'architecture d'ensemble du projet reste simple. 
 
-::: {.filetree static=true}
-- README.md {Documentation}
-- LICENSE
-- Makefile {Configuration
-- pyproject.toml
-- setup.cfg
-- .env
-- .gitignore }
-- data {Données
-  - external # Données de sources tierces
-  - interim # Données intermédiaires transformées
-  - processed # Jeux de données finaux pour la modélisation
-  - raw # Données brutes originales (immutables) }
-- docs/ # Documentation (projet mkdocs)
-- models/ # Modèles entraînés et sérialisés
-- notebooks/ # Notebooks Jupyter
-- references/ # Dictionnaires de données, manuels
-- reports/ # Analyses générées (HTML, PDF, LaTeX...)
-  - figures/ # Graphiques et figures pour les rapports
-- tests/ # Tests du code (pytest ou unittest selon l'option)
-- `nom_du_package` {Code
-  - `__init__.py`
-  - config.py # Variables et configuration utiles
-  - dataset.py # Téléchargement ou génération des données
-  - features.py # Création des variables pour la modélisation
-  - plots.py # Visualisations
-  - modeling
+::: {.filetree}
+- pyproject.toml # Déclaration du projet et de ses dépendances
+- `.env.example` # Variables d'environnement attendues, à valeurs fictives
+- `main.py` # Chef d'orchestre : importe les modules et enchaîne les étapes
+- src
+  - nom_du_projet {Code source
     - `__init__.py`
-    - predict.py # Inférence avec les modèles entraînés
-    - train.py # Entraînement des modèles }
+    - config.py # Variables et configuration utiles
+    - dataset.py # Téléchargement ou génération des données
+    - features.py # Création des variables pour la modélisation
+    - plots.py # Visualisations
+    - modeling
+      - `__init__.py`
+      - predict.py # Inférence avec les modèles entraînés
+      - train.py # Entraînement des modèles }
+- notebooks {Notebooks
+  - exploration.ipynb # Exploration interactive des données }
+- reports {Productions
+  - figures/ # Graphiques et figures pour les rapports }
 :::
 
-Le modèle est personnalisable : l’arborescence générée dépend des options choisies (outil de documentation, gestionnaire d’environnement, framework de tests...). Elle est assez complète pour couvrir une grande diversité de projets, et il n’est souvent pas nécessaire d’en retenir toutes les composantes : l’essentiel est de s’en inspirer pour définir l'architecture de son propre projet.
+::: {.callout-warning}
+## Pourquoi n'y a-t-il pas de dossier `data/` ?
+
+L'absence de dossier `data/` dans cette architecture peut surprendre. Elle découle du principe de **séparation des couches** présenté plus haut : les données sont séparées du code et de la configuration. Concrètement, elles ne résident pas dans le dépôt mais sur une **couche de stockage dédiée** (stockage objet type `S3`), et le code y accède via des chemins `HTTP` déclarés dans les **fichiers de configuration / secrets** (URI de la forme `s3://mon-bucket/chemin/vers/fichier.parquet`). Il n'y a donc plus de données à proprement parler dans le dépôt, ce qui permet notamment de **limiter les risques de fuite de données** via `Git`.
+
+En revanche, il est essentiel que la **couche de stockage suive également des principes d'organisation pertinents**. Bien qu'il y ait moins de standard clair en la matière, il est souvent utile de séparer donnée **brute**, donnée **intermédiaire** et donnée **finale**, par exemple dans des préfixes dédiés :
+
+- `s3://mon-bucket/mon-projet/raw/` : données brutes, immutables ;
+- `s3://mon-bucket/mon-projet/interim/` : données intermédiaires transformées ;
+- `s3://mon-bucket/mon-projet/processed/` : jeux de données finaux pour la modélisation.
+:::
+
+::: {.callout-warning}
+## Des _templates_ de projets plus complets
+
+Il existe des **modèles d'architecture plus complets**, comme le _template_ [`cookiecutter data science`](https://cookiecutter-data-science.drivendata.org/) qui peut également servir d'inspiration. Ce _template_ part d'une base semblable à celle proposée ci-dessus et ajoute d'autres éléments (documentation, models, `Makefile`, etc.). Plutôt que d'adopter une architecture maximaliste dès le début du projet, nous préférons recommander l'architecture minimale ci-dessus qui couvre les éléments essentiels d'un projet de _data science_, quitte à la faire évoluer ensuite à mesure que le projet se complexifie.
+:::
 
 ## Organiser les tests dans le projet {#organiser-les-tests}
 
-Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest` ; reste à déterminer **où placer les tests dans le projet**. Les bonnes pratiques sont les suivantes :
+Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest`. Pour faciliter la pédagogie, les tests y étaient présentés au sein même du code testé. Mais en vertu du principe de séparation des composants d'un projet recommandé plus haut, **les tests sont conventionnellement regroupés dans un dossier spécifique** `tests/` à la racine du projet, séparés du code source. On peut citer plusieurs autres recommandations conventionnelles qui facilitent la lisibilité du projet :
 
-- les tests vivent dans un dossier **`tests/` à la racine du projet**, séparés du code source — on retrouve d'ailleurs ce dossier dans le template cookiecutter présenté plus haut ;
-- **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
+- **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/nom_du_projet/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
 - les fonctions de test sont nommées `test_...`, ce que `pytest` détecte automatiquement ;
-- un fichier **`conftest.py`** (même vide) à la racine rend le projet importable par les tests : sans lui, `pytest` échoue à importer le code du projet (`ModuleNotFoundError`) ;
-- la configuration de `pytest` se déclare dans **`pyproject.toml`**, par exemple pour limiter la collecte des tests au dossier `tests/`.
 
-L'organisation d'un projet minimal est la suivante :
+L'architecture complète du projet est désormais la suivante :
 
 ::: {.filetree}
-- pyproject.toml # configuration du projet et de pytest
-- conftest.py # même vide, rend la racine importable par les tests
-- src {Code
-  - stats.py # le code à tester }
+- pyproject.toml # Déclaration du projet, de ses dépendances et de la configuration de pytest
+- `.env.example` # Variables d'environnement attendues, à valeurs fictives
+- `main.py` # Chef d'orchestre : importe les modules et enchaîne les étapes
+- src
+  - nom_du_projet {Code source
+    - `__init__.py`
+    - config.py # Variables et configuration utiles
+    - dataset.py # Téléchargement ou génération des données
+    - features.py # Création des variables pour la modélisation
+    - plots.py # Visualisations
+    - stats.py # Le code à tester
+    - modeling
+      - `__init__.py`
+      - predict.py # Inférence avec les modèles entraînés
+      - train.py # Entraînement des modèles }
 - tests {Tests
-  - test_stats.py # les tests de stats.py }
+  - test_stats.py # Les tests de stats.py }
+- notebooks {Notebooks
+  - exploration.ipynb # Exploration interactive des données }
+- reports {Productions
+  - figures/ # Graphiques et figures pour les rapports }
 :::
 
 Le code à tester et les tests vivent dans des fichiers séparés :
 
-```{.python filename="src/stats.py"}
+```{.python filename="src/nom_du_projet/stats.py"}
 def calcul_moyenne(nombres: list[float]) -> float:
     return sum(nombres) / len(nombres)
 ```
@@ -378,7 +395,7 @@ def calcul_moyenne(nombres: list[float]) -> float:
 ```{.python filename="tests/test_stats.py"}
 import pytest
 
-from src.stats import calcul_moyenne
+from nom_du_projet.stats import calcul_moyenne
 
 
 def test_calcul_moyenne():
@@ -395,12 +412,13 @@ La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
 ```{.toml filename="pyproject.toml"}
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 ```
 
-Le lancement des tests se fait depuis la racine du projet :
+La ligne `pythonpath = ["src"]` indique à `pytest` d'ajouter le dossier `src/` à `sys.path` — la liste des répertoires dans lesquels `Python` recherche les modules à importer — pour que les tests puissent importer le package `nom_du_projet`. On peut alors lancer les tests depuis la racine du projet :
 
 ```{.bash filename="terminal"}
-pytest
+python -m pytest
 ```
 
 ```{.bash}
@@ -416,30 +434,69 @@ tests/test_stats.py ..                                                   [100%]
 ============================== 2 passed in 0.02s ===============================
 ```
 
-Si on écrit des tests, il est important de les maintenir : des tests qui ne sont plus maintenus ne renvoient plus de diagnostics pertinents, et le temps passé à les écrire est perdu.
+::: {.callout-warning}
+## Des tests à faire évoluer avec le projet
 
-## Transformer son projet en _package_ `Python`
+Les tests sont bénéfiques pour **limiter les risques de régression** dans le temps : ils vérifient automatiquement, à chaque évolution du code, que les comportements existants sont préservés. Mais ce bénéfice ne vaut que si les tests sont **maintenus et évoluent avec le projet** : un test qui ne correspond plus au code qu'il est censé vérifier ne renvoie plus de diagnostic pertinent, et peut donner un faux sentiment de sécurité.
 
-Le _package_ formalise l'architecture d'un projet `Python` autosuffisant. Il s'agit d'une manière formelle de contrôler la reproductibilité d'un projet car :
+Un concept utile pour piloter cet effort est la **couverture de code** (_code coverage_) : la part du code source effectivement exécutée par la suite de tests, mesurable avec des outils [`pytest-cov`](https://pytest-cov.readthedocs.io/). Une couverture élevée ne garantit pas à elle seule la pertinence des tests, mais une couverture faible signale des zones du code qui ne sont pas testées.
+:::
 
-- le _package_ assure une gestion cohérente des dépendances
-- le _package_ offre un cadre pour la documentation
-- le _package_ facilite la réutilisation du code
-- le _package_ permet des économies d'échelle, car on peut réutiliser l'un des packages pour un autre projet
-- le _package_ facilite le déboggage car il est plus facile d'identifier une erreur quand elle est dans un package
-- ...
+## Faire de son projet un _package_ `Python` 
 
-En `Python`, le _package_ est peu contraignant si on a adopté les bonnes pratiques d'architecture de projet. À partir de l'architecture modulaire précédemment évoquée, il n'y a qu'un pas vers le package : l'ajout d'un fichier `pyproject.toml` qui contrôle la construction du _package_ ([voir ici](https://py-pkgs.org/03-how-to-package-a-python)).
+Bonne nouvelle : grâce à la commande `uv init` qui génère automatiquement un fichier `pyproject.toml` et l'arborescence `src/nom_du_projet/`, **le projet est dès son initialisation un _package_ `Python` valide**. La section `[project]` du fichier fixe le nom, la version et les dépendances du projet, et la section `[build-system]` désigne le _backend_ de construction, c'est-à-dire l'outil capable de transformer l'arborescence en un _package_ redistribuable :
 
-Il existe plusieurs outils pour installer un package dans le système à partir d'une arborescence locale de fichiers. Les deux principaux sont :
+```{.toml filename="pyproject.toml"}
+[project]
+name = "nom-du-projet"
+version = "0.1.0"
+dependencies = ["pandas>=2.0"]
 
-- [`setuptools`](https://pypi.org/project/setuptools/)
-- [`poetry`](https://python-poetry.org/)
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+```
 
-Le package fait la transition entre un code modulaire et un code portable, concept sur lequel nous reviendrons dans le prochain chapitre.
+La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. Notez au passage la normalisation des noms : le projet s'appelle `nom-du-projet` (avec un tiret, comme sur l'index de packages), tandis que le module importable s'appelle `nom_du_projet` (avec un _underscore_, les tirets étant interdits dans les noms de modules `Python`).
 
+::: {.callout-tip}
+## Ai-je vraiment besoin de faire de _build_ mon projet en _package_ `Python` ?
 
-# (Auto-)documenter son projet
+Dans la plupart des cas, **non** : la structure de _package_ reste utile pour organiser le projet, mais l'étape de _build_ elle-même n'apporte rien pendant le développement — un simple `git clone` du dépôt suffit à diffuser le code source entre développeurs, qui reproduisent ensuite l'environnement chez eux à partir des dépendances déclarées dans `pyproject.toml`.
+
+Le _build_ devient en revanche utile dès que l'on diffuse le projet à des **utilisateurs finaux** : publication sur [`PyPI`](https://pypi.org/) (en _open-source_) ou sur un **index interne** à l'organisation (registre de packages [`GitLab`](https://docs.gitlab.com/user/packages/pypi_repository/) par exemple). Ces utilisateurs installent alors le projet en une commande (`pip install nom-du-projet`), sans cloner le dépôt ni gérer les dépendances à la main, et peuvent facilement mettre à jour le _package_ au fur et à mesure que de nouvelles versions sont mises à disposition.
+:::
+
+### Les appels internes : imports absolus, relatifs et `sys.path`
+
+Reste le sujet délicat : **comment les modules du package s'appellent entre eux**. Tout import `Python` résout un nom de module en explorant `sys.path`, la liste des répertoires dans lesquels chercher. Or le contenu de `sys.path` dépend de **la manière dont le code est lancé**, et c'est là que la convention `src/nom_du_projet/` montre toute son utilité :
+
+| Mode de lancement | Répertoire dans `sys.path` | Import `from nom_du_projet.stats import ...` |
+|---|---|---|
+| `python main.py` depuis la racine, sans installation | le dossier du script (la racine) | échoue : `nom_du_projet` se trouve dans `src/`, pas à la racine |
+| `pytest`, avec `pythonpath = ["src"]` déclaré dans `pyproject.toml` | `src/`, ajouté par la configuration | fonctionne |
+| package installé (`pip install .` ou `uv pip install -e .`) | `site-packages`, toujours présent | fonctionne, depuis n'importe où |
+
+Les imports absolus par le **nom du package** sont donc la convention robuste : ils fonctionnent dès que le package est installé, et la configuration `pythonpath` les rend fonctionnels pendant les tests. Avec cette convention, la racine du projet n'est d'ailleurs pas importable : même `python main.py` depuis la racine échoue tant que le package n'est pas installé (`ModuleNotFoundError`). D'où l'installation _editable_ (`uv pip install -e .`) pendant le développement — une contrainte qui est aussi un bénéfice : le code exécuté et testé est toujours celui du package installé, donc celui qui sera diffusé.
+
+À l'intérieur du package, une alternative existe : les **imports relatifs**, où un point désigne le package courant (`from .utils import double`) et deux points son parent (`from ..models import train`). Ils ne dépendent pas du nom du package, mais ils ne fonctionnent que lorsque le module est importé **en tant que partie du package** : exécuter le fichier directement comme un script échoue :
+
+```bash
+$ python src/nom_du_projet/stats.py
+ImportError: attempted relative import with no known parent package
+```
+
+La recommandation est donc de privilégier les **imports absolus par le nom du package** — convention la plus répandue, cohérente avec les imports explicites recommandés plus haut dans ce chapitre — et de réserver les imports relatifs aux cas où ils simplifient réellement le code.
+
+::: {.callout-tip}
+## En résumé
+
+Structure `src/nom_du_projet/` et imports absolus `from nom_du_projet.module import ...` : les mêmes appels fonctionnent à l'identique pendant les tests (grâce à `pythonpath`), en développement (package installé en _editable_) et une fois le package diffusé.
+:::
+
+Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
+
+# Documenter son projet
 
 Le principe premier, illustré dans l'exemple, est de privilégier l'**autodocumentation** via des nommages pertinents des dossiers et des fichiers. La documentation traditionnelle reste également essentielle, en particulier à travers un fichier `README.md` qui documente le but du projet, son utilisation, ses règles de contribution.
 
