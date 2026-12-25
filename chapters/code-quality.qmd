@@ -7,7 +7,7 @@ description-en: |
   Présentation des standards permettant de produire du code lisible et maintenable, et d'outils pour faciliter leur adoption.
 order: 4
 href: chapters/code-quality.html
-image: https://minio.lab.sspcloud.fr/lgaliana/generative-art/mise-en-prod/snake_compressed.png
+image: /static/common/snake_compressed.jpg
 ---
 
 <details>
@@ -32,11 +32,11 @@ Ce chapitre constitue une introduction à la question de la qualité du code, pr
 
 ## L'enjeu d'un code lisible et maintenable
 
-Lorsqu'on s'initie à la pratique de la *data science*, il est assez naturel de voir le code d'une manière très fonctionnelle : je veux réaliser une tâche donnée — par exemple un algorithme de classification — et je vais donc assembler dans un *notebook* des bouts de code, souvent trouvés sur internet, jusqu'à obtenir un projet qui réalise la tâche voulue. La structure du projet importe assez peu, tant qu'elle permet d'importer correctement les données nécessaires à la tâche en question.
+Lorsqu'on s'initie à la pratique de la *data science*, il est assez naturel de voir le code d'une manière très fonctionnelle : je veux réaliser une tâche donnée — par exemple un algorithme de classification — et je vais donc assembler dans un *notebook* des bouts de code, souvent trouvés sur internet, jusqu'à obtenir un projet qui réalise la tâche voulue. L'architecture du projet importe assez peu, tant qu'elle permet d'importer correctement les données nécessaires à la tâche en question.
 
 Si cette approche flexible et minimaliste fonctionne très bien lors de la phase d'apprentissage, il est malgré tout indispensable de s'en détacher progressivement à mesure que l'on progresse et que l'on est amené à réaliser des projets plus professionnels ou bien à intégrer des projets collaboratifs. Autrement, on risque de **produire un code complexe à reprendre et à faire évoluer, ce qui pourrait conduire inévitablement à son abandon**.
 
-En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Comme l'explique Guido van Rossum[^guido], **le code est lu bien plus souvent qu'il n'est écrit**, c'est donc avant tout un **outil de communication**. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et la structure de son projet de sorte à le rendre maintenable dans le temps.
+En particulier, il est important de proposer, parmi les multiples manières de résoudre un problème informatique, une solution qui soit intelligible par d'autres personnes parlant le même langage. Comme l'explique Guido van Rossum[^guido], **le code est lu bien plus souvent qu'il n'est écrit**, c'est donc avant tout un **outil de communication**. De même, la maintenance d'un code demande généralement beaucoup plus de moyens que sa phase de développement initial. Il est donc important de penser en amont la qualité de son code et l'architecture de son projet de sorte à le rendre maintenable dans le temps.
 
 [^guido]: Guido van Rossum est le créateur de `Python` {{< fa brands python >}}, c'est donc quelqu'un qu'il est pertinent d'écouter.
 
@@ -52,9 +52,9 @@ La communauté `Python` a abouti à un certain nombre de normes, dites `PEP` (_P
 
 - la **norme [`PEP257`](https://peps.python.org/pep-0257/)** consacrée à la documentation (_docstrings_).
 
-Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordés dans le [prochain chapitre](/chapters/projects-architecture.qmd).
+Ces conventions vont au-delà de la syntaxe. Un certain nombre de standards d'organisation d'un projet ont émergé, qui seront abordés dans le [prochain chapitre](/chapters/architecture.qmd).
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 ## Comparaison avec {{< fa brands r-project >}}
 
 Dans l'univers {{< fa brands r-project >}}, la formalisation a été moins organisée. Ce langage est plus permissif que `Python` sur certains aspects[^r-permissif]. Néanmoins, des standards ont émergé récemment, à travers un certain nombre de _style guides_ dont les plus connus sont le [_tidyverse style guide_](https://style.tidyverse.org/) et le [_google style guide_](https://google.github.io/styleguide/Rguide.html), [MLR style guide](https://github.com/mlr-org/mlr3/wiki/Style-Guide#theoretical-style-guide)...
@@ -103,7 +103,7 @@ Les deux principaux types d'outils sont les suivants :
 2. **_Formatter_** : programme qui reformate un code pour le rendre conforme à un certain _guide de style_
     + modifie directement le code
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 ## Exemples
 
 - Exemples d’erreurs repérées par un _linter_ :
@@ -183,7 +183,7 @@ Found 2 errors (1 fixed, 1 remaining).
 
 L'import inutilisé a été supprimé automatiquement, mais `Ruff` ne peut pas deviner ce que vaut `message` : cette erreur-là doit être corrigée à la main. Sur un fichier sans erreur, la commande affiche simplement `All checks passed!`. On peut également analyser tout un dossier : `ruff check src`.
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 `Ruff` est configurable via le fichier `pyproject.toml` (section `[tool.ruff]`), ce qui permet de définir les règles à activer ou ignorer au niveau du projet. C'est l'approche que nous privilégions dans le fil rouge.
 
 Il est utile de mettre en œuvre des [_pre-commit hooks_](https://pre-commit.com/) qui exécutent `Ruff` automatiquement à chaque _commit_ et bloquent celui-ci en cas d'erreur. Nous verrons comment les mettre en place dans le chapitre [Déploiement](/chapters/deployment.qmd).
@@ -219,7 +219,7 @@ def calcul_moyenne(nombres: list[float]) -> float:
 
 On peut également formater tout un dossier : `ruff format src`.
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 Pour signaler sur `GitHub` la qualité d'un projet utilisant `Ruff`, il est possible d'ajouter un badge dans le `README` :
 
 [![](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -276,7 +276,7 @@ Il faut utiliser une [**fonction**]{.red2} dès qu'on utilise une même portion 
 
 :::
 
-En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Structure de code](/chapters/projects-architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
+En ce qui concerne l'installation des packages, nous allons voir dans les chapitres [Architecture des projets](/chapters/architecture.qmd) et [Portabilité](/chapters/portability.qmd) qu'il ne faut pas gérer ceci dans le script mais dans un élément à part, relatif à l'environnement d'exécution du projet[^env-projet]. De même, ces parties présenteront des conseils pratiques sur la gestion des jetons d'accès à des API ou bases de données qui ne **doivent jamais être inscrites dans un code**.
 
 [^env-projet]: Nous présenterons dans ces chapitres les fichiers qui déclarent les dépendances du projet (`pyproject.toml`, `requirements.txt`) et, dans le chapitre [Portabilité](/chapters/portability.qmd), les outils qui gèrent l'environnement d'exécution — plutôt que d'installer les packages à la main dans le script.
 
@@ -292,7 +292,7 @@ En fait, la programmation spaghetti qualifie tout ce qui ne permet pas de déter
 
 :::
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 
 ## Un exemple progressif pour comprendre
 
@@ -405,7 +405,7 @@ df2[['a','b','e']] = df2[['a','b','e']].apply(fix_missing)
 
 Un certain nombre de conseils sont présents dans le [Hitchhiker's Guide to Python](https://docs.python-guide.org/writing/style/) qui vise à faire connaître les préceptes du _"Zen of Python"_ (PEP 20). [Ce post de blog](https://towardsdatascience.com/the-zen-of-python-a-guide-to-pythons-design-principles-93f3f76d088a) illustre quelques-uns de ces principes avec des exemples.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Le _Zen de Python_
 
 Le _"Zen de Python"_ est une collection de principes pour la programmation en `Python`, écrite par Tim Peters en 2004 sous la forme d'aphorismes. Ceux-ci mettent en lumière la philosophie de conception du langage `Python`.
@@ -471,7 +471,7 @@ En résumé, les deux grands principes de la documentation au sein d'un script s
 :::
 
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 ## Le _type hinting_, un élément d'autodocumentation
 
 `Python` propose une fonctionnalité assez plaisante qui est le _`type hinting`_ ([doc officielle](https://docs.python.org/3/library/typing.html) et [tutoriel sur realpython.com](https://realpython.com/lessons/type-hinting/)).
@@ -491,7 +491,7 @@ Le _type hinting_ est un élément d'autodocumentation puisque grâce à ces _hi
 
 La documentation vise à présenter la démarche générale, éventuellement à travers des exemples, mais aussi à expliciter certains éléments du code (une opération qui n'est pas évidente, des arguments de fonction, etc.). La documentation se mélange donc aux instructions visant à être exécutées mais s'en distingue. Ces principes sont hérités du paradigme de la **"programmation lettrée"** (_Literate programming_) dont l'un des avocats était Donald Knuth.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## _Literate Programming_ (Donald Knuth)
 
 > _"Je crois que le temps est venu pour une amélioration significative de la documentation des programmes, et que le meilleur moyen d'y arriver est de considérer les programmes comme des œuvres littéraires. D'où mon titre, « programmation lettrée »._
@@ -528,28 +528,14 @@ Un test est un programme qui exécute une portion du code et vérifie que le ré
 
 Dans l'écosystème `Python`, [`pytest`](https://docs.pytest.org/) est souvent présenté comme un standard : sa syntaxe est minimaliste (une fonction `test_...` avec des `assert`), il détecte automatiquement les tests et offre des rapports d'erreur très lisibles.
 
-L'organisation d'un projet minimal est la suivante :
-
-```
-mon-projet/
-├── pyproject.toml      # configuration du projet et de pytest
-├── conftest.py         # vide : rend la racine importable par les tests
-├── stats.py            # le code à tester
-└── tests/
-    └── test_stats.py   # les tests
-```
-
-Le `conftest.py` (même vide) à la racine permet aux tests d'importer les modules du projet. Le code à tester et les tests vivent dans des fichiers séparés :
+Pour illustrer le principe au plus simple, les tests sont ici définis dans le **même fichier** que la fonction à tester :
 
 ```{.python filename="stats.py"}
-def calcul_moyenne(nombres: list[float]) -> float:
-    return sum(nombres) / len(nombres)
-```
-
-```{.python filename="tests/test_stats.py"}
 import pytest
 
-from stats import calcul_moyenne
+
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
 
 
 def test_calcul_moyenne():
@@ -561,28 +547,19 @@ def test_calcul_moyenne_liste_vide():
         calcul_moyenne([])
 ```
 
-La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
-
-```{.toml filename="pyproject.toml"}
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-```
-
-Le lancement des tests se fait dans le terminal :
+On exécute les tests depuis le terminal en passant le fichier à `pytest` :
 
 ```{.bash filename="terminal"}
-pytest
+pytest stats.py
 ```
 
 ```{.bash}
 ============================= test session starts ==============================
 platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
 rootdir: /home/onyxia/work/mon-projet
-configfile: pyproject.toml
-testpaths: tests
 collected 2 items
 
-tests/test_stats.py ..                                                   [100%]
+stats.py ..                                                              [100%]
 
 ============================== 2 passed in 0.02s ===============================
 ```
@@ -590,6 +567,13 @@ tests/test_stats.py ..                                                   [100%]
 Les deux tests passent. En cas d'échec — ici, on a modifié l'assertion pour attendre `3.0` alors que la fonction renvoie `2.0` —, `pytest` affiche le détail :
 
 ```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+collected 2 items
+
+stats.py F.                                                              [100%]
+
 =================================== FAILURES ===================================
 _____________________________ test_calcul_moyenne ______________________________
 
@@ -598,13 +582,19 @@ _____________________________ test_calcul_moyenne ______________________________
 E       assert 2.0 == 3.0
 E        +  where 2.0 = calcul_moyenne([1.0, 2.0, 3.0])
 
-tests/test_stats.py:7: AssertionError
+stats.py:9: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_stats.py::test_calcul_moyenne - assert 2.0 == 3.0
-========================= 1 failed, 1 passed in 0.03s ==========================
+FAILED stats.py::test_calcul_moyenne - assert 2.0 == 3.0
+========================= 1 failed, 1 passed in 0.04s ==========================
 ```
 
-::: {.callout-tip collapse="true"}
+::: {.callout-note}
+## En pratique, des tests dans des fichiers à part
+
+L'exemple ci-dessus mélange tests et code dans un même fichier, pour illustrer le principe au plus simple. **En pratique, on sépare les deux** : les tests vivent dans des scripts dédiés, regroupés dans un dossier `tests/` à la racine du projet. L'organisation détaillée — nommage des fichiers, imports, configuration de `pytest` — est présentée dans le chapitre [Architecture des projets](/chapters/architecture.qmd#organiser-les-tests).
+:::
+
+::: {.callout-tip collapse="false"}
 ## Bonnes pratiques pour les tests
 
 - **Un test = un comportement vérifié** : des tests courts et ciblés, qui échouent pour une raison identifiable ;
@@ -652,7 +642,7 @@ Found 1 diagnostic
 
 Le vérificateur signale la ligne fautive, le type attendu (`list[float]`) et le type réellement fourni, sans avoir exécuté le code.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Tests et type checking : complémentaires, pas interchangeables
 
 Les tests et la vérification de types ne se remplacent pas l'un l'autre :

@@ -2,7 +2,7 @@
 title: "Portabilité"
 description: |
   Présentation des principes et des techniques permettant de rendre un projet exécutable sur différents environnements.
-image: https://minio.lab.sspcloud.fr/lgaliana/generative-art/mise-en-prod/box_compressed.png
+image: /static/common/box_compressed.jpg
 order: 7
 href: chapters/portability.html
 ---
@@ -28,14 +28,14 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 - comprendre ce qu'est un conteneur et en quoi il diffère d'une machine virtuelle ;
 - construire, lancer et partager une image `Docker` à partir d'un `Dockerfile`.
 
-**Prérequis** : savoir utiliser un terminal ([Linux 101](/chapters/linux101.qmd)) et avoir structuré son projet avec un fichier de dépendances ([Structure des projets](/chapters/projects-architecture.qmd)).
+**Prérequis** : savoir utiliser un terminal ([Linux 101](/chapters/linux101.qmd)) et avoir défini l'architecture de son projet avec un fichier de dépendances ([Architecture des projets](/chapters/architecture.qmd)).
 
 **Mise en pratique** : la [partie 3 de l'application](/chapters/application.qmd#partie3) (environnement virtuel, script d'initialisation, conteneurisation avec `Docker`).
 :::
 
 # Introduction : la notion de portabilité
 
-Dans les chapitres précédents, nous avons vu un ensemble de bonnes pratiques qui permettent de considérablement améliorer la qualité d'un projet : rendre le code plus lisible, adopter une structure du projet normalisée et évolutive et versionner proprement son code sur un dépôt `GitHub` {{< fa brands github >}}.
+Dans les chapitres précédents, nous avons vu un ensemble de bonnes pratiques qui permettent de considérablement améliorer la qualité d'un projet : rendre le code plus lisible, adopter une architecture de projet normalisée et évolutive et versionner proprement son code sur un dépôt `GitHub` {{< fa brands github >}}.
 
 Une fois ces bonnes pratiques appliquées à notre projet, ce dernier apparaît largement partageable. Du moins en théorie, car la pratique est souvent plus compliquée : il y a fort à parier que si vous essayez d'exécuter votre projet sur un autre environnement d'exécution (un autre ordinateur, un serveur, etc.), les choses ne se passent pas du tout comme attendu. Cela signifie que qu'**en l'état, le projet n'est pas [portable]{.colorized} : il n'est pas possible, sans modifications coûteuses, de l'exécuter dans un environnement différent de celui dans lequel il a été développé**.
 
@@ -44,11 +44,20 @@ La raison principale est qu'un code ne vit pas dans une bulle isolée, il contie
 - des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
 - des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `Pytorch` a quant à lui besoin de `C++` ;
 - des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_
-qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels].
+qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes `GDAL` qui sont propres à chaque système d'exploitation[^wheels] ;
+- des **chemins absolus en dur** dans le code, qui attachent le projet à l'arborescence de fichiers d'une machine particulière.
 
 [^wheels]: Nous reviendrons plus tard sur la manière dont la mise à disposition de _packages_ sous forme précompilée par le biais de _wheels_ offre une solution à ce problème.
 
-Le premier problème peut être géré relativement facilement en adoptant une structure de projet ([chapitre précédent](/chapters/projects-architecture.qmd)) avec un fichier `requirements.txt` bien structuré et versionné. Les deux autres nécessitent en général des outils plus avancés.
+::: {.callout-warning}
+## Pas de chemins absolus dans les scripts
+
+Dans les scripts, on utilise des **chemins relatifs** uniquement — jamais de chemins absolus propres à une machine — pour que le projet fonctionne à l’identique sur n’importe quel environnement.
+
+![Un projet développé sous Windows avec des chemins absolus (C:\\Users\\alice\\...) fonctionne sur le poste de dev, mais casse sur un serveur Linux de production avec une FileNotFoundError.](/static/portability/chemins_absolus.png){fig-alt="Deux terminaux côte à côte : à gauche, un terminal Windows où python main.py fonctionne avec le chemin C:\\Users\\alice\\projet\\data\\dvf.csv ; à droite, un terminal Linux de production où la même commande échoue avec FileNotFoundError car le chemin Windows n'existe pas sous Linux."}
+:::
+
+Le premier problème peut être géré relativement facilement en adoptant une architecture de projet ([chapitre précédent](/chapters/architecture.qmd)) avec un fichier `requirements.txt` bien structuré et versionné. Les deux autres nécessitent en général des outils plus avancés.
 
 Nous allons progresser dans la démarche de reproductibilité en visant un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé. Nous allons avoir besoin de nouveaux outils qui seront, chacun, des avancées sur l'échelle de la reproductibilité:
 
@@ -103,7 +112,7 @@ En pratique pour les utilisateurs, ces implémentations sont relativement proche
 
 Pendant longtemps, `conda` en tant que *package manager* s'est avéré très pratique en *data science*, dans la mesure où il gérait non seulement les dépendances `Python` mais aussi dans d'autres langages, comme des dépendances `C`, très utilisées par les principales librairies de _data science_ et dont l'installation peut être complexe sur certains systèmes d'exploitation. Néanmoins, depuis quelques années, l'installation de _packages_ par `pip` se fait de plus en plus par le biais de [_wheels_](https://pythonwheels.com/) qui sont des versions pré-compilées des librairies systèmes, propres à chaque configuration système.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Une différence conceptuelle entre `pip` et `conda`
 
 L'autre différence majeure avec `pip` est que `Conda` utilise une méthode plus avancée — et donc également plus coûteuse en temps — de résolution des dépendances.
@@ -116,7 +125,7 @@ les (in)compatibilités de versions, est lourd à mettre en oeuvre. Le projet [`
 
 `pip+venv` présente l'avantage de la simplicité, `conda` de la fiabilité. Selon les projets, on privilégiera l'un ou l'autre. Néanmoins, si le projet est amené à fonctionner de manière isolée dans un conteneur, `venv` suffira amplement car l'isolation sera fournie par le conteneur comme nous le verrons ultérieurement.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## C'est différent en {{< fa brands r-project >}} ?
 
 On lit souvent, notamment chez les _aficionados_ de {{< fa brands r-project >}} que la gestion des environnements en `Python` est chaotique. C'était vrai au début des années 2010 mais c'est quelques peu exagéré aujourd'hui.
@@ -153,7 +162,7 @@ Les instructions à suivre pour installer `conda` sont détaillées dans la [doc
 - `Miniconda` : une distribution minimaliste contenant `conda`, `Python` ainsi qu'un petit nombre de packages techniques très utiles ;
 - `Anaconda` : une distribution assez volumineuse contenant `conda`, `Python`, d'autres logiciels (`R`, `Spyder`, etc.) ainsi qu'un ensemble de packages utiles pour la *data science* (`SciPy`, `NumPy`, etc.).
 
-![](/static/conda-eco.png)
+![](/static/portability/conda-eco.png)
 
 Le choix de la distribution importe assez peu en pratique, dans la mesure où nous allons de toute manière utiliser des environnements virtuels vierges pour développer nos projets.
 
@@ -178,7 +187,7 @@ Cette commande crée un dossier nommé `dev/` contenant une installation Python 
 <summary>
 Exemple sur un système `Linux`
 </summary>
-![Exemple sur un système `Linux`](/static/venv_local.png)
+![Exemple sur un système `Linux`](/static/portability/venv_local.png)
 </details>
 
 Celle-ci est de la version de `Python` enregistrée par défaut dans le `PATH`, en l'occurrence `Python 3.11`. Pour créer un environnement virtuel avec une autre version de `Python`, il faudra définir le chemin de manière formelle, par exemple:
@@ -345,7 +354,7 @@ ModuleNotFoundError: No module named 'numpy'
 
 Notre environnement peut être enrichi, lorsque nécessaire, avec l'installation d'un _package_ par le biais de la ligne de commande. La procédure est très similaire entre `pip` (pour les environnements `venv`) et `conda`.
 
-::: {.callout-caution collapse="true"}
+::: {.callout-caution collapse="false"}
 ## Mélanger `pip` et `conda`
 
 Il est techniquement possible d'installer des _packages_ par le biais de `pip` en étant situé dans un environnement virtuel `conda`[^sspcloud-note]. Ce n'est pas un problème pour de l'expérimentation et ça permet de développer rapidement.
@@ -723,7 +732,7 @@ Comme les machines virtuelles, les conteneurs permettent d'empaqueter complètem
 
 La technologie des conteneurs permet ainsi de garantir une très forte reproductibilité tout en restant suffisamment légère pour permettre une distribution et un déploiement simple aux utilisateurs. En effet, l'adhérence forte entre un système d'exploitation et un logiciel dans l'approche des machines virtuelles rend plus complexe la montée en charge d'un serveur. Si plus d'utilisateurs commencent à utiliser l'application, il est nécessaire de s'assurer que des serveurs correspondant aux besoins de l'application (système d'exploitation, configurations techniques, etc.) soient disponibles. Avec les conteneurs, la montée en charge est plus simple puisque les restrictions matérielles sont moins fortes: ajouter un serveur Linux avec les logiciels adéquats peut être suffisant.
 
-![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/docker-vm.png)
+![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png)
 
 Du point de vue de l'utilisateur, la différence n'est pas toujours perceptible pour des besoins standards. L'utilisateur accédera à son application par une application dédiée (un navigateur, un logiciel spécialisé...) et les calculs issus des opérations effectuées seront déportés sur les serveurs où est hébergée cette application. Néanmoins, pour l'organisation qui gère cette application, les conteneurs offriront plus de liberté et de flexibilité comme nous l'avons évoqué.
 
@@ -737,7 +746,7 @@ Comme pour les environnements virtuels, il existe différentes implémentations 
 
 `Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents système d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
 
-::: {.callout-warning collapse="true"}
+::: {.callout-warning collapse="false"}
 ## Besoins en espace disque
 
 Il est également recommandé d'avoir de l'espace disque libre car certaines images (concept sur lequel nous reviendrons), une fois décompressées et construites, peuvent être lourdes selon la richesse des librairies installées dessus. Elles peuvent rapidement prendre quelques Gigas d'espace disque.
@@ -751,7 +760,7 @@ Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif e
 
 ### Principes
 
-![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/docker-workflow.png)
+![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/portability/docker-workflow.png)
 
 Un conteneur Docker est mis à disposition sous la forme d'une **image**, c'est à dire d'un fichier binaire qui contient l'environnement nécessaire à l'exécution de l'application. Celui-ci est mis à disposition de tous sous une forme compressée sur un dépôt d'images publiques (le plus connu est `Dockerhub`).
 
@@ -766,7 +775,7 @@ L'image va être uploadée (*push*) sur un dépôt (*registry*), public ou priv�
 [^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches.  
 Le second correspond à la version vivante du premier.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## Mettre à disposition son image `Docker`
 
 Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `Github` ou `Gitlab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.html), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
@@ -790,7 +799,7 @@ Afin de présenter l'utilisation de `Docker` en pratique, nous allons présenter
 [^3]: [`Flask`](https://flask.palletsprojects.com/en/2.1.x/) est un
 _framework_ permettant de déployer, de manière légère, des applications reposant sur `Python`.
 
-La structure de notre projet est la suivante.
+L'architecture de notre projet est la suivante.
 
 ```
 ├── myflaskapp
@@ -865,7 +874,7 @@ Ici, on copie d'abord le fichier `requirements.txt` du projet, qui spécifie les
 6. `EXPOSE` : informe `Docker` que le conteneur "écoute" sur le port 5000, qui est le port par défaut utilisé par le serveur web de `Flask`. Ceci est lié à la nature du fonctionnement de `Flask` qui lance un _localhost_ sur un port donné, en l'occurrence le port 5000. ;
 7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, on lance la commande `flask run` qui sait automatiquement quelle application lancer du fait de la commande `ENV` spécifiée précédemment. On ajoute l'option `--host=0.0.0.0` pour que ce soit l'application déployée sur le _localhost_ (notre application `Flask`) qui soit mis à disposition de l'utilisateur final.
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 ## Choisir l'image de base
 
 Dans l'idéal, on essaie de partir d'une couche la plus petite possible pour limiter la taille de l'image finalement obtenue. Il n'est en effet pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}}.
@@ -881,7 +890,7 @@ Par essai et erreur. Lors de l'étape de [build](#build) que l'on verra juste ap
 Il est recommandé, avant d'essayer de créer une image `Docker`, de passer par l'étape intermédiaire dans la démarche de reproductibilité qu'est la création d'un script shell (`.sh`). Cette approche graduelle est illustrée dans [l'application fil rouge](/chapters/application.qmd).
 
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## L'instruction `COPY`
 La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine: pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
 :::
