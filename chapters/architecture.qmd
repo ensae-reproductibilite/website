@@ -228,15 +228,49 @@ Conséquence importante : **utiliser un « stockage `S3` » ne signifie pas que 
 
 
 
-### Configurations sensibles : secrets et jetons
+### La configuration : selon la sensibilité
 
-Un projet se dote généralement de **fichiers de configuration** qui paramètrent son exécution — chemins vers les données, hyperparamètres d'un modèle, options de traitement... : ces paramètres non sensibles ont vocation à être **versionnés** avec le code, dans des formats dédiés (`yaml`, `json`, etc.). À l'inverse, l'exécution du code peut dépendre de **paramètres personnels** (jetons d'authentification, mots de passe...) : ces **secrets** ne doivent **jamais** apparaître dans le code source partagé ni être versionnés.
+L'exécution d'un projet dépend de **paramètres externes au code** qui constituent sa **configuration** ; selon leur **sensibilité**, on distingue les paramètres **non sensibles**, qui peuvent être **versionnés** avec le code, des **secrets**, confidentiels, qui doivent en être exclus.
 
-La pratique standard en la matière est de passer ces secrets au code sous forme de **variables d'environnement** -- concept présenté dans le chapitre [Linux 101](/chapters/linux101.qmd). Ces variables sont par convention consignées dans un fichier `.env` à la racine du projet.
+#### Gestion des fichiers de configuration
 
-#### Exemple pratique de gestion des secrets
+Un projet repose généralement sur des **fichiers de configuration** qui paramètrent son exécution — chemins vers les données, hyperparamètres d'un modèle, options de traitement... : ces paramètres non sensibles ont vocation à être **versionnés** avec le code, dans des formats dédiés (`yaml`, `json`, etc.).
 
-Un fichier `.env` pourrait par exemple consigner les couples clé, valeur suivants, nécessaires à l'authentification de différents composants du projet.
+Par exemple, la tâche de prédiction des prix immobiliers présentée dans l'[Application fil rouge](/chapters/application.qmd) pourrait regrouper dans un fichier `config.yaml` les paramètres suivants :
+
+```yaml
+# config.yaml : paramètres non sensibles, versionnés avec le code
+donnees:
+  chemin_entree: "data/dvf.parquet"
+  chemin_sortie: "data/resultats.parquet"
+modele:
+  n_arbres: 100
+  taux_apprentissage: 0.1
+evaluation:
+  proportion_test: 0.1
+  graine_aleatoire: 0
+```
+
+Ce fichier se lit en `Python` sous la forme d'un dictionnaire, via la fonction `safe_load` du _package_ [`PyYAML`](https://pyyaml.org/) — le format `YAML` et sa lecture en `Python` sont présentés dans le chapitre [YAML 101](/chapters/yaml101.qmd) :
+
+```python
+import yaml
+
+# Charge le fichier de configuration dans un dictionnaire
+with open("config.yaml") as file_in:
+    config = yaml.safe_load(file_in)
+
+# Utilisation des paramètres
+n_arbres = config["modele"]["n_arbres"]
+```
+
+Contrairement au fichier `.env` présenté plus bas, ce fichier ne contient **aucune donnée sensible** : il est **versionné** avec le code et partagé via le dépôt, ce qui permet à chaque utilisateur de retrouver la même configuration et de faire évoluer les paramètres sans modifier le code.
+
+#### Gestion des secrets
+
+À l'inverse, l'exécution du code peut dépendre de **paramètres personnels** (jetons d'authentification, mots de passe...) : ces **secrets** ne doivent **jamais** apparaître dans le code source partagé ni être versionnés.
+
+La pratique standard en la matière est de passer ces secrets au code sous forme de **variables d'environnement** -- concept présenté dans le chapitre [Linux 101](/chapters/linux101.qmd). Ces variables sont par convention consignées dans un fichier `.env` à la racine du projet. Un fichier `.env` pourrait par exemple consigner les couples clé, valeur suivants, nécessaires à l'authentification de différents composants du projet.
 
 ```bash
 API_INSEE="ins-123"
@@ -260,7 +294,16 @@ jeton_insee = os.environ["API_INSEE"]
 
 Le fichier `.env` contenant généralement des secrets nominatifs, il doit être **impérativement exclu du versionnage via le `.gitignore`** dès la création du dépôt. Néanmoins, il reste nécessaire d'indiquer à l'utilisateur le fait que l'application attend certaines variables d'environnement pour fonctionner. Une pratique standard est donc d'inclure dans le projet un fichier `.env.example` qui contient les variables nécessaires, associées à des variables fictives, que l'on peut donc versionner sans risque. Chaque utilisateur du projet peut ainsi créer son propre fichier `.env` à partir du _template_ `.env.example`.
 
-En production, le fichier `.env` ne suffit plus : les secrets sont confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
+::: {.callout-warning}
+## En production, le fichier `.env` ne suffit plus
+
+Le fichier `.env` convient au **développement local**, mais montre ses limites en **production** :
+
+- il repose sur une **édition manuelle** du fichier, inadaptée à l'**exécution automatisée** des traitements qui caractérise la production : les déploiements y sont généralement pilotés par des chaînes d'intégration continue et des orchestrateurs ;
+- il n'offre **ni contrôle d'accès, ni audit, ni rotation** : impossible de savoir qui a accédé à un secret, et le renouveler impose de modifier manuellement le fichier sur chaque environnement.
+
+Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
+:::
 
 # S'appuyer sur les standards communautaires pour définir l'architecture
 
