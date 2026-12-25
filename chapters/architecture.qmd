@@ -44,8 +44,8 @@ Ces principes d'architecture servent donc les mêmes objectifs que le chapitre p
 Ce chapitre est décliné en quatre grands principes :
 
 1. Reconnaître les **limites des _notebooks_** pour la mise en production : utiles pour l'exploration, ils doivent céder leur place à des scripts lorsqu'on entre dans la phase d'**industrialisation** ;
-2. Adopter une **architecture modulaire** : du découpage du code en modules à la séparation des couches (code, données, configuration et secrets) ;
-3. S'appuyer sur les **standards communautaires** pour choisir une architecture **lisible et évolutive** : architecture _standard_ minimale, organisation des tests, _package_ `Python` ;
+2. Adopter une **architecture modulaire** : du découpage du code en modules à la séparation des couches (code, données, configuration, secrets et tests) ;
+3. S'appuyer sur les **standards communautaires** pour choisir une architecture **lisible et évolutive** : architecture _standard_ minimale et _package_ `Python` ;
 4. **(Auto-)documenter** son projet.
 
 
@@ -305,6 +305,67 @@ Le fichier `.env` convient au **développement local**, mais montre ses limites 
 Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
 :::
 
+### Les tests : un dossier `tests/` à la racine {#organiser-les-tests}
+
+Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest` — avec, pour faciliter la pédagogie, des tests écrits au sein même du code testé. En vertu du principe de séparation présenté dans cette section, **les tests sont conventionnellement regroupés dans un dossier spécifique** `tests/` à la racine du projet, séparés du code source. Deux recommandations conventionnelles facilitent la lisibilité du projet :
+
+- **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
+- **les fonctions de test sont nommées `test_...`**, ce que `pytest` détecte automatiquement.
+
+Dans le cas minimal d'un projet réduit à un dossier `src/` et un dossier `tests/`, l'organisation est la suivante :
+
+::: {.filetree}
+- src
+  - stats.py # Le code à tester
+- tests
+  - test_stats.py # Les tests de stats.py
+:::
+
+Le code à tester et les tests vivent dans des fichiers séparés :
+
+```{.python filename="src/stats.py"}
+def calcul_moyenne(nombres: list[float]) -> float:
+    return sum(nombres) / len(nombres)
+```
+
+```{.python filename="tests/test_stats.py"}
+import pytest
+
+from src.stats import calcul_moyenne
+
+
+def test_calcul_moyenne():
+    assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
+
+
+def test_calcul_moyenne_liste_vide():
+    with pytest.raises(ZeroDivisionError):
+        calcul_moyenne([])
+```
+
+```{.bash filename="terminal"}
+python -m pytest
+```
+
+```{.bash}
+============================= test session starts ==============================
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/onyxia/work/mon-projet
+collected 2 items
+
+tests/test_stats.py ..                                                   [100%]
+
+============================== 2 passed in 0.02s ===============================
+```
+
+::: {.callout-warning}
+## Des tests à faire évoluer avec le projet
+
+Les tests sont bénéfiques pour **limiter les risques de régression** dans le temps : ils vérifient automatiquement, à chaque évolution du code, que les comportements existants sont préservés. Mais ce bénéfice ne vaut que si les tests sont **maintenus et évoluent avec le projet** : un test qui ne correspond plus au code qu'il est censé vérifier ne renvoie plus de diagnostic pertinent, et peut donner un faux sentiment de sécurité.
+
+Un concept utile pour piloter cet effort est la **couverture de code** (_code coverage_) : la part du code source effectivement exécutée par la suite de tests, mesurable avec des outils [`pytest-cov`](https://pytest-cov.readthedocs.io/). Une couverture élevée ne garantit pas à elle seule la pertinence des tests, mais une couverture faible signale des zones du code qui ne sont pas testées.
+:::
+
 # S'appuyer sur les standards communautaires pour choisir une architecture de projet
 
 ## Une architecture minimale pour la _data science_
@@ -312,6 +373,8 @@ Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de se
 Plutôt que d'adopter d'emblée un _template_ très complet, on recommande de partir d'une **architecture standard minimale**, dans l'esprit de ce que génère la commande d'initialisation d'un projet `uv init` de la libairie [uv](https://docs.astral.sh/uv/). Elle génère en particulier un fichier `pyproject.toml` -- vu dans le chapitre précédent -- qui configure les dépendances du projet, un dossier `src/nom_du_projet/` qui contient le code source du projet, et un script `main.py` placé à la racine qui est dédié au rôle d'ordonnanceur. On y rajoute conventionnellement un fichier `.env.example` qui, comme vu précédemment, sert de _template_ des variables d'environnement à fournir au projet.
 
 Un projet de _data science_ n'est toutefois pas qu'un projet de développement logiciel : on **ajoute à cette base les éléments propres à la démarche de _data science_** : un dossier `notebooks/` pour y stocker les notebooks d'exploration et de communication, et un dossier `reports/` pour les livrables (analyses, figures...). On obtient ainsi une structure minimale et standard pour un projet de _data science_, mais très **évolutive**. Au fur et à mesure de l'évolution du projet, le _package_ (`src/nom_du_projet`) s'étoffe généralement (sous-dossiers, modules plus complexes, etc.), mais l'architecture d'ensemble du projet reste simple. 
+
+L'arbre ci-dessous reprend cette structure, à laquelle s'ajoute le dossier `tests/` présenté dans la section précédente :
 
 ::: {.filetree}
 - pyproject.toml # Déclaration du projet et de ses dépendances
@@ -328,6 +391,8 @@ Un projet de _data science_ n'est toutefois pas qu'un projet de développement l
       - `__init__.py`
       - predict.py # Inférence avec les modèles entraînés
       - train.py # Entraînement des modèles }
+- tests {Tests
+  - test_dataset.py # Les tests de dataset.py }
 - notebooks {Notebooks
   - exploration.ipynb # Exploration interactive des données }
 - reports {Productions
@@ -350,96 +415,6 @@ En revanche, il est essentiel que la **couche de stockage suive également des p
 ## Des _templates_ de projets plus complets
 
 Il existe des **modèles d'architecture plus complets**, comme le _template_ [`cookiecutter data science`](https://cookiecutter-data-science.drivendata.org/) qui peut également servir d'inspiration. Ce _template_ part d'une base semblable à celle proposée ci-dessus et ajoute d'autres éléments (documentation, models, `Makefile`, etc.). Plutôt que d'adopter une architecture maximaliste dès le début du projet, nous préférons recommander l'architecture minimale ci-dessus qui couvre les éléments essentiels d'un projet de _data science_, quitte à la faire évoluer ensuite à mesure que le projet se complexifie.
-:::
-
-## Organiser les tests dans le projet {#organiser-les-tests}
-
-Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest`. Pour faciliter la pédagogie, les tests y étaient présentés au sein même du code testé. Mais en vertu du principe de séparation des composants d'un projet recommandé plus haut, **les tests sont conventionnellement regroupés dans un dossier spécifique** `tests/` à la racine du projet, séparés du code source. On peut citer plusieurs autres recommandations conventionnelles qui facilitent la lisibilité du projet :
-
-- **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/nom_du_projet/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
-- les fonctions de test sont nommées `test_...`, ce que `pytest` détecte automatiquement ;
-
-L'architecture complète du projet est désormais la suivante :
-
-::: {.filetree}
-- pyproject.toml # Déclaration du projet, de ses dépendances et de la configuration de pytest
-- `.env.example` # Variables d'environnement attendues, à valeurs fictives
-- `main.py` # Chef d'orchestre : importe les modules et enchaîne les étapes
-- src
-  - nom_du_projet {Code source
-    - `__init__.py`
-    - config.py # Variables et configuration utiles
-    - dataset.py # Téléchargement ou génération des données
-    - features.py # Création des variables pour la modélisation
-    - plots.py # Visualisations
-    - stats.py # Le code à tester
-    - modeling
-      - `__init__.py`
-      - predict.py # Inférence avec les modèles entraînés
-      - train.py # Entraînement des modèles }
-- tests {Tests
-  - test_stats.py # Les tests de stats.py }
-- notebooks {Notebooks
-  - exploration.ipynb # Exploration interactive des données }
-- reports {Productions
-  - figures/ # Graphiques et figures pour les rapports }
-:::
-
-Le code à tester et les tests vivent dans des fichiers séparés :
-
-```{.python filename="src/nom_du_projet/stats.py"}
-def calcul_moyenne(nombres: list[float]) -> float:
-    return sum(nombres) / len(nombres)
-```
-
-```{.python filename="tests/test_stats.py"}
-import pytest
-
-from nom_du_projet.stats import calcul_moyenne
-
-
-def test_calcul_moyenne():
-    assert calcul_moyenne([1.0, 2.0, 3.0]) == 2.0
-
-
-def test_calcul_moyenne_liste_vide():
-    with pytest.raises(ZeroDivisionError):
-        calcul_moyenne([])
-```
-
-La configuration de pytest se déclare dans `pyproject.toml` (extrait) :
-
-```{.toml filename="pyproject.toml"}
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
-```
-
-La ligne `pythonpath = ["src"]` indique à `pytest` d'ajouter le dossier `src/` à `sys.path` — la liste des répertoires dans lesquels `Python` recherche les modules à importer — pour que les tests puissent importer le package `nom_du_projet`. On peut alors lancer les tests depuis la racine du projet :
-
-```{.bash filename="terminal"}
-python -m pytest
-```
-
-```{.bash}
-============================= test session starts ==============================
-platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0
-rootdir: /home/onyxia/work/mon-projet
-configfile: pyproject.toml
-testpaths: tests
-collected 2 items
-
-tests/test_stats.py ..                                                   [100%]
-
-============================== 2 passed in 0.02s ===============================
-```
-
-::: {.callout-warning}
-## Des tests à faire évoluer avec le projet
-
-Les tests sont bénéfiques pour **limiter les risques de régression** dans le temps : ils vérifient automatiquement, à chaque évolution du code, que les comportements existants sont préservés. Mais ce bénéfice ne vaut que si les tests sont **maintenus et évoluent avec le projet** : un test qui ne correspond plus au code qu'il est censé vérifier ne renvoie plus de diagnostic pertinent, et peut donner un faux sentiment de sécurité.
-
-Un concept utile pour piloter cet effort est la **couverture de code** (_code coverage_) : la part du code source effectivement exécutée par la suite de tests, mesurable avec des outils [`pytest-cov`](https://pytest-cov.readthedocs.io/). Une couverture élevée ne garantit pas à elle seule la pertinence des tests, mais une couverture faible signale des zones du code qui ne sont pas testées.
 :::
 
 ## Faire de son projet un _package_ `Python` 
@@ -474,10 +449,9 @@ Reste le sujet délicat : **comment les modules du package s'appellent entre eux
 | Mode de lancement | Répertoire dans `sys.path` | Import `from nom_du_projet.stats import ...` |
 |---|---|---|
 | `python main.py` depuis la racine, sans installation | le dossier du script (la racine) | échoue : `nom_du_projet` se trouve dans `src/`, pas à la racine |
-| `pytest`, avec `pythonpath = ["src"]` déclaré dans `pyproject.toml` | `src/`, ajouté par la configuration | fonctionne |
-| package installé (`pip install .` ou `uv pip install -e .`) | `site-packages`, toujours présent | fonctionne, depuis n'importe où |
+| package installé (`pip install .`, ou `uv pip install -e .` en développement) | `site-packages`, toujours présent | fonctionne, depuis n'importe où — y compris pour lancer les tests avec `pytest` |
 
-Les imports absolus par le **nom du package** sont donc la convention robuste : ils fonctionnent dès que le package est installé, et la configuration `pythonpath` les rend fonctionnels pendant les tests. Avec cette convention, la racine du projet n'est d'ailleurs pas importable : même `python main.py` depuis la racine échoue tant que le package n'est pas installé (`ModuleNotFoundError`). D'où l'installation _editable_ (`uv pip install -e .`) pendant le développement — une contrainte qui est aussi un bénéfice : le code exécuté et testé est toujours celui du package installé, donc celui qui sera diffusé.
+Les imports absolus par le **nom du package** sont donc la convention robuste : ils fonctionnent dès que le package est installé, depuis n'importe où — y compris pour lancer les tests. Avec cette convention, la racine du projet n'est d'ailleurs pas importable : même `python main.py` depuis la racine échoue tant que le package n'est pas installé (`ModuleNotFoundError`). D'où l'installation _editable_ (`uv pip install -e .`) pendant le développement — une contrainte qui est aussi un bénéfice : le code exécuté et testé est toujours celui du package installé, donc celui qui sera diffusé.
 
 À l'intérieur du package, une alternative existe : les **imports relatifs**, où un point désigne le package courant (`from .utils import double`) et deux points son parent (`from ..models import train`). Ils ne dépendent pas du nom du package, mais ils ne fonctionnent que lorsque le module est importé **en tant que partie du package** : exécuter le fichier directement comme un script échoue :
 
@@ -491,7 +465,7 @@ La recommandation est donc de privilégier les **imports absolus par le nom du p
 ::: {.callout-tip}
 ## En résumé
 
-Structure `src/nom_du_projet/` et imports absolus `from nom_du_projet.module import ...` : les mêmes appels fonctionnent à l'identique pendant les tests (grâce à `pythonpath`), en développement (package installé en _editable_) et une fois le package diffusé.
+Structure `src/nom_du_projet/` et imports absolus `from nom_du_projet.module import ...` : les mêmes appels fonctionnent à l'identique en développement (package installé en _editable_), pour lancer les tests, et une fois le package diffusé.
 :::
 
 Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
