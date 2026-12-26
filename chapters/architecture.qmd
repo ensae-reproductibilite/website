@@ -53,7 +53,7 @@ Ce chapitre est décliné en quatre grands principes :
 
 Les _notebooks_ Jupyter sont très pratiques pour **tâtonner, expérimenter et communiquer**. Ils sont donc un point d'entrée intéressant en début de projet (pour l'**expérimentation**) et en fin de projet (pour la **communication**). En revanche, **leur nature interactive se prête très mal à la phase d'industrialisation** d'un projet, qui va nécessiter d'exécuter des scripts de manière ordonnancée sur un serveur, d'ajouter des contrôles automatiques à la chaîne, etc. Il n'est donc pas question de proscrire leur usage, mais de restreindre celui-ci aux phases pertinentes du cycle de vie du projet.
 
-## Un excellent outil... à certains moments précis
+## Un excellent outil pour l'analyse interactive et la communication
 
 **Développer un traitement de données n'est presque jamais linéaire** : on lit les données, on les transforme, on produit des sorties (tableaux descriptifs, graphiques), puis on revient en arrière pour intégrer une nouvelle source et adapter la chaîne. Le _notebook_ accompagne ce mouvement : chaque cellule s'exécute indépendamment, le résultat se visualise immédiatement, on modifie une cellule et on ne relance que celle-ci. C'est un formidable outil d'**exploration interactive**.
 
@@ -61,7 +61,7 @@ Il excelle aussi pour **communiquer** : code, résultats et analyses sont réuni
 
 ![Un _notebook_ est idéal pour l'exploration interactive et la communication : texte, code et graphique s'enchaînent de manière linéaire](/static/architecture/dvf_notebook_communication.png){#fig-dvf-communication fig-alt="Extrait reconstitué d’un notebook : titre « Évaluation de la qualité du modèle », cellule de code Python et graphique des valeurs réelles versus prédites."}
 
-## ... qui montre ses limites dès qu'on industrialise le projet
+## Des limites pour le contrôle de version et l'automatisation
 
 **Industrialiser**, c'est changer de régime : le code doit désormais s'exécuter **à l'identique**, par d'autres personnes, sur d'autres machines, et potentiellement à intervalle régulier avec une intervention humaine limitée. Trois limites des _notebooks_ deviennent alors bloquantes. :
 
@@ -125,7 +125,7 @@ Comme un document ouvert dans `Word` ou `LibreOffice Writer` par exemple, un _no
 
 **3. Une automatisation coûteuse.** Un _notebook_ se pilote à la main. L'insérer dans une chaîne automatisée — exécution planifiée, intégration continue, ordonnancement — demande des outils dédiés (`papermill`, `nbconvert`...) alors qu'un script s'exécute dans n'importe quel terminal avec une seule commande standard : `python monscript.py`. C'est tout l'enjeu des chapitres suivants du cours.
 
-## L'industrialisation : des scripts dans une chaîne de traitement
+## Vers l'intégration de scripts dans une chaîne de traitement
 
 Ces limites traduisent simplement le fait qu'un projet de _data science_ **change de régime** au cours de son cycle de vie. Au début, l'expérimentation domine et l'interactivité du _notebook_ est un avantage ; plus tard, c'est la **stabilité** et l'**automatisation** qui deviennent prioritaires — le traitement doit être rejouable à l'identique et encapsulé dans une **chaîne de traitement**. La bonne pratique est donc de faire basculer le projet vers des scripts `Python` **autosuffisants** (du point de vue des dépendances) qui peuvent être **ordonnancés** : selon le projet et l'infrastructure disponible, un simple script `main.py` qui appelle les fonctions des modules du projet, ou un _pipeline_ plus formel qui peut ordonnancer et paralléliser l'exécution des différentes étapes de la chaîne..
 
@@ -373,6 +373,8 @@ Un concept utile pour piloter cet effort est la **couverture de code** (_code co
 
 # Adopter une structure standard de _package_
 
+
+
 ## Une architecture minimale pour la _data science_
 
 Plutôt que d'adopter d'emblée un _template_ très complet, on recommande de partir d'une **architecture standard**, dans l'esprit de ce que génère la commande d'initialisation d'un projet `uv init` de la libairie [uv](https://docs.astral.sh/uv/). Elle génère une structure minimale de _package_ : un fichier `pyproject.toml` — présenté dans la [section suivante](#gerer-dependances-uv) — qui déclare le projet et ses dépendances, un dossier `src/nom_du_projet/` qui contient le code source du projet, et un script `main.py` placé à la racine qui est dédié au rôle d'ordonnanceur. On y rajoute conventionnellement un fichier `.env.example` qui, comme vu précédemment, sert de _template_ des variables d'environnement à fournir au projet.
@@ -422,35 +424,8 @@ En revanche, il est essentiel que la **couche de stockage suive également des p
 Il existe des **_templates_ d'architecture communautaires plus complets**, comme le _template_ [`cookiecutter data science`](https://cookiecutter-data-science.drivendata.org/) qui peut également servir d'inspiration. Ce _template_ part d'une base semblable à celle proposée ci-dessus et ajoute d'autres éléments (documentation, models, `Makefile`, etc.). Plutôt que d'adopter une architecture maximaliste dès le début du projet, nous préférons recommander l'architecture minimale ci-dessus qui couvre les éléments essentiels d'un projet de _data science_, quitte à la faire évoluer ensuite à mesure que le projet se complexifie.
 :::
 
-## Gérer les dépendances du projet avec `uv` {#gerer-dependances-uv}
 
-Un projet de code dépend généralement de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribués sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
-
-La librairie [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.) :
-
-```{.bash filename="terminal"}
-uv add pandas scikit-learn  # installe et déclare les dépendances
-```
-
-La section `[project]` du `pyproject.toml` déclare l'identité du projet et ses dépendances. Après les commandes ci-dessus, elle ressemble à ceci :
-
-```{.toml filename="pyproject.toml"}
-[project]
-name = "nom-du-projet"
-version = "0.1.0"
-dependencies = [
-    "pandas>=2.0",
-    "scikit-learn>=1.5",
-]
-```
-
-Ce même fichier configure par ailleurs les outils de développement (section `[tool.ruff]` vue au chapitre précédent). Trois principes structurent la gestion des dépendances :
-
-- **déclarer plutôt qu'installer à la main** : le `pyproject.toml` liste les dépendances directes du projet, avec des contraintes de version, et se **versionne avec le code** ;
-- **figer pour reproduire** : le _lockfile_ `uv.lock`, généré automatiquement, fige les versions exactes de toutes les dépendances (y compris transitives) ; versionné lui aussi, il permet de recréer l'environnement **à l'identique** sur n'importe quelle machine — objectif approfondi dans le chapitre [Portabilité](/chapters/portability.qmd) ;
-- **séparer l'environnement du code** : les packages sont installés dans un dossier `.venv/`, **exclu du versionnage** (`.gitignore`) et recréé à la demande par `uv sync`.
-
-## Les appels internes : imports absolus, relatifs et `sys.path` {#appels-internes}
+## Gérer les dépendances internes du projet {#appels-internes}
 
 Reste le sujet délicat : **comment les modules du projet s'appellent entre eux**. Tout import `Python` résout un nom de module en explorant `sys.path`, la liste des répertoires dans lesquels chercher. Or le contenu de `sys.path` dépend de **la manière dont le code est lancé**, et c'est là que la convention `src/nom_du_projet/` montre toute son utilité :
 
@@ -482,6 +457,126 @@ La recommandation est donc de privilégier les **imports absolus par le nom du p
 Structure `src/nom_du_projet/` et imports absolus `from nom_du_projet.module import ...` : les mêmes appels fonctionnent à l'identique en développement (projet installé en _editable_ via `uv sync`), pour lancer les tests, et une fois le package diffusé.
 :::
 
+
+## Gérer les dépendances externes du projet {#gerer-dependances-uv}
+
+Un projet de code dépend généralement de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribués sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
+
+La librairie [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
+
+### Spécifier et installer des dépendances
+
+La commande `uv add` joue un double rôle : elle installe le _package_ et le déclare comme une dépendance du projet.
+
+```{.bash filename="terminal"}
+uv add pandas scikit-learn
+```
+
+La section `[project]` du `pyproject.toml` déclare l'identité du projet et ses dépendances. Après les commandes ci-dessus, elle ressemble à ceci :
+
+```{.toml filename="pyproject.toml"}
+[project]
+name = "nom-du-projet"
+version = "0.1.0"
+dependencies = [
+    "pandas>=2.0",
+    "scikit-learn>=1.5",
+]
+```
+
+Ce même fichier configure par ailleurs les outils de développement, comme la section `[tool.ruff]` qui spécifie la configuratino du _formatter_ `ruff` utilisé dans le chapitre précédent.
+
+### Le _lockfile_
+
+Le `pyproject.toml` déclare des **contraintes minimales** de version (`pandas>=2.0`), pas des versions exactes. Pour garantir la **reproductibilité** de l'environnement, `uv` génère un second fichier `uv.lock`, qui **fige la version exacte** de chaque package à installer. C'est ce fichier qui fait foi au moment de l'installation, et non le `pyproject.toml`.
+
+Le `uv.lock` contient toutes les dépendances du projet, y compris les **dépendances transitives** : les _packages_ dont dépendent les dépendances déclarées dans le `pyproject.tom`. Par exemple, `pandas` a besoin de `numpy` et de `python-dateutil` : ces packages apparaissent dans le `uv.lock` sans figurer dans le `pyproject.toml`.
+
+```{.toml filename="uv.lock"}
+version = 1
+requires-python = ">=3.12"
+
+[[package]]
+name = "pandas"
+version = "2.2.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "python-dateutil" },
+]
+
+[[package]]
+name = "numpy"
+version = "2.1.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/...", hash = "sha256:..." }
+
+[[package]]
+name = "python-dateutil"
+version = "2.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "six" },
+]
+```
+
+Concrètement, le `uv.lock` remplit trois fonctions essentielles :
+
+- **Reproductibilité** : il garantit les spécifications de l'environnement qui a permis d'exécuter le projet à un moment donné de son cycle de développement ;
+- **Résolution transitive** : les dépendances de dépendances sont résolues simultanément, ce qui limite les risques de conflits de versions ;
+- **Intégrité** : chaque package est associé à un hash cryptographique qui garantit que le code installé est bien celui qui a été validé.
+
+Le `uv.lock` se **versionne avec le code** sur la forge `Git` : c'est lui qui garantit que vos collaborateurs, la chaîne d'intégration continue et les serveurs de production utilisent tous le même environnement.
+
+::: {.callout-note}
+## `uv` vs `requirements.txt`
+
+Pendant longtemps, le standard de déclaration des dépendances en `Python` était le fichier `requirements.txt` : une liste de _packages_ et leur version désirée, souvent figés à la version près (ex : `pandas==2.0`). Il est donc encore assez fréquent de voir ce fichier à la racine d'un projet `Python`.
+
+Ce mode de déclaration des dépendances avait néanmoins plusieurs limites. En particulier, la reproductibilité était limitée car seules les dépendances directes étaient spécifiées dans le `requirements.txt`. La résolution des conflits de version était gérée en partie par `pip`, mais pas de manière complètement fiable ; elle incombait donc souvent à l'utilisateur en dernière instance, ce qui pouvait rapidement devenir un casse-tête pour des environnements complexes.
+
+`uv` inverse la logique : on **déclare** ses dépendances dans le `pyproject.toml` et l'outil génère automatiquement le `uv.lock` complet. La résolution des dépendances est d'une part beaucoup plus fiable -- les conflits de version sont extrêmement rares -- et de plus de manière beaucoup plus rapide grâce à son _backend_ écrit en `Rust`, un langage compilé réputé pour sa rapidité. Ces différents avantages, en plus de la gestion unifiée des environnements virtuels qu'il permet (cf. [chapitre Portabilité](/chapters/portability.qmd)) expliquent son adoption progressive comme standard *de facto*.
+:::
+
+### Cloner un projet existant : `uv sync`
+
+Lorsqu'on clone un dépôt qui utilise déjà `uv` (présence d'un `pyproject.toml` et d'un `uv.lock`), une seule commande suffit à recréer l'environnement à l'identique :
+
+```{.bash filename="terminal"}
+uv sync
+```
+
+Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_. `uv` permet ainsi de recréer un environnement de développement et de commencer à développer sur un projet très rapidement.
+
+### Exécuter du code : `uv run`
+
+Une fois l'environnement créé avec `uv`, il est nécessaire d'ajuster la commande de lancement des scripts. La commande classique `python main.py` utilise par défaut l'installation `Python` **centrale** de la machine, qui n'a pas de raison d'avoir les mêmes _packages_ ni les mêmes versions que le projet sur lequel on travaille actuellement. Pour exécuter du code dans l'environnement du projet, il faut passer par `uv` :
+
+```{.bash filename="terminal"}
+uv run python main.py
+```
+
+`uv run` synchronise d'abord l'environnement (avec `uv sync`) ni nécessaire, puis exécute la commande dans cet environnement spécifique. Ce mécanisme repose sur la notion d'**environnement virtuel**, dont le fonctionnement sera détaillé dans le chapitre [chapitre sur la portabilité](/chapters/portability.qmd#virtualenv).
+
+### Mettre à jour les dépendances
+
+Le fichier `uv.lock` étant garant de la reproductibilité du projet, les dépendances qui y sont spécifiées ne sont pas mises à jour automatiquement. Pour bénéficier des dernières versions de _packages_ -- compatibles avec l'environnement complet du projet -- il faut explicitement demander à `uv` de réévaluer les contraintes du `pyproject.toml` :
+
+```{.bash filename="terminal"}
+uv lock --upgrade  # réévalue les versions et met à jour le uv.lock
+uv sync            # installe les nouvelles versions dans l'environnement
+```
+
+La commande `uv lock --upgrade` conserve les contraintes du `pyproject.toml` (par exemple `pandas>=2.0`) mais remplace les versions figées dans le `uv.lock` par les plus récentes qui satisfont ces contraintes.
+
+::: {.callout-important}
+## De l'importance de maintenir les dépendances à jour
+
+Une dépendance qui n'évolue plus est une **dette technique** qui s'accumule : les failles de sécurité découvertes dans les anciennes versions ne sont plus corrigées, et on se prive des améliorations fonctionnelles et de performance des versions récentes. Mettre à jour régulièrement évite l'effet _big bang_ d'une migration inévitablement douloureuse lorsque l'on doit faire évoluer toutes les dépendances d'un coup après une longue période de stabilité.
+
+C'est précisément pour cela que le `pyproject.toml` déclare des **`>=`** plutôt que des **`==`** : elles permettent de monter en version sans modifier le fichier de déclaration avec une seule commande (`uv lock --upgrade`). En l'exécutant le plus souvent possible -- idéalement à chaque fois que l'on reprend le travail sur le projet -- on rend le processus d'évolution des versions beaucoup plus continu, et on limite donc les risques liés aux migrations d'ampleur.
+:::
+
 ## Faire de son projet un _package_ `Python`
 
 La structure `src/nom_du_projet/` et le `pyproject.toml` font du projet un _package_ `Python` **dès son initialisation** — c'est ce qui permet les imports par nom de package vus dans la section précédente. Mais _package_ ne signifie pas forcément _build_ : la section `[build-system]` du `pyproject.toml` désigne le _backend_ de construction, c'est-à-dire l'outil capable de transformer le projet en un artefact **redistribuable** :
@@ -492,7 +587,7 @@ requires = ["uv_build"]
 build-backend = "uv_build"
 ```
 
-La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. Notez au passage la normalisation des noms : le projet s'appelle `nom-du-projet` (avec un tiret, comme sur l'index de packages), tandis que le module importable s'appelle `nom_du_projet` (avec un _underscore_, les tirets étant interdits dans les noms de modules `Python`).
+La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. A ce stade, la publication du _package_ est à portée de main -- voir par exemple [la procédure PyPI](https://docs.pypi.org/publishing/publishing-to-pypi/) -- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
 
 ::: {.callout-tip}
 ## Ai-je vraiment besoin de _build_ mon projet en _package_ `Python` ?
@@ -501,8 +596,6 @@ Dans la plupart des cas, **non**. La structure de _package_ reste utile pour org
 
 Le _build_ devient en revanche utile dès que l'on diffuse le projet à des **utilisateurs externes** au projet : publication sur [`PyPI`](https://pypi.org/) (en _open-source_) ou sur un **index interne** à l'organisation (registre de packages [`GitLab`](https://docs.gitlab.com/user/packages/pypi_repository/) par exemple). Ces utilisateurs installent alors le projet en une commande (`pip install nom-du-projet`), sans cloner le dépôt ni gérer les dépendances à la main, et peuvent facilement mettre à jour le _package_ au fur et à mesure que de nouvelles versions sont mises à disposition.
 :::
-
-Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
 
 # Documenter son projet
 
