@@ -49,7 +49,7 @@ Ce chapitre est décliné en quatre grands principes :
 4. **(Auto-)documenter** son projet.
 
 
-# Passer des _notebooks_ aux scripts pour l'industrialisation
+# Passer des _notebooks_ aux scripts pour industrialiser son projet
 
 Les _notebooks_ Jupyter sont très pratiques pour **tâtonner, expérimenter et communiquer**. Ils sont donc un point d'entrée intéressant en début de projet (pour l'**expérimentation**) et en fin de projet (pour la **communication**). En revanche, **leur nature interactive se prête très mal à la phase d'industrialisation** d'un projet, qui va nécessiter d'exécuter des scripts de manière ordonnancée sur un serveur, d'ajouter des contrôles automatiques à la chaîne, etc. Il n'est donc pas question de proscrire leur usage, mais de restreindre celui-ci aux phases pertinentes du cycle de vie du projet.
 
@@ -377,11 +377,21 @@ Un concept utile pour piloter cet effort est la **couverture de code** (_code co
 
 ## Une architecture minimale pour la _data science_
 
-Plutôt que d'adopter d'emblée un _template_ très complet, on recommande de partir d'une **architecture standard**, dans l'esprit de ce que génère la commande d'initialisation d'un projet `uv init` de la libairie [uv](https://docs.astral.sh/uv/). Elle génère une structure minimale de _package_ : un fichier `pyproject.toml` — présenté dans la [section suivante](#gerer-dependances-uv) — qui déclare le projet et ses dépendances, un dossier `src/nom_du_projet/` qui contient le code source du projet, et un script `main.py` placé à la racine qui est dédié au rôle d'ordonnanceur. On y rajoute conventionnellement un fichier `.env.example` qui, comme vu précédemment, sert de _template_ des variables d'environnement à fournir au projet.
+Plutôt que d'adopter d'emblée un _template_ très complet, on recommande de partir d'une **architecture minimale**, dans l'esprit de ce que génère la commande d'initialisation d'un projet `uv init` de la libairie [uv](https://docs.astral.sh/uv/). Elle génère une structure minimale de _package_, grâce notamment à un fichier `pyproject.toml` qui déclare la configuration du projet et ses dépendances, et un dossier `src/nom_du_projet/` destiné à contenir le code source du projet. On y retrouve également le fichier `.gitignore` qu'on connaît bien, ainsi qu'un fichier `README.md` dont on précisera le contenu plus tard dans le chapitre.
 
-Un projet de _data science_ n'est toutefois pas réductible à un projet de développement logiciel : on **ajoute à cette base les éléments propres à la démarche de _data science_** : un dossier `notebooks/` pour y stocker les notebooks d'exploration et de communication, et un dossier `reports/` pour les livrables (analyses, figures...). On obtient ainsi une structure minimale et standard pour un projet de _data science_, mais très **évolutive**. Au fur et à mesure de l'évolution du projet, le _package_ (`src/nom_du_projet`) s'étoffe généralement (sous-dossiers, modules plus complexes, etc.), mais l'architecture d'ensemble du projet reste simple. 
+::: {.filetree}
+- `.gitignore` # Fichiers exclus du suivi de version
+- `.python-version` # Version de `Python` du projet
+- `README.md` # Description du projet
+- `pyproject.toml` # Déclaration du projet et de ses dépendances
+- src
+  - nom_du_projet
+    - `__init__.py` # Point d'entrée du _package_
+:::
 
-L'arbre ci-dessous reprend cette structure, à laquelle s'ajoute le dossier `tests/` présenté dans la section précédente :
+Conformément aux principes de modularité et de gestion des secrets vus dans la section précédente, on y rajoute conventionnellement un fichier `main.py` à la racine qui joue le rôle de "chef d'orchestre" du projet, un dossier `tests/` qui accueille les tests unitaires, et un fichier `.env.example` qui sert de _template_ des variables d'environnement à fournir au projet. Après ces ajouts, on dispose d'une **architecture de base** très solide pour un projet de développement.
+
+Un projet de _data science_ n'est toutefois pas réductible à un projet de développement logiciel : on **ajoute à cette base les éléments propres à la démarche de _data science_** : un dossier `notebooks/` pour y stocker les notebooks d'exploration et de communication, et un dossier `reports/` pour les livrables (analyses, figures...). On obtient ainsi une structure minimale et standard pour un projet de _data science_, mais très **évolutive**. Au fur et à mesure de l'évolution du projet, le _package_ (`src/nom_du_projet`) s'étoffe généralement (sous-dossiers, modules plus complexes, etc.), mais l'architecture d'ensemble du projet reste simple.
 
 ::: {.filetree}
 - pyproject.toml # Déclaration du projet et de ses dépendances
