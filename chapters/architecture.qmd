@@ -57,7 +57,7 @@ Les _notebooks_ `Jupyter` sont très pratiques pour **tâtonner, expérimenter e
 
 **Développer un traitement de données n'est presque jamais linéaire** : on lit les données, on les transforme, on produit des sorties (tableaux descriptifs, graphiques), puis on revient en arrière pour intégrer une nouvelle source et adapter la chaîne. Le _notebook_ accompagne ce mouvement : chaque cellule s'exécute indépendamment, le résultat se visualise immédiatement, on modifie une cellule et on ne relance que celle-ci. C'est un formidable outil d'**exploration interactive**.
 
-Il excelle aussi pour **communiquer** : code, résultats et analyses sont réunis dans un même document qui se lit de haut en bas. En fin de projet, c'est un support de restitution très pertinent.
+Il excelle aussi pour **communiquer**, comme l'illustre la @fig-dvf-communication : code, résultats et analyses sont réunis dans un même document qui se lit de haut en bas. En fin de projet, c'est un support de restitution très pertinent.
 
 ![Un _notebook_ est idéal pour l'exploration interactive et la communication : texte, code et graphique s'enchaînent de manière linéaire](/static/architecture/dvf_notebook_communication.png){#fig-dvf-communication fig-alt="Extrait reconstitué d’un notebook : titre \"Évaluation de la qualité du modèle\", cellule de code Python et graphique des valeurs réelles versus prédites."}
 
@@ -131,7 +131,7 @@ Ces limites traduisent simplement le fait qu'un projet de _data science_ **chang
 
 ![Exemple de chaîne ordonnancée orchestrée par un "ordonnanceur" `main.py`.](/static/architecture/pipeline_scripts.excalidraw.json){#fig-pipeline-scripts height=220px fallback=/static/architecture/pipeline_scripts.png fig-alt="Diagramme horizontal : main.py orchestre get_data.py pour récupérer les données, preprocess.py pour le pré-traitement, train.py pour l’entraînement du modèle, puis predict.py pour produire des prédictions."}
 
-Concrètement, la transition se fait souvent en exportant le _notebook_ en script (depuis `VSCode` ou avec `jupytext`), puis en nettoyant le code obtenu : c'est précisément le point de départ du chapitre [Application](/chapters/application.qmd), où le projet fil rouge part d'un _notebook_ monolithique `dvf.ipynb` dont la conversion en script `.py` est la première étape.
+Concrètement, la transition se fait souvent en exportant le _notebook_ en script (depuis `VSCode` ou avec `jupytext`), puis en nettoyant le code obtenu : c'est précisément le point de départ du chapitre [Application](/chapters/application.qmd), où le projet fil rouge part d'un _notebook_ monolithique `dvf.ipynb` --- du type de celui illustré dans la @fig-dvf-communication --- dont la conversion en script `.py` est la première étape.
 
 
 # Adopter une architecture modulaire {#sec-architecture-modulaire}
@@ -202,7 +202,7 @@ La modularité a également un sens plus macro, au niveau de l'architecture glob
 
 ![Schéma cible : le code, les données, la configuration et les secrets sont stockés séparément et alimentent la couche de calcul, qui produit les livrables finaux.](/static/architecture/environment_clean.png){#fig-architecture-cible fig-alt="Schéma d'un projet bien organisé : les inputs (code, données, configuration et secrets) sont séparés de la couche de calcul et de la production des livrables finaux"}
 
-Les sections suivantes déclinent ce schéma, couche par couche.
+Les sections suivantes déclinent le schéma de la @fig-architecture-cible, couche par couche.
 
 ### Le code : versionner et héberger sur une forge logicielle
 
@@ -419,7 +419,7 @@ Un projet de _data science_ n'est toutefois pas réductible à un projet de dév
 ::: {.callout-warning}
 ## Pourquoi n'y a-t-il pas de dossier `data/` ?
 
-L'absence de dossier `data/` dans cette architecture peut surprendre. Elle découle du principe de **séparation des couches** présenté en @sec-separer-couches : les données sont séparées du code et de la configuration. Concrètement, elles ne résident pas dans le dépôt mais sur une **couche de stockage dédiée** (stockage objet type `S3`), et le code y accède via des chemins `HTTP` déclarés dans les **fichiers de configuration / secrets** (URI de la forme `s3://mon-bucket/chemin/vers/fichier.parquet`). Il n'y a donc plus de données à proprement parler dans le dépôt, ce qui permet notamment de **limiter les risques de fuite de données** via `Git`.
+L'absence de dossier `data/` dans cette architecture peut surprendre. Elle découle du principe de **séparation des couches** présenté en @sec-separer-couches et illustré par la @fig-architecture-cible : les données sont séparées du code et de la configuration. Concrètement, elles ne résident pas dans le dépôt mais sur une **couche de stockage dédiée** (stockage objet type `S3`), et le code y accède via des chemins `HTTP` déclarés dans les **fichiers de configuration / secrets** (URI de la forme `s3://mon-bucket/chemin/vers/fichier.parquet`). Il n'y a donc plus de données à proprement parler dans le dépôt, ce qui permet notamment de **limiter les risques de fuite de données** via `Git`.
 
 En revanche, il est essentiel que la **couche de stockage suive également des principes d'organisation pertinents**. Bien qu'il y ait moins de standards clairs en la matière, il est souvent utile de séparer les données **brutes**, **intermédiaires** et **finales**, par exemple dans des préfixes dédiés :
 
