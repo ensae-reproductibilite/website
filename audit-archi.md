@@ -92,7 +92,7 @@
 - [x] « En Python » sans backticks (l. 283) alors que la règle demande `Python` en backticks.
 - [x] **Backticks incohérents dans les filetrees** (certains fichiers en backticks, d'autres non, ex. l. 779-786 vs 396-416).
 - [x] **l. 354** : `rootdir: /home/onyxia/work/mon-projet` — **conservé tel quel** (décision utilisateur : le cours recommande le SSP Cloud, ces chemins sont attendus ; règle actée dans `AGENTS.md`, y compris pour `code-quality.qmd`).
-- [ ] **Frontmatter `description`** : « permettant de produire des projets modulaires et maintenables, **et d'outils** pour faciliter leur adoption » est ambigu (« produire… des outils ») — reformuler.
+- [x] **Frontmatter `description`** : reformulé le 2026-12-27 en « Principes d'architecture permettant de produire des projets modulaires, évolutifs et maintenables. » (formulation utilisateur). `description-en` à resynchroniser lors de la passe de traduction.
 
 ---
 
