@@ -695,11 +695,11 @@ Le `uv.lock` se **versionne avec le code** sur la forge logicielle : c'est lui q
 ::: {.callout-note}
 ## `uv` vs `requirements.txt`
 
-Pendant longtemps, le standard de déclaration des dépendances en `Python` était le fichier `requirements.txt` : une liste de _packages_ et leur version désirée, souvent figés à la version près (ex : `pandas==2.0`). Il est donc encore assez fréquent de voir ce fichier à la racine d'un projet `Python`.
+Pendant longtemps, le standard de déclaration des dépendances en `Python` était le fichier `requirements.txt` : une liste de _packages_ avec leurs versions, souvent figées à la version près (ex : `pandas==3.1.2`). On le rencontre encore fréquemment à la racine des projets `Python`.
 
-Ce mode de déclaration des dépendances avait néanmoins plusieurs limites. En particulier, la reproductibilité était limitée car seules les dépendances directes étaient spécifiées dans le `requirements.txt`. La résolution des conflits de version était gérée en partie par `pip`, mais pas de manière complètement fiable ; elle incombait donc souvent à l'utilisateur en dernière instance, ce qui pouvait rapidement devenir un casse-tête pour des environnements complexes.
+Ce format a néanmoins plusieurs limites. Écrit à la main, il ne liste le plus souvent que les dépendances directes : les dépendances transitives ne sont ni résolues ni figées, et la reproductibilité dépend alors de l'environnement de l'utilisateur. Généré via la commande `pip freeze`, il fige bien l'ensemble des dépendances, mais de manière stricte. Enfin, si le _solver_ de dépendances de `pip` s'est nettement amélioré ces dernières années, la résolution reste lente sur des environnements complexes.
 
-`uv` inverse la logique : on **déclare** ses dépendances dans le `pyproject.toml` et l'outil génère automatiquement le `uv.lock` complet. La résolution des dépendances est d'une part beaucoup plus fiable --- les conflits de version sont extrêmement rares --- et de plus de manière beaucoup plus rapide grâce à son _backend_ écrit en `Rust`, un langage compilé réputé pour sa rapidité. Ces différents avantages, en plus de la gestion unifiée des environnements virtuels qu'il permet (cf. [chapitre Portabilité](/chapters/portability.qmd)) expliquent son adoption progressive comme standard _de facto_.
+`uv` inverse la logique : on **déclare les dépendances directes** dans le `pyproject.toml` et l'outil génère automatiquement le `uv.lock` complet, avec versions exactes et hashes. Sa résolution, écrite en `Rust`, est nettement plus rapide, et il unifie la gestion des environnements virtuels (cf. [chapitre Portabilité](/chapters/portability.qmd)) --- d'où son adoption progressive comme standard _de facto_.
 :::
 
 ### Cloner un projet existant : `uv sync` {#sec-uv-sync}
