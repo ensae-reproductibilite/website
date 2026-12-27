@@ -83,13 +83,15 @@
 
 ## 5. Style (règles du repo)
 
-- [ ] **Italique** : mélange `*mot*` (l. 123 `*commit*`, 228 `*protocole*`/`*fournisseur*`, 629/702 `*de facto*`, 887 `*bug report*`/`*features*`) et `_mot_` (partout ailleurs, ex. l. 68 `_faiblesse_`) — la règle du repo préfère `_mot_`.
-- [ ] **Tirets** : 14 occurrences de « -- » vs 20 de « — » — harmoniser.
-- [ ] **Guillemets droits** : « "ordonnanceur" » (l. 132), « "chef d'orchestre" » (l. 392, 443, 569) alors que « » est utilisé ailleurs.
-- [ ] **Blocs terminal** : prompt `$` présent sur certains (l. 510, 543, 601, 607), absent sur d'autres (l. 349, 638, 712, 722, 731) — harmoniser.
-- [ ] « En Python » sans backticks (l. 283) alors que la règle demande `Python` en backticks.
-- [ ] **Backticks incohérents dans les filetrees** (certains fichiers en backticks, d'autres non, ex. l. 779-786 vs 396-416).
-- [ ] **l. 354** : `rootdir: /home/onyxia/work/mon-projet` — chemin personnel dans un support de cours (aussi présent dans `code-quality.qmd`) ; préférer un chemin générique.
+> **Traité le 2026-12-27** (arbitrages utilisateur ; règles actées dans `AGENTS.md`) : italique normalisé sur `_mot_` ; tirets sur `---` (erratum utilisateur : c'est `---` qui produit le tiret quadratin `—` au rendu) ; guillemets droits `"` (avec `\"` échappé dans le `fig-alt` l. 62) ; `$ ` ajouté aux 7 lignes de commande des blocs terminal qui n'en avaient pas (l. 212, 349, 636, 710, 720, 730-731), aucun `$` hors terminal ; backticks sur les noms de langages/outils/plateformes (`Python`, `JSON`, `HTML`, `Jupyter`, `GitHub`, `GitLab`, `Kubernetes`, `AWS`, `SSP Cloud`) et sur les 63 entrées de filetree. Acronymes génériques (`API`, `URI`, `URL`) laissés en texte simple. **Rootdir onyxia conservé** (l. 354) : attendu, le cours recommande le SSP Cloud. Reste ouvert : la reformulation du frontmatter `description`. À noter pour le rendu : la punctuation smart de Pandoc transforme `---` en `—` et `"` en `“”` dans le HTML (les `« »` disparaissent donc du site rendu, remplacés par “ ”). Les autres chapitres n'ont pas été normalisés (passe repo-wide à demander si souhaité).
+
+- [x] **Italique** : mélange `*mot*` (l. 123 `*commit*`, 228 `*protocole*`/`*fournisseur*`, 629/702 `*de facto*`, 887 `*bug report*`/`*features*`) et `_mot_` (partout ailleurs, ex. l. 68 `_faiblesse_`) — la règle du repo préfère `_mot_`.
+- [x] **Tirets** : 14 occurrences de « -- » vs 20 de « — » — harmoniser.
+- [x] **Guillemets droits** : « "ordonnanceur" » (l. 132), « "chef d'orchestre" » (l. 392, 443, 569) alors que « » est utilisé ailleurs.
+- [x] **Blocs terminal** : prompt `$` présent sur certains (l. 510, 543, 601, 607), absent sur d'autres (l. 349, 638, 712, 722, 731) — harmoniser.
+- [x] « En Python » sans backticks (l. 283) alors que la règle demande `Python` en backticks.
+- [x] **Backticks incohérents dans les filetrees** (certains fichiers en backticks, d'autres non, ex. l. 779-786 vs 396-416).
+- [x] **l. 354** : `rootdir: /home/onyxia/work/mon-projet` — **conservé tel quel** (décision utilisateur : le cours recommande le SSP Cloud, ces chemins sont attendus ; règle actée dans `AGENTS.md`, y compris pour `code-quality.qmd`).
 - [ ] **Frontmatter `description`** : « permettant de produire des projets modulaires et maintenables, **et d'outils** pour faciliter leur adoption » est ambigu (« produire… des outils ») — reformuler.
 
 ---

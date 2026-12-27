@@ -26,17 +26,17 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 > Good data architecture is flexible and easily maintainable. It evolves in response to changes within the business and new technologies and practices that may unlock even more value in the future. [...] Bad data architecture is tightly coupled, rigid, overly centralized, or uses the wrong tools for the job, hampering development and change management. Ideally, by designing architecture with reversibility in mind, changes will be less costly.
 >
-> — Joe Reis & Matt Housley, [*Fundamentals of Data Engineering*](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/), chap. 3 « Designing Good Data Architecture », O'Reilly, 2022.
+> --- Joe Reis & Matt Housley, [_Fundamentals of Data Engineering_](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/), chap. 3 "Designing Good Data Architecture", O'Reilly, 2022.
 
 Dans le chapitre précédent, nous avons vu comment produire du code auto-documenté et respectant des standards de qualité. Mais un projet de _data science_ ne se résume pas à son code : il mêle aussi des **données**, de la **configuration**, des **secrets**, et produit _in fine_ des livrables (tables de données, site internet, API, etc.). Des _scripts_ de bonne qualité ne suffisent donc pas à faire un _projet_ de qualité : encore faut-il que l'ensemble soit organisé pour qu'on s'y retrouve immédiatement.
 
-Le principe directeur de ce chapitre est la **modularité**, déclinée à l'échelle du projet tout entier : **séparer les couches** qui le composent — code, données, configuration et secrets — plutôt que de tout mélanger. Ainsi, chaque couche a sa logique et son cycle de vie propres : le code évolue avec les besoins, les données au fil de l'intégration de nouvelles sources, la configuration et les secrets avec l'intégration de nouveaux services (requêtage d'API, accès à des bases de données, etc.). Les séparer permet de faire évoluer chaque couche de manière plus indépendante et limite ainsi le risque qu'un changement mal anticipé dans une partie du projet se répercute au projet dans son ensemble. Par ailleurs, une structure modulaire permet d'entrer plus rapidement dans une base de code que l'on n'a pas forcément développée soi-même, ce qui facilite sa **maintenabilité** dans le temps.
+Le principe directeur de ce chapitre est la **modularité**, déclinée à l'échelle du projet tout entier : **séparer les couches** qui le composent --- code, données, configuration et secrets --- plutôt que de tout mélanger. Ainsi, chaque couche a sa logique et son cycle de vie propres : le code évolue avec les besoins, les données au fil de l'intégration de nouvelles sources, la configuration et les secrets avec l'intégration de nouveaux services (requêtage d'API, accès à des bases de données, etc.). Les séparer permet de faire évoluer chaque couche de manière plus indépendante et limite ainsi le risque qu'un changement mal anticipé dans une partie du projet se répercute au projet dans son ensemble. Par ailleurs, une structure modulaire permet d'entrer plus rapidement dans une base de code que l'on n'a pas forcément développée soi-même, ce qui facilite sa **maintenabilité** dans le temps.
 
 ![Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent dans un unique dossier de projet : l'architecture du projet n'est pas lisible.](/static/architecture/environment_messy.png){fig-alt="Schéma d'un projet désordonné : données, code, configuration et livrables (graphique, modèle, livrable final) se chevauchent : l'architecture du projet n'est pas lisible"}
 
 ![Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux.](/static/architecture/environment_clean.png){fig-alt="Schéma d'un projet bien organisé : les _inputs_ (données, code, configuration et secrets) sont proprement séparés de la couche de calcul et de la production des livrables finaux"}
 
-Ces principes d'architecture servent donc les mêmes objectifs que le chapitre précédent — **lisibilité** et **maintenabilité** — et en ajoutent de nouveaux :
+Ces principes d'architecture servent donc les mêmes objectifs que le chapitre précédent --- **lisibilité** et **maintenabilité** --- et en ajoutent de nouveaux :
 
 - **portabilité** : en séparant nettement les _inputs_ et leur provenance (le code sur une forge logicielle, les données sur un service de stockage dédié, etc.), on rend moins coûteux un changement d'environnement de calcul (ex : passer d'un projet développé en local à une infrastructure _cloud_). L'application de ces principes est donc un préalable indispensable avant le [chapitre sur la Portabilité](/chapters/portability.qmd) ;  
 - **sécurité** : maintenir une séparation nette entre le code et les données / secrets du projet limite les risques que ces derniers fuient à travers du code.
@@ -51,7 +51,7 @@ Ce chapitre est décliné en quatre grands principes :
 
 # Passer des _notebooks_ aux scripts pour industrialiser son projet
 
-Les _notebooks_ Jupyter sont très pratiques pour **tâtonner, expérimenter et communiquer**. Ils sont donc un point d'entrée intéressant en début de projet (pour l'**expérimentation**) et en fin de projet (pour la **communication**). En revanche, **leur nature interactive se prête très mal à la phase d'industrialisation** d'un projet, qui va nécessiter d'exécuter des scripts de manière ordonnancée sur un serveur, d'ajouter des contrôles automatiques à la chaîne, etc. Il n'est donc pas question de proscrire leur usage, mais de restreindre celui-ci aux phases pertinentes du cycle de vie du projet.
+Les _notebooks_ `Jupyter` sont très pratiques pour **tâtonner, expérimenter et communiquer**. Ils sont donc un point d'entrée intéressant en début de projet (pour l'**expérimentation**) et en fin de projet (pour la **communication**). En revanche, **leur nature interactive se prête très mal à la phase d'industrialisation** d'un projet, qui va nécessiter d'exécuter des scripts de manière ordonnancée sur un serveur, d'ajouter des contrôles automatiques à la chaîne, etc. Il n'est donc pas question de proscrire leur usage, mais de restreindre celui-ci aux phases pertinentes du cycle de vie du projet.
 
 ## Un excellent outil pour l'analyse interactive et la communication
 
@@ -59,20 +59,20 @@ Les _notebooks_ Jupyter sont très pratiques pour **tâtonner, expérimenter et 
 
 Il excelle aussi pour **communiquer** : code, résultats et analyses sont réunis dans un même document qui se lit de haut en bas. En fin de projet, c'est un support de restitution très pertinent.
 
-![Un _notebook_ est idéal pour l'exploration interactive et la communication : texte, code et graphique s'enchaînent de manière linéaire](/static/architecture/dvf_notebook_communication.png){#fig-dvf-communication fig-alt="Extrait reconstitué d’un notebook : titre « Évaluation de la qualité du modèle », cellule de code Python et graphique des valeurs réelles versus prédites."}
+![Un _notebook_ est idéal pour l'exploration interactive et la communication : texte, code et graphique s'enchaînent de manière linéaire](/static/architecture/dvf_notebook_communication.png){#fig-dvf-communication fig-alt="Extrait reconstitué d’un notebook : titre \"Évaluation de la qualité du modèle\", cellule de code Python et graphique des valeurs réelles versus prédites."}
 
 ## Des limites pour le contrôle de version et l'automatisation
 
 **Industrialiser**, c'est changer de régime : le code doit désormais s'exécuter **à l'identique**, par d'autres personnes, sur d'autres machines, et potentiellement à intervalles réguliers avec une intervention humaine limitée. Trois limites des _notebooks_ deviennent alors bloquantes :
 
-**1. Reproductibilité limitée** : dans un _notebook_, l'ordre d'exécution des cellules n'est pas celui de leur affichage : au fil du tâtonnement, on ajoute des cellules, on en modifie une plus haut sans relancer tout l'aval. L'état de la session ne correspond plus nécessairement au code affiché, et un « _Restart & Run All_ » révèle des erreurs difficiles à déboguer. Un script, lui, s'exécute toujours linéairement : `python mon_script.py` produit le même résultat à chaque exécution. Le côté interactif du _notebook_ est donc à la fois une force pour l'exploration, mais également une _faiblesse_ lorsqu'on souhaite s'assurer de l'exécution reproductible d'un projet ;
+**1. Reproductibilité limitée** : dans un _notebook_, l'ordre d'exécution des cellules n'est pas celui de leur affichage : au fil du tâtonnement, on ajoute des cellules, on en modifie une plus haut sans relancer tout l'aval. L'état de la session ne correspond plus nécessairement au code affiché, et un "_Restart & Run All_" révèle des erreurs difficiles à déboguer. Un script, lui, s'exécute toujours linéairement : `python mon_script.py` produit le même résultat à chaque exécution. Le côté interactif du _notebook_ est donc à la fois une force pour l'exploration, mais également une _faiblesse_ lorsqu'on souhaite s'assurer de l'exécution reproductible d'un projet ;
 
-**2. Contrôle de version difficile** : ce que l'on voit dans Jupyter ou sur l'interface GitHub / GitLab -- un joli rendu HTML -- n'est pas ce que `Git` voit. Sur la machine, un _notebook_ est en réalité un gros fichier JSON qui mêle code, _outputs_ et métadonnées.
+**2. Contrôle de version difficile** : ce que l'on voit dans `Jupyter` ou sur l'interface `GitHub` / `GitLab` --- un joli rendu `HTML` --- n'est pas ce que `Git` voit. Sur la machine, un _notebook_ est en réalité un gros fichier `JSON` qui mêle code, _outputs_ et métadonnées.
 
 ::: {.notebook-comparison layout-ncol=2}
 
 ::: {.column-jupyter}
-**Rendu dans Jupyter :**
+**Rendu dans `Jupyter` :**
 
 ```python
 df.head()
@@ -115,19 +115,19 @@ df.head()
 
 :::
 
-Le moindre changement — y compris la simple ré-exécution d'une cellule — modifie ce JSON et produit des _diffs_ qui ne représentent pas nécessairement un changement du code source mais simplement des métadonnées, provoquant des conflits de version fréquents. Surtout, les _outputs_ sont stockés **en dur dans le fichier versionné** : un `df.head()` sur des données confidentielles les révèle dans le code source partagé (nous retrouverons ce risque en @sec-gestion-secrets). Il existe des outils pour alléger ces problèmes ([`nbstripout`](https://github.com/kynan/nbstripout), [`jupytext`](https://jupytext.readthedocs.io/), etc.), mais ils ajoutent une couche d'outillage là où un script n'a pas ce type de problème, dans la mesure où il s'agit uniquement de fichiers de texte brut.
+Le moindre changement --- y compris la simple ré-exécution d'une cellule --- modifie ce `JSON` et produit des _diffs_ qui ne représentent pas nécessairement un changement du code source mais simplement des métadonnées, provoquant des conflits de version fréquents. Surtout, les _outputs_ sont stockés **en dur dans le fichier versionné** : un `df.head()` sur des données confidentielles les révèle dans le code source partagé (nous retrouverons ce risque en @sec-gestion-secrets). Il existe des outils pour alléger ces problèmes ([`nbstripout`](https://github.com/kynan/nbstripout), [`jupytext`](https://jupytext.readthedocs.io/), etc.), mais ils ajoutent une couche d'outillage là où un script n'a pas ce type de problème, dans la mesure où il s'agit uniquement de fichiers de texte brut.
 
 ::: {.callout-note}
 ## Le WYSIWYG masque le fichier brut
 
-Comme un document ouvert dans `Word` ou `LibreOffice Writer` par exemple, un _notebook_ affiché par Jupyter ou GitHub / GitLab relève du **WYSIWYG** (« _What You See Is What You Get_ »). Ce rendu esthétique, associé à des fonctionnalités interactives permises par le logiciel (mettre en gras dans `Word`, exécuter une cellule dans `Jupyter`) masque la représentation réelle du contenu dans le fichier brut, qui est beaucoup plus complexe et verbeuse. Or `Git` versionne ce fichier brut, pas son rendu : ce que l'on voit à l'écran est une mauvaise représentation des _diffs_ effectifs d'un *commit*.
+Comme un document ouvert dans `Word` ou `LibreOffice Writer` par exemple, un _notebook_ affiché par `Jupyter` ou `GitHub` / `GitLab` relève du **WYSIWYG** ("_What You See Is What You Get_"). Ce rendu esthétique, associé à des fonctionnalités interactives permises par le logiciel (mettre en gras dans `Word`, exécuter une cellule dans `Jupyter`) masque la représentation réelle du contenu dans le fichier brut, qui est beaucoup plus complexe et verbeuse. Or `Git` versionne ce fichier brut, pas son rendu : ce que l'on voit à l'écran est une mauvaise représentation des _diffs_ effectifs d'un _commit_.
 :::
 
-**3. Une automatisation coûteuse.** Un _notebook_ se pilote à la main. L'insérer dans une chaîne automatisée — exécution planifiée, intégration continue, ordonnancement — demande des outils dédiés (`papermill`, `nbconvert`...) alors qu'un script s'exécute dans n'importe quel terminal avec une seule commande standard : `python mon_script.py`. C'est tout l'enjeu des chapitres suivants du cours.
+**3. Une automatisation coûteuse.** Un _notebook_ se pilote à la main. L'insérer dans une chaîne automatisée --- exécution planifiée, intégration continue, ordonnancement --- demande des outils dédiés (`papermill`, `nbconvert`...) alors qu'un script s'exécute dans n'importe quel terminal avec une seule commande standard : `python mon_script.py`. C'est tout l'enjeu des chapitres suivants du cours.
 
 ## Vers l'intégration de scripts dans une chaîne de traitement
 
-Ces limites traduisent simplement le fait qu'un projet de _data science_ **change de régime** au cours de son cycle de vie. Au début, l'expérimentation domine et l'interactivité du _notebook_ est un avantage ; plus tard, c'est la **stabilité** et l'**automatisation** qui deviennent prioritaires — le traitement doit être rejouable à l'identique et encapsulé dans une **chaîne de traitement**. La bonne pratique est donc de faire basculer le projet vers des scripts `Python` **autosuffisants** (du point de vue des dépendances) qui peuvent être **ordonnancés** : selon le projet et l'infrastructure disponible, un simple script `main.py` qui appelle les fonctions des modules du projet, ou un _pipeline_ plus formel qui peut ordonnancer et paralléliser l'exécution des différentes étapes de la chaîne.
+Ces limites traduisent simplement le fait qu'un projet de _data science_ **change de régime** au cours de son cycle de vie. Au début, l'expérimentation domine et l'interactivité du _notebook_ est un avantage ; plus tard, c'est la **stabilité** et l'**automatisation** qui deviennent prioritaires --- le traitement doit être rejouable à l'identique et encapsulé dans une **chaîne de traitement**. La bonne pratique est donc de faire basculer le projet vers des scripts `Python` **autosuffisants** (du point de vue des dépendances) qui peuvent être **ordonnancés** : selon le projet et l'infrastructure disponible, un simple script `main.py` qui appelle les fonctions des modules du projet, ou un _pipeline_ plus formel qui peut ordonnancer et paralléliser l'exécution des différentes étapes de la chaîne.
 
 ![Exemple de chaîne ordonnancée orchestrée par un "ordonnanceur" `main.py`.](/static/architecture/pipeline_scripts.excalidraw.json){#fig-pipeline-scripts height=220px fallback=/static/architecture/pipeline_scripts.png fig-alt="Diagramme horizontal : main.py orchestre get_data.py pour récupérer les données, preprocess.py pour le pré-traitement, train.py pour l’entraînement du modèle, puis predict.py pour produire des prédictions."}
 
@@ -140,7 +140,7 @@ La modularité est un principe fondamental de programmation qui consiste à **di
 
 ## Principes de modularité {#sec-principes-modularite}
 
-Dans le chapitre précédent, nous avons incité à écrire des **fonctions** plutôt qu'une suite d'instructions en ligne, pour rendre le code plus **reproductible** et plus lisible. Une étape supplémentaire consiste à **regrouper ces fonctions dans des modules** — des fichiers `.py` au périmètre thématique, rassemblés dans un dossier `src/` — puis à les faire appeler par un **script principal**, `main.py` placé à la racine du projet, qui joue le rôle de **chef d'orchestre** : il importe les fonctions des modules et enchaîne les étapes de la chaîne de traitement, sans contenir lui-même la logique métier.
+Dans le chapitre précédent, nous avons incité à écrire des **fonctions** plutôt qu'une suite d'instructions en ligne, pour rendre le code plus **reproductible** et plus lisible. Une étape supplémentaire consiste à **regrouper ces fonctions dans des modules** --- des fichiers `.py` au périmètre thématique, rassemblés dans un dossier `src/` --- puis à les faire appeler par un **script principal**, `main.py` placé à la racine du projet, qui joue le rôle de **chef d'orchestre** : il importe les fonctions des modules et enchaîne les étapes de la chaîne de traitement, sans contenir lui-même la logique métier.
 
 Concrètement, la structure d'un projet organisé selon ce principe ressemble à ceci (on retrouve la chaîne de traitement de la @fig-pipeline-scripts) :
 
@@ -173,11 +173,11 @@ if __name__ == "__main__":
     main()
 ```
 
-Notez la forme des imports (`from src.get_data import ...`) : avec un dossier `src/` à plat, ils fonctionnent parce que la racine du projet — le dossier de `main.py` — se trouve dans `sys.path` quand le script est lancé depuis celle-ci. La @sec-appels-internes expliquera pourquoi la structure `src/nom_du_projet/` présentée en @sec-architecture-minimale substitue à cette convention les imports absolus par le nom du package.
+Notez la forme des imports (`from src.get_data import ...`) : avec un dossier `src/` à plat, ils fonctionnent parce que la racine du projet --- le dossier de `main.py` --- se trouve dans `sys.path` quand le script est lancé depuis celle-ci. La @sec-appels-internes expliquera pourquoi la structure `src/nom_du_projet/` présentée en @sec-architecture-minimale substitue à cette convention les imports absolus par le nom du package.
 
-Le bloc `if __name__ == "__main__":` est la **signature du script principal**. En `Python`, un même fichier `.py` peut être soit **importé** (comme un module), soit **exécuté** directement (comme un script) : dans le premier cas, la variable spéciale `__name__` contient le nom du module ; dans le second, elle vaut `"__main__"`. Le bloc ne s'exécute donc **que lorsque le fichier est lancé comme un script** — et jamais lorsqu'il est importé par un autre. Les modules, qui ne font que définir des fonctions importées ailleurs, n'ont pas besoin de ce garde-fou (un module peut éventuellement avoir le sien pour être testé à la main, mais ce n'est pas son rôle dans la chaîne).
+Le bloc `if __name__ == "__main__":` est la **signature du script principal**. En `Python`, un même fichier `.py` peut être soit **importé** (comme un module), soit **exécuté** directement (comme un script) : dans le premier cas, la variable spéciale `__name__` contient le nom du module ; dans le second, elle vaut `"__main__"`. Le bloc ne s'exécute donc **que lorsque le fichier est lancé comme un script** --- et jamais lorsqu'il est importé par un autre. Les modules, qui ne font que définir des fonctions importées ailleurs, n'ont pas besoin de ce garde-fou (un module peut éventuellement avoir le sien pour être testé à la main, mais ce n'est pas son rôle dans la chaîne).
 
-Cette structure est un gage de **lisibilité** et d'**évolutivité**. Chaque module a une **responsabilité unique** que son nom résume, et le `main.py` se lit comme le **plan de la chaîne de traitement** : quelques lignes suffisent à comprendre le projet. Surtout, **ajouter une fonctionnalité devient simple** : dans une structure monolithique — un unique script ou _notebook_ de plusieurs centaines de lignes —, une nouvelle étape impose de modifier un fichier déjà long, avec le risque d'y casser l'existant ; ici, on crée un nouveau module (ou on complète un module existant) et on ajoute son appel dans `main.py`, **sans toucher au reste du code**.
+Cette structure est un gage de **lisibilité** et d'**évolutivité**. Chaque module a une **responsabilité unique** que son nom résume, et le `main.py` se lit comme le **plan de la chaîne de traitement** : quelques lignes suffisent à comprendre le projet. Surtout, **ajouter une fonctionnalité devient simple** : dans une structure monolithique --- un unique script ou _notebook_ de plusieurs centaines de lignes ---, une nouvelle étape impose de modifier un fichier déjà long, avec le risque d'y casser l'existant ; ici, on crée un nouveau module (ou on complète un module existant) et on ajoute son appel dans `main.py`, **sans toucher au reste du code**.
 
 ::: {.callout-warning}
 ## Imports explicites et conflits de noms
@@ -198,7 +198,7 @@ Le _linter_ [`Ruff`](https://docs.astral.sh/ruff/), présenté au chapitre préc
 
 ## Séparer le code des données et de l'environnement d'exécution {#sec-separer-couches}
 
-La modularité a également un sens plus macro, au niveau de l'architecture globale du projet. Comme évoqué en introduction, la cible est un projet qui stocke ses **inputs** — **code**, **données**, **configuration** et **secrets** — **séparément de la couche de calcul** : chaque couche a ainsi son emplacement et son cycle de vie propres. Le schéma cible est le suivant :
+La modularité a également un sens plus macro, au niveau de l'architecture globale du projet. Comme évoqué en introduction, la cible est un projet qui stocke ses **inputs** --- **code**, **données**, **configuration** et **secrets** --- **séparément de la couche de calcul** : chaque couche a ainsi son emplacement et son cycle de vie propres. Le schéma cible est le suivant :
 
 ![Schéma cible : le code, les données, la configuration et les secrets sont stockés séparément et alimentent la couche de calcul, qui produit les livrables finaux.](/static/architecture/environment_clean.png){#fig-architecture-cible fig-alt="Schéma d'un projet bien organisé : les inputs (code, données, configuration et secrets) sont séparés de la couche de calcul et de la production des livrables finaux"}
 
@@ -209,10 +209,10 @@ Les sections suivantes déclinent ce schéma, couche par couche.
 Le code d'un projet se **versionne avec `Git`** et s'**héberge sur une forge logicielle** (`GitHub`, `GitLab`...), ce qui permet de récupérer très simplement le dernier état du projet sur n'importe quel environnement de développement comme le rappelle le [chapitre sur `Git`](/chapters/git.qmd) :
 
 ```bash
-git clone https://github.com/<username>/<project_name>.git
+$ git clone https://github.com/<username>/<project_name>.git
 ```
 
-Sur une infrastructure basée sur un **modèle de services éphémères** comme ceux du SSP Cloud, ce n'est pas une option : le système de fichiers d'un conteneur est détruit avec lui, et sans dépôt distant le code est perdu à chaque nouvelle session. La sauvegarde régulière du code sur une forge logicielle est donc une **sécurité** pour limiter le risque de perte. Mais au-delà de cette contrainte, la forge est surtout une **garantie de reproductibilité** : n'importe quel environnement — poste d'un collaborateur, serveur d'intégration continue, conteneur neuf — récupère le même code, à l'identique, avec tout son historique. Le dépôt distant constitue ainsi la **source de vérité** du projet pour tous les développeurs.
+Sur une infrastructure basée sur un **modèle de services éphémères** comme ceux du `SSP Cloud`, ce n'est pas une option : le système de fichiers d'un conteneur est détruit avec lui, et sans dépôt distant le code est perdu à chaque nouvelle session. La sauvegarde régulière du code sur une forge logicielle est donc une **sécurité** pour limiter le risque de perte. Mais au-delà de cette contrainte, la forge est surtout une **garantie de reproductibilité** : n'importe quel environnement --- poste d'un collaborateur, serveur d'intégration continue, conteneur neuf --- récupère le même code, à l'identique, avec tout son historique. Le dépôt distant constitue ainsi la **source de vérité** du projet pour tous les développeurs.
 
 ### Les données : une couche de stockage dédiée
 
@@ -223,9 +223,9 @@ Contrairement au code, les données n'ont pas vocation à être versionnées sur
 ::: {.callout-note}
 ## Le stockage `S3` : un standard, pas un fournisseur
 
-`S3` est le sigle de **_Simple Storage Service_**, le service de stockage objet développé par `Amazon` (AWS). Son API de requêtage de fichiers en `HTTP` est devenue un **standard de facto** dans l'écosystème _cloud_ : la plupart des solutions de stockage objet, qu'elles soient _cloud_ ou _on-premise_, exposent une API compatible `S3`.
+`S3` est le sigle de **_Simple Storage Service_**, le service de stockage objet développé par `Amazon` (`AWS`). Son API de requêtage de fichiers en `HTTP` est devenue un **standard de facto** dans l'écosystème _cloud_ : la plupart des solutions de stockage objet, qu'elles soient _cloud_ ou _on-premise_, exposent une API compatible `S3`.
 
-Conséquence importante : **utiliser un « stockage `S3` » ne signifie pas que les données sont hébergées chez `Amazon`**. Le sigle désigne le *protocole* d'accès, pas le *fournisseur*. Par exemple, le SSP Cloud a fait le choix de [`MinIO`](https://min.io/), une solution de stockage objet _open-source_ compatible avec l'API `S3`, dont les serveurs de stockage sont hébergés à l'Insee.
+Conséquence importante : **utiliser un "stockage `S3`" ne signifie pas que les données sont hébergées chez `Amazon`**. Le sigle désigne le _protocole_ d'accès, pas le _fournisseur_. Par exemple, le `SSP Cloud` a fait le choix de [`MinIO`](https://min.io/), une solution de stockage objet _open-source_ compatible avec l'API `S3`, dont les serveurs de stockage sont hébergés à l'Insee.
 :::
 
 
@@ -236,7 +236,7 @@ L'exécution d'un projet dépend de **paramètres externes au code** qui constit
 
 #### Gestion des fichiers de configuration
 
-Un projet repose généralement sur des **fichiers de configuration** qui paramètrent son exécution — chemins vers les données, hyperparamètres d'un modèle, options de traitement... : ces paramètres non sensibles ont vocation à être **versionnés** avec le code, dans des formats dédiés (`yaml`, `json`, etc.).
+Un projet repose généralement sur des **fichiers de configuration** qui paramètrent son exécution --- chemins vers les données, hyperparamètres d'un modèle, options de traitement... : ces paramètres non sensibles ont vocation à être **versionnés** avec le code, dans des formats dédiés (`yaml`, `json`, etc.).
 
 Par exemple, la tâche de prédiction des prix immobiliers présentée dans l'[Application fil rouge](/chapters/application.qmd) pourrait regrouper dans un fichier `config.yaml` les paramètres suivants :
 
@@ -253,7 +253,7 @@ evaluation:
   graine_aleatoire: 0
 ```
 
-Ce fichier se lit en `Python` sous la forme d'un dictionnaire, via la fonction `safe_load` du _package_ [`PyYAML`](https://pyyaml.org/) — le format `YAML` et sa lecture en `Python` sont présentés dans le chapitre [YAML 101](/chapters/yaml101.qmd) :
+Ce fichier se lit en `Python` sous la forme d'un dictionnaire, via la fonction `safe_load` du _package_ [`PyYAML`](https://pyyaml.org/) --- le format `YAML` et sa lecture en `Python` sont présentés dans le chapitre [YAML 101](/chapters/yaml101.qmd) :
 
 ```python
 import yaml
@@ -272,7 +272,7 @@ Contrairement au fichier `.env` présenté en @sec-gestion-secrets, ce fichier n
 
 À l'inverse, l'exécution du code peut dépendre de **paramètres personnels** (jetons d'authentification, mots de passe...) : ces **secrets** ne doivent **jamais** apparaître dans le code source partagé ni être versionnés.
 
-La pratique standard en la matière est de passer ces secrets au code sous forme de **variables d'environnement** -- concept présenté dans le chapitre [Linux 101](/chapters/linux101.qmd). Ces variables sont par convention consignées dans un fichier `.env` à la racine du projet. Un fichier `.env` pourrait par exemple consigner les couples clé, valeur suivants, nécessaires à l'authentification de différents composants du projet.
+La pratique standard en la matière est de passer ces secrets au code sous forme de **variables d'environnement** --- concept présenté dans le chapitre [Linux 101](/chapters/linux101.qmd). Ces variables sont par convention consignées dans un fichier `.env` à la racine du projet. Un fichier `.env` pourrait par exemple consigner les couples clé, valeur suivants, nécessaires à l'authentification de différents composants du projet.
 
 ```bash
 API_INSEE="ins-123"
@@ -280,7 +280,7 @@ API_GITHUB="gh-456"
 BDD_PG_PASSWORD="monmotdepasse"
 ```
 
-Ce fichier étant standard, des librairies existent pour charger son contenu directement sous forme de **variables d'environnement** accessibles au processus. En Python, on peut utiliser la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/).
+Ce fichier étant standard, des librairies existent pour charger son contenu directement sous forme de **variables d'environnement** accessibles au processus. En `Python`, on peut utiliser la librairie [`python-dotenv`](https://pypi.org/project/python-dotenv/).
 
 ```python
 import os
@@ -304,12 +304,12 @@ Le fichier `.env` convient au **développement local**, mais montre ses limites 
 - il repose sur une **édition manuelle** du fichier, inadaptée à l'**exécution automatisée** des traitements qui caractérise la production : les déploiements y sont généralement pilotés par des chaînes d'intégration continue et des orchestrateurs ;
 - il n'offre **ni contrôle d'accès, ni audit, ni rotation** : impossible de savoir qui a accédé à un secret, et le renouveler impose de modifier manuellement le fichier sur chaque environnement.
 
-Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de secrets type [Vault](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` Kubernetes), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
+Les secrets sont donc confiés à un **gestionnaire dédié** (coffre-fort de secrets type [`Vault`](https://developer.hashicorp.com/vault)) ou à la **plateforme** qui exécute le code (secrets d'intégration continue, `Secrets` `Kubernetes`), qui les injecte sous forme de variables d'environnement à la création du conteneur. Le code continue de les lire de la même manière.
 :::
 
 ### Les tests : un dossier `tests/` à la racine {#organiser-les-tests}
 
-Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest` — avec, pour faciliter la pédagogie, des tests écrits au sein même du code testé. En vertu du principe de séparation présenté dans cette section, **les tests sont conventionnellement regroupés dans un dossier spécifique** `tests/` à la racine du projet, séparés du code source. Deux recommandations conventionnelles facilitent la lisibilité du projet :
+Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a présenté le principe des tests et l'outil `pytest` --- avec, pour faciliter la pédagogie, des tests écrits au sein même du code testé. En vertu du principe de séparation présenté dans cette section, **les tests sont conventionnellement regroupés dans un dossier spécifique** `tests/` à la racine du projet, séparés du code source. Deux recommandations conventionnelles facilitent la lisibilité du projet :
 
 - **un fichier de test par module** à tester, nommé sur le modèle `test_*.py` : ainsi `tests/test_stats.py` contient les tests de `src/stats.py`, ce qui permet de retrouver rapidement les tests associés à un module ;
 - **les fonctions de test sont nommées `test_...`**, ce que `pytest` détecte automatiquement.
@@ -317,10 +317,10 @@ Le [chapitre précédent](/chapters/code-quality.qmd#les-tests-avec-pytest) a pr
 Dans le cas minimal d'un projet réduit à un dossier `src/` et un dossier `tests/`, l'organisation est la suivante :
 
 ::: {.filetree}
-- src
-  - stats.py # Le code à tester
-- tests
-  - test_stats.py # Les tests de stats.py
+- `src`
+  - `stats.py` # Le code à tester
+- `tests`
+  - `test_stats.py` # Les tests de `stats.py`
 :::
 
 Le code à tester et les tests vivent dans des fichiers séparés :
@@ -346,7 +346,7 @@ def test_calcul_moyenne_liste_vide():
 ```
 
 ```{.bash filename="terminal"}
-python -m pytest
+$ python -m pytest
 ```
 
 ```{.bash}
@@ -384,8 +384,8 @@ Plutôt que d'adopter d'emblée un _template_ très complet, il est préférable
 - `.python-version` # Version de `Python` du projet
 - `README.md` # Description du projet
 - `pyproject.toml` # Déclaration du projet et de ses dépendances
-- src
-  - nom_du_projet
+- `src`
+  - `nom_du_projet`
     - `__init__.py` # Point d'entrée du _package_
 :::
 
@@ -394,26 +394,26 @@ Conformément aux principes de modularité et de gestion des secrets vus en @sec
 Un projet de _data science_ n'est toutefois pas réductible à un projet de développement logiciel : on **ajoute à cette base les éléments propres à la démarche de _data science_** : un dossier `notebooks/` pour y stocker les notebooks d'exploration et de communication, et un dossier `reports/` pour les livrables (analyses, figures...). On obtient ainsi une structure minimale et standard pour un projet de _data science_, mais très **évolutive**. Au fur et à mesure de l'évolution du projet, le _package_ (`src/nom_du_projet`) s'étoffe généralement (sous-dossiers, modules plus complexes, etc.), mais l'architecture d'ensemble du projet reste simple.
 
 ::: {.filetree}
-- pyproject.toml # Déclaration du projet et de ses dépendances
+- `pyproject.toml` # Déclaration du projet et de ses dépendances
 - `.env.example` # Variables d'environnement attendues, à valeurs fictives
 - `main.py` # Chef d'orchestre : importe les modules et enchaîne les étapes
-- src
-  - nom_du_projet {Code source
+- `src`
+  - `nom_du_projet` {Code source
     - `__init__.py`
-    - config.py # Variables et configuration utiles
-    - dataset.py # Téléchargement ou génération des données
-    - features.py # Création des variables pour la modélisation
-    - plots.py # Visualisations
-    - modeling
+    - `config.py` # Variables et configuration utiles
+    - `dataset.py` # Téléchargement ou génération des données
+    - `features.py` # Création des variables pour la modélisation
+    - `plots.py` # Visualisations
+    - `modeling`
       - `__init__.py`
-      - predict.py # Inférence avec les modèles entraînés
-      - train.py # Entraînement des modèles }
-- tests {Tests
-  - test_dataset.py # Les tests de dataset.py }
-- notebooks {Notebooks
-  - exploration.ipynb # Exploration interactive des données }
-- reports {Productions
-  - figures/ # Graphiques et figures pour les rapports }
+      - `predict.py` # Inférence avec les modèles entraînés
+      - `train.py` # Entraînement des modèles }
+- `tests` {Tests
+  - `test_dataset.py` # Les tests de `dataset.py` }
+- `notebooks` {Notebooks
+  - `exploration.ipynb` # Exploration interactive des données }
+- `reports` {Productions
+  - `figures/` # Graphiques et figures pour les rapports }
 :::
 
 ::: {.callout-warning}
@@ -488,7 +488,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Exécuté depuis la racine du projet, le script `main.py` « voit » sans problème ce qui est en dessous de lui. Par convention, `Python` place en effet le dossier du script dans `sys.path`, qui liste les dossiers depuis lesquels il peut importer des modules. Dans le cas de `main.py`, `src/` est dans le même dossier, donc son contenu est importable, et `main.py` appelle ses modules sans difficulté.
+Exécuté depuis la racine du projet, le script `main.py` "voit" sans problème ce qui est en dessous de lui. Par convention, `Python` place en effet le dossier du script dans `sys.path`, qui liste les dossiers depuis lesquels il peut importer des modules. Dans le cas de `main.py`, `src/` est dans le même dossier, donc son contenu est importable, et `main.py` appelle ses modules sans difficulté.
 
 Maintenant, supposons que l'on souhaite pouvoir tester l'étape de _preprocessing_ en isolation, sans avoir à l'appeler depuis `main.py`. Dans ce cas, il faut que `src/preprocess.py` soit exécutable comme un script _standalone_ (auto-suffisant), et non seulement comme un module. On lui ajoute donc un bloc d'instructions conditionné par `if __name__ == "__main__"` pour le rendre exécutable en mode script. Par ailleurs, il faut que le script puisse charger la fonction `load_data` du module voisin `src/get_data.py` ; on importe donc cette fonction de la même manière que dans `main.py`, en préfixant le nom du module par `src` dans la commande d'import.
 
@@ -519,9 +519,9 @@ $ python src/preprocess.py
 ModuleNotFoundError: No module named 'src'
 ```
 
-Dans cette configuration, l'exécution du script `src/preprocess.py` échoue car `Python` n'arrive pas à trouver `src`. Là où `main.py` « voyait » le dossier `src`, situé au même niveau que lui dans l'arborescence, les scripts contenus dans `src/` voient les autres scripts du dossier, mais pas le répertoire parent (la racine) — or c'est depuis la racine que se résout le nom `src`. `Python` ne place dans `sys.path` que ce qui est au même niveau que le script, mais pas son répertoire parent.
+Dans cette configuration, l'exécution du script `src/preprocess.py` échoue car `Python` n'arrive pas à trouver `src`. Là où `main.py` "voyait" le dossier `src`, situé au même niveau que lui dans l'arborescence, les scripts contenus dans `src/` voient les autres scripts du dossier, mais pas le répertoire parent (la racine) --- or c'est depuis la racine que se résout le nom `src`. `Python` ne place dans `sys.path` que ce qui est au même niveau que le script, mais pas son répertoire parent.
 
-Une stratégie possible est d'importer `src/get_data.py` « latéralement », via un **import relatif**. Pour ce faire, on remplace le préfixe `src.` par seulement `.` devant le nom du module dans la commande d'import, `.` symbolisant, par analogie avec le terminal `Linux`, le package courant — qui n'existe pas quand le module est exécuté comme un script.
+Une stratégie possible est d'importer `src/get_data.py` "latéralement", via un **import relatif**. Pour ce faire, on remplace le préfixe `src.` par seulement `.` devant le nom du module dans la commande d'import, `.` symbolisant, par analogie avec le terminal `Linux`, le package courant --- qui n'existe pas quand le module est exécuté comme un script.
 
 ```{.python filename="src/preprocess.py"}
 from .get_data import load_data
@@ -555,7 +555,7 @@ L'exécution du script `src/preprocess.py` ne fonctionne toujours pas, et affich
 ::: {.callout-warning}
 ## Modifier `sys.path` pour contourner le problème ?
 
-Face à ces problèmes d'import récurrents en `Python` et parfois frustrants, la tentation est grande de « bricoler » `sys.path` à la main. Il est ainsi fréquent de voir en tête d'un script ou d'un _notebook_ la commande `sys.path.append(...)` pour ajouter le répertoire parent manquant. Cette méthode peut dépanner utilement pendant la phase de développement : avec la racine dans `sys.path`, l'exécution directe fonctionne pour l'import raciné en `src.` (pas pour l'import relatif, voir plus haut). Mais **ce contournement nuit à la reproductibilité** :
+Face à ces problèmes d'import récurrents en `Python` et parfois frustrants, la tentation est grande de "bricoler" `sys.path` à la main. Il est ainsi fréquent de voir en tête d'un script ou d'un _notebook_ la commande `sys.path.append(...)` pour ajouter le répertoire parent manquant. Cette méthode peut dépanner utilement pendant la phase de développement : avec la racine dans `sys.path`, l'exécution directe fonctionne pour l'import raciné en `src.` (pas pour l'import relatif, voir plus haut). Mais **ce contournement nuit à la reproductibilité** :
 
 - un **chemin absolu** écrit en dur dans le code (`sys.path.append("/home/onyxia/work/mon-projet")`) casse dès que le projet change d'emplacement ;
 - même en utilisant un **chemin relatif** (`sys.path.append("..")`), dont l'effet dépend du répertoire depuis lequel on lance le script, **on masque le problème au lieu de le résoudre** : le code contenu dans `src/` reste non autonome.
@@ -578,7 +578,7 @@ La structure de _package_ générée via `uv init` fournit une solution élégan
 ::: {.callout-note}
 ## Tirets dans le nom du projet, _underscores_ dans les imports
 
-Par convention, le nom du projet — celui du dépôt `Git` comme du champ `name` du `pyproject.toml` — s'écrit avec des **tirets** : `mon-projet`. Un nom de module `Python` doit en revanche être un **identifiant valide**, qui ne peut pas contenir de tiret : le dossier du package et les instructions d'import utilisent donc des **_underscores_**. C'est ce que fait automatiquement [`uv`](https://docs.astral.sh/uv/) à l'initialisation du projet : pour un projet `mon-projet`, il crée le package `src/mon_projet/`, que l'on importe ensuite via `from mon_projet.dataset import ...`.
+Par convention, le nom du projet --- celui du dépôt `Git` comme du champ `name` du `pyproject.toml` --- s'écrit avec des **tirets** : `mon-projet`. Un nom de module `Python` doit en revanche être un **identifiant valide**, qui ne peut pas contenir de tiret : le dossier du package et les instructions d'import utilisent donc des **_underscores_**. C'est ce que fait automatiquement [`uv`](https://docs.astral.sh/uv/) à l'initialisation du projet : pour un projet `mon-projet`, il crée le package `src/mon_projet/`, que l'on importe ensuite via `from mon_projet.dataset import ...`.
 :::
 
 Ensuite, `uv` charge automatiquement le dossier `src/` dans le `sys.path`, ce qui rend le dossier du _package_ importable à n'importe quel endroit du projet (`main.py`, script dans `src/nom_du_projet/`, depuis le dossier `tests/`, etc.) sans avoir à éditer le `sys.path` manuellement. Les modules sont donc désormais appelés depuis le dossier du _package_ (`from nom_du_projet import ...`), et non depuis `src/` comme auparavant.
@@ -607,7 +607,7 @@ $ uv run python main.py
 9575.0
 ```
 
-Mais à présent, l'appel en mode script de `preprocess.py` fonctionne lui aussi -- après avoir modifié l'import du module : `from src.get_data import load_data` → `from nom_du_projet.get_data import load_data`.
+Mais à présent, l'appel en mode script de `preprocess.py` fonctionne lui aussi --- après avoir modifié l'import du module : `from src.get_data import load_data` → `from nom_du_projet.get_data import load_data`.
 
 ```{.bash filename="terminal"}
 $ uv run python src/nom_du_projet/preprocess.py
@@ -617,7 +617,7 @@ $ uv run python src/nom_du_projet/preprocess.py
 ::: {.callout-note}
 ## `uv run python` plutôt que `python`
 
-Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour pouvoir bénéficier du mécanisme d'installation de _package_ -- l'ajout automatique de `src/` au `sys.path` -- évoqué précédemment.
+Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour pouvoir bénéficier du mécanisme d'installation de _package_ --- l'ajout automatique de `src/` au `sys.path` --- évoqué précédemment.
 
 Le fonctionnement précis d'`uv run` et d'`uv sync` est détaillé dans la @sec-gerer-dependances-uv ; le mécanisme d'**environnement virtuel** sur lequel ils reposent sera présenté dans le chapitre [Portabilité](/chapters/portability.qmd).
 :::
@@ -626,14 +626,14 @@ Le fonctionnement précis d'`uv run` et d'`uv sync` est détaillé dans la @sec-
 
 Un projet de code dépend généralement aussi de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribuées sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
 
-L'outil [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
+L'outil [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard _de facto_ pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
 
 ### Spécifier et installer des dépendances
 
 La commande `uv add` joue un double rôle : elle installe le _package_ et le déclare comme une dépendance du projet.
 
 ```{.bash filename="terminal"}
-uv add pandas scikit-learn
+$ uv add pandas scikit-learn
 ```
 
 La section `[project]` du `pyproject.toml` déclare l'identité du projet et ses dépendances. Après les commandes ci-dessus, elle ressemble à ceci :
@@ -699,7 +699,7 @@ Pendant longtemps, le standard de déclaration des dépendances en `Python` éta
 
 Ce mode de déclaration des dépendances avait néanmoins plusieurs limites. En particulier, la reproductibilité était limitée car seules les dépendances directes étaient spécifiées dans le `requirements.txt`. La résolution des conflits de version était gérée en partie par `pip`, mais pas de manière complètement fiable ; elle incombait donc souvent à l'utilisateur en dernière instance, ce qui pouvait rapidement devenir un casse-tête pour des environnements complexes.
 
-`uv` inverse la logique : on **déclare** ses dépendances dans le `pyproject.toml` et l'outil génère automatiquement le `uv.lock` complet. La résolution des dépendances est d'une part beaucoup plus fiable -- les conflits de version sont extrêmement rares -- et de plus de manière beaucoup plus rapide grâce à son _backend_ écrit en `Rust`, un langage compilé réputé pour sa rapidité. Ces différents avantages, en plus de la gestion unifiée des environnements virtuels qu'il permet (cf. [chapitre Portabilité](/chapters/portability.qmd)) expliquent son adoption progressive comme standard *de facto*.
+`uv` inverse la logique : on **déclare** ses dépendances dans le `pyproject.toml` et l'outil génère automatiquement le `uv.lock` complet. La résolution des dépendances est d'une part beaucoup plus fiable --- les conflits de version sont extrêmement rares --- et de plus de manière beaucoup plus rapide grâce à son _backend_ écrit en `Rust`, un langage compilé réputé pour sa rapidité. Ces différents avantages, en plus de la gestion unifiée des environnements virtuels qu'il permet (cf. [chapitre Portabilité](/chapters/portability.qmd)) expliquent son adoption progressive comme standard _de facto_.
 :::
 
 ### Cloner un projet existant : `uv sync` {#sec-uv-sync}
@@ -707,7 +707,7 @@ Ce mode de déclaration des dépendances avait néanmoins plusieurs limites. En 
 Lorsqu'on clone un dépôt qui utilise déjà `uv` (présence d'un `pyproject.toml` et d'un `uv.lock`), une seule commande suffit à recréer l'environnement à l'identique :
 
 ```{.bash filename="terminal"}
-uv sync
+$ uv sync
 ```
 
 Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_. Si le `pyproject.toml` déclare une section `[build-system]`, elle installe **aussi le projet lui-même** (mécanisme évoqué dans la @sec-appels-internes). `uv` permet ainsi de recréer un environnement de développement et de commencer à développer sur un projet très rapidement.
@@ -717,18 +717,18 @@ Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et
 Comme illustré dans la @sec-appels-internes, les scripts du projet se lancent avec `uv run` et non avec `python` seul. En effet, la commande classique `python main.py` utilise par défaut l'installation `Python` **centrale** de la machine, qui n'a pas de raison d'avoir les mêmes _packages_ ni les mêmes versions que le projet sur lequel on travaille actuellement. Pour exécuter du code dans l'environnement du projet, il faut passer par `uv` :
 
 ```{.bash filename="terminal"}
-uv run python main.py
+$ uv run python main.py
 ```
 
 `uv run` synchronise d'abord l'environnement (avec `uv sync`) si nécessaire, puis exécute la commande dans cet environnement spécifique. Ce mécanisme repose sur la notion d'**environnement virtuel**, dont le fonctionnement sera détaillé dans le [chapitre sur la portabilité](/chapters/portability.qmd#virtualenv).
 
 ### Mettre à jour les dépendances
 
-Le fichier `uv.lock` étant garant de la reproductibilité du projet, les dépendances qui y sont spécifiées ne sont pas mises à jour automatiquement. Pour bénéficier des dernières versions de _packages_ -- compatibles avec l'environnement complet du projet -- il faut explicitement demander à `uv` de réévaluer les contraintes du `pyproject.toml` :
+Le fichier `uv.lock` étant garant de la reproductibilité du projet, les dépendances qui y sont spécifiées ne sont pas mises à jour automatiquement. Pour bénéficier des dernières versions de _packages_ --- compatibles avec l'environnement complet du projet --- il faut explicitement demander à `uv` de réévaluer les contraintes du `pyproject.toml` :
 
 ```{.bash filename="terminal"}
-uv lock --upgrade  # réévalue les versions et met à jour le uv.lock
-uv sync            # installe les nouvelles versions dans l'environnement
+$ uv lock --upgrade  # réévalue les versions et met à jour le uv.lock
+$ uv sync            # installe les nouvelles versions dans l'environnement
 ```
 
 La commande `uv lock --upgrade` conserve les contraintes du `pyproject.toml` (par exemple `pandas>=2.0`) mais remplace les versions figées dans le `uv.lock` par les plus récentes qui satisfont ces contraintes.
@@ -738,12 +738,12 @@ La commande `uv lock --upgrade` conserve les contraintes du `pyproject.toml` (pa
 
 Une dépendance qui n'évolue plus est une **dette technique** qui s'accumule : les failles de sécurité découvertes dans les anciennes versions ne sont plus corrigées, et on se prive des améliorations fonctionnelles et de performance des versions récentes. Mettre à jour régulièrement évite l'effet _big bang_ d'une migration inévitablement douloureuse lorsque l'on doit faire évoluer toutes les dépendances d'un coup après une longue période de stabilité.
 
-C'est précisément pour cela que le `pyproject.toml` déclare des **`>=`** plutôt que des **`==`** : elles permettent de monter en version sans modifier le fichier de déclaration avec une seule commande (`uv lock --upgrade`). En l'exécutant le plus souvent possible -- idéalement à chaque fois que l'on reprend le travail sur le projet -- on rend le processus d'évolution des versions beaucoup plus continu, et on limite donc les risques liés aux migrations d'ampleur.
+C'est précisément pour cela que le `pyproject.toml` déclare des **`>=`** plutôt que des **`==`** : elles permettent de monter en version sans modifier le fichier de déclaration avec une seule commande (`uv lock --upgrade`). En l'exécutant le plus souvent possible --- idéalement à chaque fois que l'on reprend le travail sur le projet --- on rend le processus d'évolution des versions beaucoup plus continu, et on limite donc les risques liés aux migrations d'ampleur.
 :::
 
 ## Faire de son projet un _package_ `Python` {#sec-package-python}
 
-Grâce au fichier `pyproject.toml` et à la structure `src/nom_du_projet/`, l'architecture minimale produite via `uv init` est d'ores et déjà un _package_ `Python` ! C'est notamment ce qui permet les imports par nom de package vus dans la @sec-appels-internes. Mais cette _structure_ de _package_ n'implique pas pour autant que le _package_ soit **redistribuable** à ce stade : on peut certes redistribuer son code source à d'autres développeurs, mais on ne peut pas encore le diffuser sous une forme directement utilisable par un **utilisateur final** -- via un simple `pip install nom-du-projet` par exemple. Pour ce faire, il va falloir une étape supplémentaire de _build_ du _package_, c'est-à-dire d'intégration dans une archive facilement redistribuable.
+Grâce au fichier `pyproject.toml` et à la structure `src/nom_du_projet/`, l'architecture minimale produite via `uv init` est d'ores et déjà un _package_ `Python` ! C'est notamment ce qui permet les imports par nom de package vus dans la @sec-appels-internes. Mais cette _structure_ de _package_ n'implique pas pour autant que le _package_ soit **redistribuable** à ce stade : on peut certes redistribuer son code source à d'autres développeurs, mais on ne peut pas encore le diffuser sous une forme directement utilisable par un **utilisateur final** --- via un simple `pip install nom-du-projet` par exemple. Pour ce faire, il va falloir une étape supplémentaire de _build_ du _package_, c'est-à-dire d'intégration dans une archive facilement redistribuable.
 
 La section `[build-system]` du `pyproject.toml` désigne le _backend_ de construction, c'est-à-dire l'outil capable de transformer le projet en cet artefact **redistribuable**.
 
@@ -753,7 +753,7 @@ requires = ["uv_build"]
 build-backend = "uv_build"
 ```
 
-La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. À ce stade, la publication du _package_ est à portée de main -- voir par exemple [la procédure PyPI](https://docs.pypi.org/publishing/publishing-to-pypi/) -- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
+La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. À ce stade, la publication du _package_ est à portée de main --- voir par exemple [la procédure `PyPI`](https://docs.pypi.org/publishing/publishing-to-pypi/) --- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
 
 ::: {.callout-tip}
 ## Ai-je vraiment besoin de _build_ mon projet en _package_ `Python` ?
@@ -766,7 +766,7 @@ Le _build_ devient en revanche utile dès que l'on diffuse le projet à des **ut
 
 # Documenter son projet
 
-Les sections précédentes ont montré comment structurer un projet pour le rendre **lisible** et **évolutif**. Pour qu'il soit **maintenable**, encore faut-il que cette architecture soit comprise par celles et ceux qui découvrent le projet — un collaborateur, un utilisateur externe, ou le soi du futur qui y revient plusieurs mois après. C'est le rôle de la **documentation**, dernier pilier de ce chapitre, qui prend différentes formes en pratique.
+Les sections précédentes ont montré comment structurer un projet pour le rendre **lisible** et **évolutif**. Pour qu'il soit **maintenable**, encore faut-il que cette architecture soit comprise par celles et ceux qui découvrent le projet --- un collaborateur, un utilisateur externe, ou le soi du futur qui y revient plusieurs mois après. C'est le rôle de la **documentation**, dernier pilier de ce chapitre, qui prend différentes formes en pratique.
 
 ## Auto-documentation : démonstration par l'exemple
 
@@ -775,15 +775,15 @@ On a vu dans le [chapitre précédent](/chapters/code-quality.qmd) qu'en matièr
 On va illustrer ce concept de manière pratique en partant d'une structure de projet assez désordonnée et a priori peu lisible.
 
 ::: {.filetree}
-- report.ipynb
-- correlation.png
-- data.csv
-- data2.csv
-- fig1.png
-- figure 2 (copy).png
-- report.pdf
-- partial data.csv
-- script.py
+- `report.ipynb`
+- `correlation.png`
+- `data.csv`
+- `data2.csv`
+- `fig1.png`
+- `figure 2 (copy).png`
+- `report.pdf`
+- `partial data.csv`
+- `script.py`
 - `script_final.py`
 :::
 
@@ -799,26 +799,26 @@ L'architecture du projet présentée ci-dessous rend sa compréhension difficile
 En organisant le dossier en suivant des règles simples, par exemple en séparant les données, le code, les notebooks et les productions dans des dossiers dédiés, on améliore déjà grandement la lisibilité du projet.
 
 ::: {.filetree}
-- README.md {Documentation}
-- .gitignore {Configuration}
-- data {Données
-  - raw
-    - data.csv
-    - data2.csv
-  - interim
-    - partial data.csv }
-- notebooks {Notebooks
-  - report.ipynb }
-- src {Code
-  - script.py
+- `README.md` {Documentation}
+- `.gitignore` {Configuration}
+- `data` {Données
+  - `raw`
+    - `data.csv`
+    - `data2.csv`
+  - `interim`
+    - `partial data.csv` }
+- `notebooks` {Notebooks
+  - `report.ipynb` }
+- `src` {Code
+  - `script.py`
   - `script_final.py` }
-- reports {Productions
-  - report.pdf
-  - figures
-    - fig1.png
-    - figure 2 (copy).png
-    - figure10.png
-    - correlation.png }
+- `reports` {Productions
+  - `report.pdf`
+  - `figures`
+    - `fig1.png`
+    - `figure 2 (copy).png`
+    - `figure10.png`
+    - `correlation.png` }
 :::
 
 ::: {.callout-note}
@@ -828,31 +828,31 @@ Comme `Git` est un prérequis, tout projet présente un fichier `.gitignore` (il
 Un projet présente aussi systématiquement un fichier `README.md` à la racine, qui sert à la documentation publique du projet. Nous reviendrons dessus en @sec-readme.
 :::
 
-La structure du projet est à présent beaucoup plus claire : où se trouve la donnée, les codes, les _outputs_, etc. Il reste néanmoins des zones d'ombre : quelle est la différence entre `data.csv` et `data2.csv` ? Quels scripts doivent être exécutés -- et dans quel ordre -- pour produire les _outputs_ du projet ? Ce projet manque toujours à ce stade d'**auto-documentation** : en choisissant simplement des conventions de nommage plus parlantes pour les différents fichiers, on rend instantanément sa structure encore beaucoup plus lisible.
+La structure du projet est à présent beaucoup plus claire : où se trouve la donnée, les codes, les _outputs_, etc. Il reste néanmoins des zones d'ombre : quelle est la différence entre `data.csv` et `data2.csv` ? Quels scripts doivent être exécutés --- et dans quel ordre --- pour produire les _outputs_ du projet ? Ce projet manque toujours à ce stade d'**auto-documentation** : en choisissant simplement des conventions de nommage plus parlantes pour les différents fichiers, on rend instantanément sa structure encore beaucoup plus lisible.
 
 ::: {.filetree}
-- README.md {Documentation}
-- .gitignore {Configuration}
-- data {Données
-  - raw
+- `README.md` {Documentation}
+- `.gitignore` {Configuration}
+- `data` {Données
+  - `raw`
     - `dpe_logement_202103.csv`
     - `dpe_logement_202003.csv`
-  - interim
+  - `interim`
     - `dpe_logement_merged_preprocessed.csv` }
-- notebooks {Notebooks
-  - report.ipynb }
-- src {Code
-  - preprocessing.py
-  - generate_plots.py }
-- reports {Productions
-  - report.pdf
-  - figures
+- `notebooks` {Notebooks
+  - `report.ipynb` }
+- `src` {Code
+  - `preprocessing.py`
+  - `generate_plots.py` }
+- `reports` {Productions
+  - `report.pdf`
+  - `figures`
     - `histogram_energy_diagnostic.png`
     - `barplot_consumption_pcs.png`
     - `correlation_matrix.png` }
 :::
 
-Simplement en adoptant une structure plus standard et en choisissant des conventions de nommage pertinentes pour les fichiers, on aboutit à un projet beaucoup plus transparent pour un utilisateur qui ne l'aurait pas développé -- ou le soi du futur qui y revient plusieurs mois après. L'idée est donc d'appliquer de telles conventions dès le début d'un projet de code et de s'y tenir tout du long de son développement, afin de réduire la nécessité de gros [refactoring](https://en.wikipedia.org/wiki/Code_refactoring) ultérieur très coûteux.
+Simplement en adoptant une structure plus standard et en choisissant des conventions de nommage pertinentes pour les fichiers, on aboutit à un projet beaucoup plus transparent pour un utilisateur qui ne l'aurait pas développé --- ou le soi du futur qui y revient plusieurs mois après. L'idée est donc d'appliquer de telles conventions dès le début d'un projet de code et de s'y tenir tout du long de son développement, afin de réduire la nécessité de gros [refactoring](https://en.wikipedia.org/wiki/Code_refactoring) ultérieur très coûteux.
 
 ## Le fichier `README.md` {#sec-readme}
 
@@ -885,24 +885,24 @@ Enfin, le `README.md` doit permettre à un utilisateur interne comme externe au 
 
 ### Des modalités de contribution
 
-Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ce soit via des _issues_ (*bug report*, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut les trouver par exemple dans un fichier `CONTRIBUTING.md`.
+Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ce soit via des _issues_ (_bug report_, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut les trouver par exemple dans un fichier `CONTRIBUTING.md`.
 
 ::: {.callout-warning}
 ## Résister à la tentation de déléguer la rédaction du `README.md`
 
-Il peut être tentant de confier la rédaction du `README.md` à un LLM à partir du code du projet. **Le résultat est néanmoins souvent à la fois trop long et lisse**. Or le `README` est précisément l'endroit où il est pertinent de faire apparaître une **touche personnelle** afin de donner envie aux utilisateurs de le réutiliser voire d'y contribuer. Un LLM -- en particulier avec des consignes précises -- peut fournir une bonne base de rédaction, mais il est recommandé d'y apporter sa patte.
+Il peut être tentant de confier la rédaction du `README.md` à un LLM à partir du code du projet. **Le résultat est néanmoins souvent à la fois trop long et lisse**. Or le `README` est précisément l'endroit où il est pertinent de faire apparaître une **touche personnelle** afin de donner envie aux utilisateurs de le réutiliser voire d'y contribuer. Un LLM --- en particulier avec des consignes précises --- peut fournir une bonne base de rédaction, mais il est recommandé d'y apporter sa patte.
 :::
 
 ## Outils de documentation {#sec-outils-documentation}
 
-Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) ou [`MkDocs`](https://www.mkdocs.org/) pour de la documentation spécifique `Python`, ou encore [`Quarto`](https://quarto.org/) pour de la documentation plus agnostique au langage -- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
+Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) ou [`MkDocs`](https://www.mkdocs.org/) pour de la documentation spécifique `Python`, ou encore [`Quarto`](https://quarto.org/) pour de la documentation plus agnostique au langage --- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
 
 Ces outils sont particulièrement utiles pour présenter des **exemples d'utilisation** sous forme de **tutoriels** (_vignettes_) : des documents qui montrent, sur des données concrètes, comment mobiliser les fonctionnalités du projet pas à pas, là où le `README.md` ne fait généralement que donner un mode d'emploi très général d'utilisation.
 
 ::: {.callout-warning}
 ## De la nécessité de faire vivre sa documentation
 
-Une **documentation qui n'est plus à jour peut être pire qu'une absence de documentation** : elle **induit en erreur** les utilisateurs, qui perdent du temps à suivre des instructions fausses et finissent par ne plus lui faire confiance. Avant de se lancer dans une documentation élaborée, il faut donc s'assurer d'être en mesure de la **maintenir à jour** à mesure que le projet évolue : la versionner avec le code, la mettre à jour dans les mêmes _pull requests_ que les changements qu'elle décrit, et si possible vérifier automatiquement qu'elle reste exacte — par exemple en exécutant les exemples de code qu'elle contient à chaque passage dans la chaîne d'intégration continue.
+Une **documentation qui n'est plus à jour peut être pire qu'une absence de documentation** : elle **induit en erreur** les utilisateurs, qui perdent du temps à suivre des instructions fausses et finissent par ne plus lui faire confiance. Avant de se lancer dans une documentation élaborée, il faut donc s'assurer d'être en mesure de la **maintenir à jour** à mesure que le projet évolue : la versionner avec le code, la mettre à jour dans les mêmes _pull requests_ que les changements qu'elle décrit, et si possible vérifier automatiquement qu'elle reste exacte --- par exemple en exécutant les exemples de code qu'elle contient à chaque passage dans la chaîne d'intégration continue.
 
 Ce besoin de faire évoluer la documentation au fil de l'eau sans y consacrer un effort disproportionné est d'ailleurs un **très bon cas d'usage de l'IA générative** : là où la rédaction initiale d'un `README.md` gagne à garder une touche personnelle, la mise à jour d'une documentation existante est une tâche répétitive que les outils de _codage agentique_ peuvent prendre en charge à peu de frais, en s'appuyant sur les changements de code eux-mêmes. Ce sujet sera approfondi dans le chapitre dédié au [codage agentique](/chapters/agentic-coding.qmd).
 :::
