@@ -766,11 +766,13 @@ Le _build_ devient en revanche utile dès que l'on diffuse le projet à des **ut
 
 # Documenter son projet
 
-Le principe premier, illustré dans l'exemple, est de privilégier l'**autodocumentation** via des nommages pertinents des dossiers et des fichiers. La documentation traditionnelle reste également essentielle, en particulier à travers un fichier `README.md` qui documente le but du projet, son utilisation, ses règles de contribution.
+Les sections précédentes ont montré comment structurer un projet pour le rendre **lisible** et **évolutif**. Pour qu'il soit **maintenable**, encore faut-il que cette architecture soit comprise par celles et ceux qui découvrent le projet — un collaborateur, un utilisateur externe, ou le soi du futur qui y revient plusieurs mois après. C'est le rôle de la **documentation**, dernier pilier de ce chapitre, qui prend différentes formes en pratique.
 
 ## Auto-documentation : démonstration par l'exemple
 
-Voici un exemple d'organisation de projet, qui vous rappellera peut-être des souvenirs :
+On a vu dans le [chapitre précédent](/chapters/code-quality.qmd) qu'en matière de lisibilité du code, il était toujours préférable de privilégier l'**auto-documentation** par des conventions de nommages bien choisies plutôt que de compenser des nommages flous par de la documentation sous forme de commentaires accompagnant le code. Ce principe s'applique tout autant à l'architecture des projets : il est largement préférable de rendre la structure de son dépôt **immédiatement lisible** en choisissant **des noms de fichiers et de dossiers explicites et si possible standards** plutôt que de devoir ajouter de la documentation pour donner à comprendre l'architecture.
+
+On va illustrer ce concept de manière pratique en partant d'une structure de projet assez désordonnée et a priori peu lisible.
 
 ::: {.filetree}
 - report.ipynb
@@ -853,7 +855,7 @@ Simplement en adoptant une structure plus standard et en choisissant des convent
 
 ## Le fichier `README.md` {#sec-readme}
 
-Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier — et parfois le seul — document qu'un visiteur consulte pour déterminer — dans un temps très court — l'intérêt du projet. Un `README.md` de qualité remplit donc trois fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser et **expliquer** comment le faire fonctionner.
+Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier document qu'un visiteur consulte pour déterminer l'intérêt du projet. Un `README.md` de qualité remplit donc trois fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser et **expliquer** comment le faire fonctionner.
 
 ### Une carte d'identité
 
@@ -874,18 +876,34 @@ Le `README.md` est la première impression laissée au visiteur, qu'il faut donc
 
 ### Un mode d'emploi pour permettre la réutilisation
 
-Enfin, le `README.md` doit permettre à un nouveau venu de **faire tourner le projet sans aide externe** :
+Enfin, le `README.md` doit permettre à un utilisateur interne comme externe au projet de comprendre les **points d'entrée** et les commandes de reproduction du projet :
 
 - **Installation** : clonage du dépôt et création de l'environnement nécessaire ;
 - **Configuration** : variables d'environnement attendues (`.env.example`) ;
 - **Utilisation** : commandes pour exécuter la chaîne de traitement (`uv run python main.py`), lancer les tests (`uv run pytest`), etc. ;
-- **Structure du projet** : arborescence commentée des dossiers pour s'y retrouver ;
-- **Contribution** : si le projet accepte des retours en _open-source_, comment signaler un problème ou proposer une modification (`CONTRIBUTING.md`).
+
+### Des modalités de contribution
+
+Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ça soit via des _issues_ (*bug report*, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut les trouver par exemple dans un fichier `CONTRIBUTING.md`.
 
 ::: {.callout-warning}
 ## Résister à la tentation de déléguer la rédaction du `README.md`
 
-Il peut être tentant de confier la rédaction du `README.md` à un LLM à partir du code du projet. Le résultat pèche alors souvent sur les deux tableaux à la fois : **trop long** — des sections génériques qui conviendraient à n'importe quel projet — et **trop lisse** — un ton uniforme, sans aspérité, qui gomme ce qui fait la singularité du projet. Or c'est précisément cette **touche personnelle** (les choix effectués, les compromis assumés, les limites connues) qui donne à un `README.md` sa valeur et donne envie d'y contribuer. Un LLM peut aider à dépasser la page blanche ou à relire le document, mais la rédaction doit rester entre vos mains.
+Il peut être tentant de confier la rédaction du `README.md` à un LLM à partir du code du projet. **Le résultat est néanmoins souvent à la fois trop long et lisse**. Or le `README` est précisément l'endroit où il est pertinent de faire apparaître une **touche personnelle**  afin de donner envie aux utilisateurs de le réutiliser voire d'y contribuer. Un LLM -- en particulier avec des consignes précides -- peut fournir une bonne base de rédaction, mais il est recommandé d'y apporter sa patte. 
+:::
+
+## Outils de documentation {#sec-outils-documentation}
+
+Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) ou [`MkDocs`](https://www.mkdocs.org/) pour de la documentation spécifique `Python`, ou encore [`Quarto`](https://quarto.org/) pour de la documentation plus agnostique au langage -- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
+
+Ces outils sont particulièrement utiles pour présenter des **exemples d'utilisation** sous forme de **tutoriels** (_vignettes_) : des documents qui montrent, sur des données concrètes, comment mobiliser les fonctionnalités du projet pas à pas, là où le `README.md` ne fait généralement que donner un mode d'emploi très général d'utilisation.
+
+::: {.callout-warning}
+## De la nécessité de faire vivre sa documentation
+
+Une **documentation qui n'est plus à jour peut être pire qu'une absence de documentation** : elle **induit en erreur** les utilisateurs, qui perdent du temps à suivre des instructions fausses et finissent par ne plus lui faire confiance. Avant de se lancer dans une documentation élaborée, il faut donc s'assurer d'être en mesure de la **maintenir à jour** à mesure que le projet évolue : la versionner avec le code, la mettre à jour dans les mêmes _pull requests_ que les changements qu'elle décrit, et si possible vérifier automatiquement qu'elle reste exacte — par exemple en exécutant les exemples de code qu'elle contient à chaque passage dans la chaîne d'intégration continue.
+
+Ce besoin de faire évoluer la documentation au fil de l'eau sans y consacrer un effort disproportionné est d'ailleurs un **très bon cas d'usage de l'IA générative** : là où la rédaction initiale d'un `README.md` gagne à garder une touche personnelle, la mise à jour d'une documentation existante est une tâche répétitive que les outils de _codage agentique_ peuvent prendre en charge à peu de frais, en s'appuyant sur les changements de code eux-mêmes. Ce sujet sera approfondi dans le chapitre dédié au [codage agentique](/chapters/agentique.qmd).
 :::
 
 ::::
