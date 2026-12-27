@@ -607,29 +607,7 @@ $ uv run python main.py
 9575.0
 ```
 
-Mais à présent, l'appel en mode script de `preprocess.py` fonctionne lui aussi -- après avoir modifié l'import du module.
-
-```{.python filename="src/nom_du_projet/preprocess.py"}
-from nom_du_projet.get_data import load_data
-
-
-ACCENTS = {"é": "e", "è": "e", "ê": "e", "ë": "e", "à": "a", "ç": "c",
-           "ô": "o", "î": "i", "É": "E", "Ô": "O", "Î": "I"}
-
-
-def clean_data(data):
-    """Remplace quelques accents dans les noms de communes."""
-    for i, commune in enumerate(data["commune"]):
-        for accent, lettre in ACCENTS.items():
-            commune = commune.replace(accent, lettre)
-        data["commune"][i] = commune
-    return data
-
-
-if __name__ == "__main__":
-    data = load_data()
-    print(clean_data(data))
-```
+Mais à présent, l'appel en mode script de `preprocess.py` fonctionne lui aussi -- après avoir modifié l'import du module : `from src.get_data import load_data` → `from nom_du_projet.get_data import load_data`.
 
 ```{.bash filename="terminal"}
 $ uv run python src/nom_du_projet/preprocess.py
