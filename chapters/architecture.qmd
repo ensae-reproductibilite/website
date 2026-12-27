@@ -857,36 +857,67 @@ Simplement en adoptant une structure plus standard et en choisissant des convent
 
 ## Le fichier `README.md` {#sec-readme}
 
-Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier document qu'un visiteur consulte pour déterminer l'intérêt du projet. Un `README.md` de qualité remplit donc quatre fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser, **expliquer** comment le faire fonctionner et **encadrer** les contributions.
+Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier document qu'un visiteur consulte pour déterminer l'intérêt du projet. Un `README.md` de qualité remplit donc quatre fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser, **expliquer** comment le faire fonctionner et, dans le cas d'un projet _open source_, préciser les modalités de contribution.
 
-### Une carte d'identité
+Plutôt que de décliner ces fonctions en listes d'attendus un peu abstraites, le plus parlant est de partir d'un exemple concret : voici un `README.md` minimal pour le projet qui illustre ce chapitre --- prédiction de prix immobiliers à partir des données `DVF`.
 
-En quelques secondes, un visiteur doit pouvoir situer le projet :
+````{.markdown filename="README.md"}
+# Prédiction des prix immobiliers à partir des données DVF
 
-- **Contexte et objectifs** : quel problème le projet adresse-t-il, dans quel cadre (cours, usage interne, _open-source_) ?
-- **Auteurs et mainteneurs** : qui a développé le projet, qui le maintient aujourd'hui ;
-- **Données mobilisées** : sources et nature des données utilisées ;
-- **Licence** : elle conditionne la réutilisation du projet par des tiers et doit donc être précisée pour un projet _open-source_.
+Projet `Python` permettant d'estimer le prix au m² des logements vendus en
+2022 en petite couronne parisienne, à partir des données de transactions
+DVF (demandes de valeurs foncières).
 
-### Une vitrine sur le projet
+Projet pédagogique du cours "Mise en production de projets de
+data science" (ENSAE).
 
-Le `README.md` est la première impression laissée au visiteur, qu'il faut donc soigner :
+## Installation
 
-- Un **titre explicite** et une description courte qui résume l'apport du projet en une ou deux phrases ;
-- Des **éléments visuels** : capture d'écran de l'application, graphique marquant, badges d'intégration continue ;
-- Des **liens vers les livrables** lorsqu'ils sont accessibles : URL d'une application déployée, site de documentation, notebook de restitution.
+Cloner le dépôt puis recréer l'environnement à l'identique avec `uv` :
 
-### Un mode d'emploi pour permettre la réutilisation
+```bash
+git clone https://github.com/<username>/mon-projet.git
+cd mon-projet
+uv sync
+```
 
-Enfin, le `README.md` doit permettre à un utilisateur interne comme externe au projet de comprendre les **points d'entrée** et les commandes de reproduction du projet :
+## Configuration
 
-- **Installation** : clonage du dépôt et création de l'environnement nécessaire ;
-- **Configuration** : variables d'environnement attendues (`.env.example`) ;
-- **Utilisation** : commandes pour exécuter la chaîne de traitement (`uv run python main.py`), lancer les tests (`uv run pytest`), etc.
+Les paramètres non sensibles (chemins des données, hyperparamètres du modèle)
+sont regroupés dans `config.yaml`. Les secrets (jetons d'API, mots de passe)
+sont lus dans des variables d'environnement : copier le _template_
+`.env.example` en `.env` et renseigner les valeurs.
+
+```bash
+cp .env.example .env
+```
+
+## Utilisation
+
+```bash
+uv run pytest           # tests unitaires
+uv run python main.py   # chaîne complète : données, pré-traitement, entraînement, prédictions
+```
+
+Les données sont lues et écrites sur une instance `s3`. 
+Les figures produites sont déposées dans `reports/figures/`.
+
+## Données
+
+Données DVF récupérées et simplifiées depuis <https://www.data.gouv.fr/datasets/demandes-de-valeurs-foncieres>.
+
+## Licence
+
+Code distribué sous licence MIT.
+````
+
+Le **titre explicite** et la **description courte** permettent au visiteur de situer en quelques secondes le problème adressé, le cadre, et les données mobilisées. On peut y ajouter les **auteurs et mainteneurs**, des **éléments visuels** (capture d'écran, graphique, badges d'intégration continue) et des **liens vers les livrables** lorsqu'ils sont accessibles (application déployée, documentation, notebook de restitution).
+
+Les sections `Installation`, `Configuration` et `Utilisation` de l'exemple forment le **mode d'emploi** du projet : un utilisateur interne comme externe doit pouvoir en comprendre les **points d'entrée** et rejouer la chaîne de traitement sans lire le code. L'**installation** se résume au clonage du dépôt et à la recréation de l'environnement (cf. @sec-uv-sync), la **configuration** renvoie au `config.yaml` versionné et au _template_ `.env.example` pour les secrets (cf. @sec-gestion-secrets), et l'**utilisation** liste les commandes qui font tourner le projet (`uv run python main.py`, `uv run pytest`). Les informations sur le stockage des données et des livrables finaux favorisent la reproductibilité globale.
 
 ### Des modalités de contribution
 
-Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ce soit via des _issues_ (_bug report_, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut les trouver par exemple dans un fichier `CONTRIBUTING.md`.
+Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ce soit via des _issues_ (_bug report_, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut également les trouver, plus détaillées, dans un fichier `CONTRIBUTING.md`.
 
 ## Outils de documentation {#sec-outils-documentation}
 
