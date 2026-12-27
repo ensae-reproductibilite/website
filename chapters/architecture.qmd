@@ -373,7 +373,7 @@ Un concept utile pour piloter cet effort est la **couverture de code** (_code co
 
 # Adopter une structure de _package_
 
-
+Les principes de modularité présentés dans la @sec-architecture-modulaire restent à incarner dans une structure concrète. Plutôt que d'inventer sa propre organisation, on s'appuie sur les **standards communautaires** de l'écosystème `Python` : la structure minimale générée par `uv init` et les règles d'import qu'elle impose, la gestion des dépendances déclarée dans le `pyproject.toml` et verrouillée par le `uv.lock`, et la construction du projet en _package_ redistribuable. Un développeur qui connaît ces standards reconnaît immédiatement l'architecture du projet, sans avoir à en décoder les conventions.
 
 ## Une architecture minimale pour la _data science_ {#sec-architecture-minimale}
 
@@ -781,6 +781,7 @@ On va illustrer ce concept de manière pratique en partant d'une structure de pr
 - `data2.csv`
 - `fig1.png`
 - `figure 2 (copy).png`
+- `figure10.png`
 - `report.pdf`
 - `partial data.csv`
 - `script.py`
@@ -789,7 +790,7 @@ On va illustrer ce concept de manière pratique en partant d'une structure de pr
 
 _Source : [eliocamp.github.io](https://eliocamp.github.io/reproducibility-with-r/materials/day1/02-projects/)_
 
-L'architecture du projet présentée ci-dessous rend sa compréhension difficile. Parmi les principales questions :
+L'architecture du projet présentée ci-dessus rend sa compréhension difficile. Parmi les principales questions :
 
 - Quelles sont les données en entrée de chaîne ?
 - Dans quel ordre les données intermédiaires sont-elles créées ?
@@ -856,7 +857,7 @@ Simplement en adoptant une structure plus standard et en choisissant des convent
 
 ## Le fichier `README.md` {#sec-readme}
 
-Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier document qu'un visiteur consulte pour déterminer l'intérêt du projet. Un `README.md` de qualité remplit donc trois fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser et **expliquer** comment le faire fonctionner.
+Le fichier `README.md`, situé à la racine du projet, est à la fois la **carte d'identité** et la **vitrine** du projet. Sur `GitHub` ou `GitLab`, il s'affiche en page d'accueil du dépôt : c'est souvent le premier document qu'un visiteur consulte pour déterminer l'intérêt du projet. Un `README.md` de qualité remplit donc quatre fonctions complémentaires : **présenter** le projet, **donner envie** de le réutiliser, **expliquer** comment le faire fonctionner et **encadrer** les contributions.
 
 ### Une carte d'identité
 
@@ -887,24 +888,18 @@ Enfin, le `README.md` doit permettre à un utilisateur interne comme externe au 
 
 Si le projet est en _open source_, il est généralement bienvenu d'y contribuer, que ce soit via des _issues_ (_bug report_, suggestions de nouvelles _features_, etc.) ou bien plus directement via une _pull request_ qui modifie le code source. Dans les deux cas, les dépôts _open source_ ont souvent des règles de contribution établies qui visent à faciliter le travail des mainteneurs du projet. Conventionnellement, on peut les trouver par exemple dans un fichier `CONTRIBUTING.md`.
 
-::: {.callout-warning}
-## Résister à la tentation de déléguer la rédaction du `README.md`
-
-Il peut être tentant de confier la rédaction du `README.md` à un LLM à partir du code du projet. **Le résultat est néanmoins souvent à la fois trop long et lisse**. Or le `README` est précisément l'endroit où il est pertinent de faire apparaître une **touche personnelle** afin de donner envie aux utilisateurs de le réutiliser voire d'y contribuer. Un LLM --- en particulier avec des consignes précises --- peut fournir une bonne base de rédaction, mais il est recommandé d'y apporter sa patte.
-:::
-
 ## Outils de documentation {#sec-outils-documentation}
 
 Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) ou [`MkDocs`](https://www.mkdocs.org/) pour de la documentation spécifique `Python`, ou encore [`Quarto`](https://quarto.org/) pour de la documentation plus agnostique au langage --- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
 
 Ces outils sont particulièrement utiles pour présenter des **exemples d'utilisation** sous forme de **tutoriels** (_vignettes_) : des documents qui montrent, sur des données concrètes, comment mobiliser les fonctionnalités du projet pas à pas, là où le `README.md` ne fait généralement que donner un mode d'emploi très général d'utilisation.
 
-::: {.callout-warning}
-## De la nécessité de faire vivre sa documentation
+::: {.callout-note}
+## Mobiliser les LLM pour rédiger et maintenir une documentation à jour
 
-Une **documentation qui n'est plus à jour peut être pire qu'une absence de documentation** : elle **induit en erreur** les utilisateurs, qui perdent du temps à suivre des instructions fausses et finissent par ne plus lui faire confiance. Avant de se lancer dans une documentation élaborée, il faut donc s'assurer d'être en mesure de la **maintenir à jour** à mesure que le projet évolue : la versionner avec le code, la mettre à jour dans les mêmes _pull requests_ que les changements qu'elle décrit, et si possible vérifier automatiquement qu'elle reste exacte --- par exemple en exécutant les exemples de code qu'elle contient à chaque passage dans la chaîne d'intégration continue.
+Les outils de _codage agentique_ ont un potentiel considérable pour réduire le coût de génération d'une documentation. Ils permettent de produire un premier jet de documentation à très peu de frais et en partant directement du code du projet. Il est néanmoins essentiel de **relire et valider** la documentation ainsi générée, car ces outils peuvent encore facilement inférer des règles ou des associations plausibles mais fausses.
 
-Ce besoin de faire évoluer la documentation au fil de l'eau sans y consacrer un effort disproportionné est d'ailleurs un **très bon cas d'usage de l'IA générative** : là où la rédaction initiale d'un `README.md` gagne à garder une touche personnelle, la mise à jour d'une documentation existante est une tâche répétitive que les outils de _codage agentique_ peuvent prendre en charge à peu de frais, en s'appuyant sur les changements de code eux-mêmes. Ce sujet sera approfondi dans le chapitre dédié au [codage agentique](/chapters/agentic-coding.qmd).
+Une **documentation qui n'est plus à jour peut être pire qu'une absence de documentation** : elle **induit en erreur** les utilisateurs, qui perdent du temps à suivre des instructions fausses et finissent par ne plus lui faire confiance. Avant de se lancer dans une documentation élaborée, il faut donc s'assurer d'être en mesure de la **maintenir à jour** à mesure que le projet évolue : la versionner avec le code, la mettre à jour dans les mêmes _pull requests_ que les changements qu'elle décrit, et si possible vérifier automatiquement qu'elle reste exacte --- par exemple en exécutant les exemples de code qu'elle contient à chaque passage dans la chaîne d'intégration continue. Là encore, **les LLM peuvent d'être d'une aide considérable pour maintenir à jour une documentation de manière automatisée au fur et à mesure du développement d'un projet**.
 :::
 
 ::::
