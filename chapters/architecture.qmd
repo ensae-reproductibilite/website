@@ -218,7 +218,7 @@ Sur une infrastructure basée sur un **modèle de services éphémères** comme 
 
 Les données suivent la même logique. Pour les mêmes raisons que le code, le stockage local des données n'est pas adapté sur une infrastructure conteneurisée. Le stockage local au conteneur est détruit avec lui après utilisation et n'est pas partageable entre les différents nœuds de calcul, donc entre les différents services. Il faut donc une **couche de stockage séparée de l'environnement d'exécution**, depuis laquelle le code lit les données d'entrée et écrit les résultats.
 
-Contrairement au code, les données n'ont pas vocation à être versionnées sur une forge : chaque couche a son propre lieu de stockage adapté. Dans le monde _cloud_, cette couche de stockage standard est le **stockage objet**, généralement interrogé via l'API `S3`. Concrètement, les données y sont désignées par des URI du type `s3://mon-bucket/chemin/vers/fichier.parquet`, que le code lit et écrit directement, sans passer par le stockage local. Le [chapitre suivant](/chapters/big-data.qmd), consacré au traitement des données volumineuses, présente ces infrastructures de stockage de l'écosystème _cloud_ plus en détail.
+Contrairement au code, les données n'ont pas vocation à être versionnées sur une forge : chaque couche a son propre lieu de stockage adapté. Dans le monde _cloud_, cette couche de stockage standard est le **stockage objet**, généralement interrogé via l'API `S3`. Concrètement, les données y sont désignées par des URI du type `s3://mon-bucket/chemin/vers/fichier.parquet`, que le code lit et écrit directement, sans passer par le stockage local. Le chapitre [Traitement des données volumineuses](/chapters/big-data.qmd) présente ces infrastructures de stockage de l'écosystème _cloud_ plus en détail.
 
 ::: {.callout-note}
 ## Le stockage `S3` : un standard, pas un fournisseur
@@ -419,7 +419,7 @@ Un projet de _data science_ n'est toutefois pas réductible à un projet de dév
 ::: {.callout-warning}
 ## Pourquoi n'y a-t-il pas de dossier `data/` ?
 
-L'absence de dossier `data/` dans cette architecture peut surprendre. Elle découle du principe de **séparation des couches** présenté en @sec-separer-couches et illustré par la @fig-architecture-cible : les données sont séparées du code et de la configuration. Concrètement, elles ne résident pas dans le dépôt mais sur une **couche de stockage dédiée** (stockage objet type `S3`), et le code y accède via des chemins `HTTP` déclarés dans les **fichiers de configuration / secrets** (URI de la forme `s3://mon-bucket/chemin/vers/fichier.parquet`). Il n'y a donc plus de données à proprement parler dans le dépôt, ce qui permet notamment de **limiter les risques de fuite de données** via `Git`.
+L'absence de dossier `data/` dans cette architecture peut surprendre. Elle découle du principe de **séparation des couches** présenté en @sec-separer-couches et illustré par la @fig-architecture-cible : les données sont séparées du code et de la configuration. Concrètement, elles ne résident pas dans le dépôt mais sur une **couche de stockage dédiée** (stockage objet type `S3`), et le code y accède via des URI `s3://` déclarées dans les **fichiers de configuration / secrets** (par exemple `s3://mon-bucket/chemin/vers/fichier.parquet`). Il n'y a donc plus de données à proprement parler dans le dépôt, ce qui permet notamment de **limiter les risques de fuite de données** via `Git`.
 
 En revanche, il est essentiel que la **couche de stockage suive également des principes d'organisation pertinents**. Bien qu'il y ait moins de standards clairs en la matière, il est souvent utile de séparer les données **brutes**, **intermédiaires** et **finales**, par exemple dans des préfixes dédiés :
 
@@ -643,8 +643,8 @@ La section `[project]` du `pyproject.toml` déclare l'identité du projet et ses
 name = "nom-du-projet"
 version = "0.1.0"
 dependencies = [
-    "pandas>=2.0",
-    "scikit-learn>=1.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
 ]
 ```
 
@@ -652,17 +652,17 @@ Ce même fichier configure par ailleurs les outils de développement, comme la s
 
 ### Le _lockfile_
 
-Le `pyproject.toml` déclare des **contraintes minimales** de version (`pandas>=2.0`), pas des versions exactes. Pour garantir la **reproductibilité** de l'environnement, `uv` génère un second fichier `uv.lock`, qui **fige la version exacte** de chaque package à installer. C'est ce fichier qui fait foi au moment de l'installation, et non le `pyproject.toml`.
+Le `pyproject.toml` déclare des **contraintes minimales** de version (`pandas>=3.1.2`), pas des versions exactes. Pour garantir la **reproductibilité** de l'environnement, `uv` génère un second fichier `uv.lock`, qui **fige la version exacte** de chaque package à installer. C'est ce fichier qui fait foi au moment de l'installation, et non le `pyproject.toml`.
 
-Le `uv.lock` contient toutes les dépendances du projet, y compris les **dépendances transitives** : les _packages_ dont dépendent les dépendances déclarées dans le `pyproject.toml`. Par exemple, `pandas` a besoin de `numpy` et de `python-dateutil` : ces packages apparaissent dans le `uv.lock` sans figurer dans le `pyproject.toml`.
+Le `uv.lock` contient toutes les dépendances du projet, y compris les **dépendances transitives** : les _packages_ dont dépendent les dépendances déclarées dans le `pyproject.toml`. Par exemple, `pandas` a besoin de `numpy` et de `python-dateutil` : ces packages apparaissent dans le `uv.lock` sans figurer dans le `pyproject.toml`. Le bloc ci-dessous est un **extrait simplifié** du fichier réel : les listes de _wheels_ avec leurs hashs, certaines dépendances conditionnelles et les autres packages du projet y sont omis.
 
 ```{.toml filename="uv.lock"}
 version = 1
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 
 [[package]]
 name = "pandas"
-version = "2.2.3"
+version = "3.1.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
@@ -671,16 +671,16 @@ dependencies = [
 
 [[package]]
 name = "numpy"
-version = "2.1.3"
+version = "2.5.5"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/...", hash = "sha256:..." }
 
 [[package]]
 name = "python-dateutil"
-version = "2.9.0"
+version = "4.0.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "six" },
+    { name = "tzdata" },
 ]
 ```
 
@@ -731,7 +731,7 @@ $ uv lock --upgrade  # réévalue les versions et met à jour le uv.lock
 $ uv sync            # installe les nouvelles versions dans l'environnement
 ```
 
-La commande `uv lock --upgrade` conserve les contraintes du `pyproject.toml` (par exemple `pandas>=2.0`) mais remplace les versions figées dans le `uv.lock` par les plus récentes qui satisfont ces contraintes.
+La commande `uv lock --upgrade` conserve les contraintes du `pyproject.toml` (par exemple `pandas>=3.1.2`) mais remplace les versions figées dans le `uv.lock` par les plus récentes qui satisfont ces contraintes.
 
 ::: {.callout-important}
 ## De l'importance de maintenir les dépendances à jour
@@ -753,7 +753,7 @@ requires = ["uv_build"]
 build-backend = "uv_build"
 ```
 
-La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. À ce stade, la publication du _package_ est à portée de main --- voir par exemple [la procédure `PyPI`](https://docs.pypi.org/publishing/publishing-to-pypi/) --- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du [chapitre suivant](/chapters/portability.qmd).
+La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. À ce stade, la publication du _package_ est à portée de main --- voir par exemple [la procédure `PyPI`](https://docs.pypi.org/publishing/publishing-to-pypi/) --- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du chapitre [Portabilité](/chapters/portability.qmd).
 
 ::: {.callout-tip}
 ## Ai-je vraiment besoin de _build_ mon projet en _package_ `Python` ?
@@ -890,7 +890,7 @@ Si le projet est en _open source_, il est généralement bienvenu d'y contribuer
 
 ## Outils de documentation {#sec-outils-documentation}
 
-Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) ou [`MkDocs`](https://www.mkdocs.org/) pour de la documentation spécifique `Python`, ou encore [`Quarto`](https://quarto.org/) pour de la documentation plus agnostique au langage --- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
+Le `README.md` suffit généralement pour un projet de taille modeste, mais il montre vite ses limites lorsque le projet grossit : guide de prise en main, tutoriels, référence détaillée des fonctions... Il existe alors des **outils standards** pour rédiger la documentation d'un projet ou d'un _package_ et la publier sous forme de **site web** : [`Sphinx`](https://www.sphinx-doc.org/) pour de la documentation spécifique `Python`, ou [`Quarto`](https://quarto.org/) pour de la documentation agnostique au langage --- avec lequel ce site est d'ailleurs construit. Le principe est généralement le même : les sources de la documentation (des fichiers `Markdown`) sont **versionnées avec le code** dans le dépôt, et le site est régénéré et déployé automatiquement au format `HTML`, généralement via une chaîne d'intégration continue.
 
 Ces outils sont particulièrement utiles pour présenter des **exemples d'utilisation** sous forme de **tutoriels** (_vignettes_) : des documents qui montrent, sur des données concrètes, comment mobiliser les fonctionnalités du projet pas à pas, là où le `README.md` ne fait généralement que donner un mode d'emploi très général d'utilisation.
 
