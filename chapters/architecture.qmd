@@ -619,14 +619,14 @@ $ uv run python src/nom_du_projet/preprocess.py
 
 Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour pouvoir bénéficier du mécanisme d'installation de _package_ -- l'ajout automatique de `src/` au `sys.path` -- évoqué précédemment.
 
-Nous donnerons plus de détails sur le fonctionnement d'`uv` dans le chapitre [Portabilité](/chapters/portability.qmd), où l'on présentera notamment le mécanisme d'**environnement virtuel**.
+Le fonctionnement précis d'`uv run` et d'`uv sync` est détaillé dans la @sec-gerer-dependances-uv ; le mécanisme d'**environnement virtuel** sur lequel ils reposent sera présenté dans le chapitre [Portabilité](/chapters/portability.qmd).
 :::
 
 ## Gérer les dépendances externes du projet {#sec-gerer-dependances-uv}
 
-Un projet de code dépend généralement aussi de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribués sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
+Un projet de code dépend généralement aussi de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribuées sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
 
-La librairie [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
+La librairie [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenue le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
 
 ### Spécifier et installer des dépendances
 
@@ -648,13 +648,13 @@ dependencies = [
 ]
 ```
 
-Ce même fichier configure par ailleurs les outils de développement, comme la section `[tool.ruff]` qui spécifie la configuratino du _formatter_ `ruff` utilisé dans le chapitre précédent.
+Ce même fichier configure par ailleurs les outils de développement, comme la section `[tool.ruff]` qui spécifie la configuration du _formatter_ `ruff` utilisé dans le chapitre précédent.
 
 ### Le _lockfile_
 
 Le `pyproject.toml` déclare des **contraintes minimales** de version (`pandas>=2.0`), pas des versions exactes. Pour garantir la **reproductibilité** de l'environnement, `uv` génère un second fichier `uv.lock`, qui **fige la version exacte** de chaque package à installer. C'est ce fichier qui fait foi au moment de l'installation, et non le `pyproject.toml`.
 
-Le `uv.lock` contient toutes les dépendances du projet, y compris les **dépendances transitives** : les _packages_ dont dépendent les dépendances déclarées dans le `pyproject.tom`. Par exemple, `pandas` a besoin de `numpy` et de `python-dateutil` : ces packages apparaissent dans le `uv.lock` sans figurer dans le `pyproject.toml`.
+Le `uv.lock` contient toutes les dépendances du projet, y compris les **dépendances transitives** : les _packages_ dont dépendent les dépendances déclarées dans le `pyproject.toml`. Par exemple, `pandas` a besoin de `numpy` et de `python-dateutil` : ces packages apparaissent dans le `uv.lock` sans figurer dans le `pyproject.toml`.
 
 ```{.toml filename="uv.lock"}
 version = 1
@@ -710,17 +710,17 @@ Lorsqu'on clone un dépôt qui utilise déjà `uv` (présence d'un `pyproject.to
 uv sync
 ```
 
-Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_. Si le `pyproject.toml` déclare une section `[build-system]`, elle installe **aussi le projet lui-même**, en _editable_ (mécanisme décrit dans la @sec-appels-internes). `uv` permet ainsi de recréer un environnement de développement et de commencer à développer sur un projet très rapidement.
+Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_. Si le `pyproject.toml` déclare une section `[build-system]`, elle installe **aussi le projet lui-même** (mécanisme évoqué dans la @sec-appels-internes). `uv` permet ainsi de recréer un environnement de développement et de commencer à développer sur un projet très rapidement.
 
 ### Exécuter du code : `uv run`
 
-Une fois l'environnement créé avec `uv`, il est nécessaire d'ajuster la commande de lancement des scripts. La commande classique `python main.py` utilise par défaut l'installation `Python` **centrale** de la machine, qui n'a pas de raison d'avoir les mêmes _packages_ ni les mêmes versions que le projet sur lequel on travaille actuellement. Pour exécuter du code dans l'environnement du projet, il faut passer par `uv` :
+Comme illustré dans la @sec-appels-internes, les scripts du projet se lancent avec `uv run` et non avec `python` seul. En effet, la commande classique `python main.py` utilise par défaut l'installation `Python` **centrale** de la machine, qui n'a pas de raison d'avoir les mêmes _packages_ ni les mêmes versions que le projet sur lequel on travaille actuellement. Pour exécuter du code dans l'environnement du projet, il faut passer par `uv` :
 
 ```{.bash filename="terminal"}
 uv run python main.py
 ```
 
-`uv run` synchronise d'abord l'environnement (avec `uv sync`) ni nécessaire, puis exécute la commande dans cet environnement spécifique. Ce mécanisme repose sur la notion d'**environnement virtuel**, dont le fonctionnement sera détaillé dans le chapitre [chapitre sur la portabilité](/chapters/portability.qmd#virtualenv).
+`uv run` synchronise d'abord l'environnement (avec `uv sync`) si nécessaire, puis exécute la commande dans cet environnement spécifique. Ce mécanisme repose sur la notion d'**environnement virtuel**, dont le fonctionnement sera détaillé dans le [chapitre sur la portabilité](/chapters/portability.qmd#virtualenv).
 
 ### Mettre à jour les dépendances
 
