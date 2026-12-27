@@ -446,7 +446,32 @@ La modularité a une contrepartie : une fois le code découpé en modules, **ces
   - `preprocess.py` # Pré-traitement des données }
 :::
 
-Le contenu minimal de `main.py` importe les fonctions des deux modules et les appelle :
+Le contenu des modules est le suivant : 
+
+```{.python filename="src/get_data.py"}
+def load_data():
+    """Charge les prix et les noms de communes bruts."""
+    return {
+        "commune": ["Saint-Étienne", "L'Hôpital", "Noëllet", "Île-d'Yeu"],
+        "prix": [9300, 8900, 7600, 12500],
+    }
+```
+
+```{.python filename="src/preprocess.py"}
+ACCENTS = {"é": "e", "è": "e", "ê": "e", "ë": "e", "à": "a", "ç": "c",
+           "ô": "o", "î": "i", "É": "E", "Ô": "O", "Î": "I"}
+
+
+def clean_data(data):
+    """Remplace quelques accents dans les noms de communes."""
+    for i, commune in enumerate(data["commune"]):
+        for accent, lettre in ACCENTS.items():
+            commune = commune.replace(accent, lettre)
+        data["commune"][i] = commune
+    return data
+```
+
+Le fichier `main.py` importe les fonctions des deux modules et les exécute :
 
 ```{.python filename="main.py"}
 from src.get_data import load_data
@@ -538,7 +563,7 @@ Face à ces problèmes d'import récurrents en `Python` et parfois frustrants, l
 Lorsqu'on se dirige vers une industrialisation du projet, mieux vaut **résoudre ce problème proprement en adoptant une structure de _package_ et le formalisme d'imports qu'elle requiert** : l'installation du package enregistre le chemin de manière déclarée et reproductible, contrairement au bricolage manuel.
 :::
 
-La structure en _package_ générée via `uv init` génère par défaut ce dossier parent qui manquait : les scripts `preprocess.py` et `get_data.py` ne sont plus directement dans le dossier `src/`, mais dans un dossier `src/nom_du_projet/`.
+La structure de _package_ générée via `uv init` fournit une solution élégante à ce problème d'imports relatifs, qui peut se révéler un vrai casse-tête en `Python`. Tout d'abord, elle ajoute un niveau au sein de `src/` : les scripts `preprocess.py` et `get_data.py` ne sont plus directement dans le dossier `src/`, mais dans un dossier intermédiaire `src/nom_du_projet/`, qui contient par convention le code source du _package_.
 
 ::: {.filetree}
 - `main.py` # Script "chef d'orchestre", toujours à la racine du projet
@@ -556,10 +581,72 @@ La structure en _package_ générée via `uv init` génère par défaut ce dossi
 Par convention, le nom du projet — celui du dépôt `Git` comme du champ `name` du `pyproject.toml` — s'écrit avec des **tirets** : `mon-projet`. Un nom de module `Python` doit en revanche être un **identifiant valide**, qui ne peut pas contenir de tiret : le dossier du package et les instructions d'import utilisent donc des **_underscores_**. C'est ce que fait automatiquement [`uv`](https://docs.astral.sh/uv/) à l'initialisation du projet : pour un projet `mon-projet`, il crée le package `src/mon_projet/`, que l'on importe ensuite via `from mon_projet.dataset import ...`.
 :::
 
+Ensuite, `uv` charge automatiquement le dossier `src/` dans le `sys.path`, ce qui rend le dossier du _package_ importable à n'importe quel endroit du projet (`main.py`, script dans `src/nom_du_projet/`, depuis le dossier `tests/`, etc.) sans avoir à éditer le `sys.path` manuellement. Les modules sont donc désormais appelés depuis le dossier du _package_ (`from nom_du_projet import ...`), et non depuis `src/` comme auparavant.
+
+Le contenu de `main.py` est actualisé en conséquence : il importe les fonctions des deux modules directement depuis le nom du _package_ :
+
+```{.python filename="main.py"}
+from nom_du_projet.get_data import load_data
+from nom_du_projet.preprocess import clean_data
+
+
+def main():
+    data = load_data()
+    data = clean_data(data)
+    print(sum(data["prix"]) / len(data["prix"]))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+L'appel de `main.py` fonctionne toujours sans problème dans cette configuration :
+
+```{.bash filename="terminal"}
+$ uv run python main.py
+9575.0
+```
+
+Mais à présent, l'appel en mode script de `preprocess.py` fonctionne lui aussi -- après avoir modifié l'import du module.
+
+```{.python filename="src/nom_du_projet/preprocess.py"}
+from nom_du_projet.get_data import load_data
+
+
+ACCENTS = {"é": "e", "è": "e", "ê": "e", "ë": "e", "à": "a", "ç": "c",
+           "ô": "o", "î": "i", "É": "E", "Ô": "O", "Î": "I"}
+
+
+def clean_data(data):
+    """Remplace quelques accents dans les noms de communes."""
+    for i, commune in enumerate(data["commune"]):
+        for accent, lettre in ACCENTS.items():
+            commune = commune.replace(accent, lettre)
+        data["commune"][i] = commune
+    return data
+
+
+if __name__ == "__main__":
+    data = load_data()
+    print(clean_data(data))
+```
+
+```{.bash filename="terminal"}
+$ uv run python src/nom_du_projet/preprocess.py
+{'commune': ['Saint-Etienne', "L'Hopital", 'Noellet', "Ile-d'Yeu"], 'prix': [9300, 8900, 7600, 12500]}
+```
+
+::: {.callout-note}
+## `uv run python` plutôt que `python`
+
+Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour pouvoir bénéficier du mécanisme d'installation de _package_ -- l'ajout automatique de `src/` au `sys.path` -- évoqué précédemment.
+
+Nous donnerons plus de détails sur le fonctionnement d'`uv` dans le chapitre [Portabilité](/chapters/portability.qmd), où l'on présentera notamment le mécanisme d'**environnement virtuel**.
+:::
 
 ## Gérer les dépendances externes du projet {#sec-gerer-dependances-uv}
 
-Un projet de code dépend généralement de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribués sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
+Un projet de code dépend généralement aussi de **librairies externes** ([`pandas`](https://pandas.pydata.org/), [`scikit-learn`](https://scikit-learn.org/), etc.), distribués sur un index de packages comme [`PyPI`](https://pypi.org/). Comme annoncé au [chapitre précédent](/chapters/code-quality.qmd), ces dépendances ne s'installent **ni dans les scripts, ni à la main** dans l'environnement : elles se **déclarent dans un fichier dédié**, le `pyproject.toml`.
 
 La librairie [`uv`](https://docs.astral.sh/uv/), qui a généré cette structure lors du `uv init`, est devenu le standard *de facto* pour gérer le cycle de vie des dépendances (installations, mises à jour, suppressions, etc.).
 
