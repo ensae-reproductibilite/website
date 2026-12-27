@@ -581,7 +581,7 @@ La structure de _package_ générée via `uv init` fournit une solution élégan
 Par convention, le nom du projet --- celui du dépôt `Git` comme du champ `name` du `pyproject.toml` --- s'écrit avec des **tirets** : `mon-projet`. Un nom de module `Python` doit en revanche être un **identifiant valide**, qui ne peut pas contenir de tiret : le dossier du package et les instructions d'import utilisent donc des **_underscores_**. C'est ce que fait automatiquement [`uv`](https://docs.astral.sh/uv/) à l'initialisation du projet : pour un projet `mon-projet`, il crée le package `src/mon_projet/`, que l'on importe ensuite via `from mon_projet.dataset import ...`.
 :::
 
-Ensuite, `uv` charge automatiquement le dossier `src/` dans le `sys.path`, ce qui rend le dossier du _package_ importable à n'importe quel endroit du projet (`main.py`, script dans `src/nom_du_projet/`, depuis le dossier `tests/`, etc.) sans avoir à éditer le `sys.path` manuellement. Les modules sont donc désormais appelés depuis le dossier du _package_ (`from nom_du_projet import ...`), et non depuis `src/` comme auparavant.
+Ensuite, grâce à la configuration générée par `uv init` dans le fichier `pyproject.toml`, `uv` installe également le _package_ dans l'environnement : ce dernier devient importable par son nom depuis n'importe quel endroit du projet (`main.py`, script dans `src/nom_du_projet/`, depuis le dossier `tests/`, etc.), sans avoir à éditer le `sys.path` manuellement. Les modules sont donc désormais appelés depuis le nom du _package_ (`from nom_du_projet import ...`), et non depuis `src/` comme auparavant.
 
 Le contenu de `main.py` est actualisé en conséquence : il importe les fonctions des deux modules directement depuis le nom du _package_ :
 
@@ -617,7 +617,7 @@ $ uv run python src/nom_du_projet/preprocess.py
 ::: {.callout-note}
 ## `uv run python` plutôt que `python`
 
-Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour pouvoir bénéficier du mécanisme d'installation de _package_ --- l'ajout automatique de `src/` au `sys.path` --- évoqué précédemment.
+Remarquez que les scripts ne sont plus lancés avec `python nom_du_script.py` seul, mais avec `uv run python nom_du_script.py`. Il faut en effet se placer dans l'environnement créé par `uv` pour bénéficier de l'installation du projet en mode _editable_ --- qui rend le _package_ importable par son nom --- évoquée précédemment.
 
 Le fonctionnement précis d'`uv run` et d'`uv sync` est détaillé dans la @sec-gerer-dependances-uv ; le mécanisme d'**environnement virtuel** sur lequel ils reposent sera présenté dans le chapitre [Portabilité](/chapters/portability.qmd).
 :::
@@ -710,7 +710,7 @@ Lorsqu'on clone un dépôt qui utilise déjà `uv` (présence d'un `pyproject.to
 $ uv sync
 ```
 
-Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_. Si le `pyproject.toml` déclare une section `[build-system]`, elle installe **aussi le projet lui-même** (mécanisme évoqué dans la @sec-appels-internes). `uv` permet ainsi de recréer un environnement de développement et de commencer à développer sur un projet très rapidement.
+Cette commande lit le `uv.lock`, crée un environnement isolé pour le projet et y installe les versions exactes consignées dans le _lockfile_.
 
 ### Exécuter du code : `uv run`
 
@@ -743,17 +743,17 @@ C'est précisément pour cela que le `pyproject.toml` déclare des **`>=`** plut
 
 ## Faire de son projet un _package_ `Python` {#sec-package-python}
 
-Grâce au fichier `pyproject.toml` et à la structure `src/nom_du_projet/`, l'architecture minimale produite via `uv init` est d'ores et déjà un _package_ `Python` ! C'est notamment ce qui permet les imports par nom de package vus dans la @sec-appels-internes. Mais cette _structure_ de _package_ n'implique pas pour autant que le _package_ soit **redistribuable** à ce stade : on peut certes redistribuer son code source à d'autres développeurs, mais on ne peut pas encore le diffuser sous une forme directement utilisable par un **utilisateur final** --- via un simple `pip install nom-du-projet` par exemple. Pour ce faire, il va falloir une étape supplémentaire de _build_ du _package_, c'est-à-dire d'intégration dans une archive facilement redistribuable.
-
-La section `[build-system]` du `pyproject.toml` désigne le _backend_ de construction, c'est-à-dire l'outil capable de transformer le projet en cet artefact **redistribuable**.
+Grâce au fichier `pyproject.toml` et à la structure `src/nom_du_projet/`, l'architecture minimale produite via `uv init` est d'ores et déjà un _package_ `Python` **natif** : `uv init` génère déjà la section `[build-system]` du `pyproject.toml`, qui désigne le _backend_ de construction --- l'outil capable de transformer le projet en archive **redistribuable**. C'est notamment ce qui permet les imports par nom de package vus dans la @sec-appels-internes.
 
 ```{.toml filename="pyproject.toml"}
 [build-system]
-requires = ["uv_build"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 ```
 
-La construction se fait en une commande, `uv build`, qui produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`. À ce stade, la publication du _package_ est à portée de main --- voir par exemple [la procédure `PyPI`](https://docs.pypi.org/publishing/publishing-to-pypi/) --- et peut même être automatisée dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du chapitre [Portabilité](/chapters/portability.qmd).
+Ce _backend_ (`uv_build`) est de plus **natif à `uv`** : aucune configuration supplémentaire n'est nécessaire, et la génération d'un artefact est donc **quasi gratuite**. Une seule commande, `uv build`, produit une [_wheel_](https://pythonwheels.com/) (et une archive source) dans `dist/`.
+
+À ce stade, la **publication** du _package_ est à portée de main : on peut non seulement redistribuer le code source du projet à d'autres développeurs (via `git clone` puis `uv sync`), mais également diffuser le _package_ à des **utilisateurs finaux** via un simple `pip install nom-du-projet` en le publiant sur [`PyPI`](https://pypi.org/) (voir la [procédure de publication](https://docs.pypi.org/publishing/publishing-to-pypi/)), ou sur un index interne, éventuellement automatisé dans le cadre d'un _job_ d'intégration continue. Le _package_ fait ainsi la transition entre un code modulaire et un code portable, concept au cœur du chapitre [Portabilité](/chapters/portability.qmd).
 
 ::: {.callout-tip}
 ## Ai-je vraiment besoin de _build_ mon projet en _package_ `Python` ?
