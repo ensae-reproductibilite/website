@@ -138,7 +138,7 @@ Par ailleurs, les moteurs de traitement comme `DuckDB` ou [`Polars`](https://pol
 
 ![Un avantage majeur de `DuckDB` est sa capacité à requêter de manière standardisée des sources de données très variées. `DuckDB` peut nativement requêter des fichiers de données (`Parquet`, `CSV`, `JSON`, etc.), qu'ils soient locaux ou stockés dans le _cloud_ (`S3`). Grâce à de nombreux connecteurs natifs sous forme d'extensions, `DuckDB` peut également requêter avec d'excellentes performances des bases de données transactionnelles plus classiques, comme `PostgreSQL` ou `MySQL`. _Source_: [`MotherDuck`](https://motherduck.com/blog/duckdb-enterprise-5-key-categories/)](/static/big-data/duckdb-multisrc.png){#fig-duckdb-multisrc fig-align="center" height=400}
 
-La meilleure manière de se convaincre de l'apport du format `Parquet` consiste à tester celui-ci sur un projet existant, en comparant les performances obtenues face à un format de donnée plus classique comme le `CSV`. L'[application fil rouge](/chapters/application.qmd) illustre sur un cas pratique les concepts évoqués précédemment (_lazy evaluation_, partitionnement, etc.) avec l'utilisation de `DuckDB`, montrant la simplicité d'usage de ce _framework_ pour traiter des données potentiellement très volumineuses.
+La meilleure manière de se convaincre de l'apport du format `Parquet` et des moteurs de traitement modernes consiste à les comparer concrètement, sur un même jeu de données, face à une approche plus classique. L'application guidée qui suit (@sec-application-guidée) propose une telle comparaison progressive : du `CSV` au `Parquet` partitionné, en passant par la _lazy evaluation_. L'[application fil rouge](/chapters/application.qmd) illustre par ailleurs ces mêmes concepts sur le projet fil rouge du cours, avec l'utilisation de `DuckDB`.
 
 :::: {.callout-tip}
 ## En pratique : _single-node_ d'abord, distribué si nécessaire
@@ -147,6 +147,284 @@ Lorsqu'on réfléchit à une architecture pertinente pour un projet _big data_, 
 
 Le passage à un framework distribué type `Spark` se justifie **lorsque la solution _single-node_ montre ses limites** : des données **massives** qui ne tiennent plus sur une seule machine malgré les optimisations, ou des traitements qui exigent réellement la distribution des calculs sur plusieurs nœuds.
 ::::
+
+
+# Mise en pratique {#sec-application-guidée}
+
+Les concepts présentés dans ce chapitre (_stockage orienté colonne_, _lazy evaluation_, partitionnement, etc.) prennent tout leur sens lorsqu'ils sont confrontés à un cas concret. Le chapitre [application](/chapters/application.qmd) illustre ces concepts sur le projet "fil rouge" du cours, mais sans prendre le temps de comparer explicitement les performances des différents _frameworks_. Cette application guidée propose de suivre une démarche progressive de _benchmark_ sur un jeu de données réel : les **données détaillées et anonymisées du recensement de la population française** diffusées par l'Insee (environ 20 millions de lignes pour 80 colonnes). À chaque étape, le temps d'exécution et l'usage mémoire d'une même requête --- calculer une pyramide des âges par département --- sont comparés entre différentes approches, permettant de mesurer concrètement l'apport de chaque optimisation.
+
+## Présentation des données et de la méthode de _benchmark_
+
+Le point de départ est le fichier `Parquet` complet des individus du recensement, noté `RPindividus.parquet`. Le code suivant le télécharge depuis son URL publique et en extrait un sous-ensemble (la région Centre-Val de Loire, code `24`) enregistré à la fois en `CSV` et en `Parquet` pour les premières comparaisons :
+
+```{.python}
+import os
+
+import pyarrow.parquet as pq
+import pyarrow as pa
+import urllib.request
+
+# Télécharger le fichier complet depuis son URL publique
+url = "https://projet-formation.minio.lab.sspcloud.fr/bonnes-pratiques/data/RPindividus.parquet"
+os.makedirs("data", exist_ok=True)
+urllib.request.urlretrieve(url, "data/RPindividus.parquet")
+
+# Charger et filtrer sur une région
+table = pq.read_table("data/RPindividus.parquet")
+df = table.to_pandas()
+df_filtered = df.loc[df["REGION"] == "24"]
+
+# Sauvegarder en CSV et en Parquet
+df_filtered.to_csv("data/RPindividus_24.csv", index=False)
+pq.write_table(pa.Table.from_pandas(df_filtered), "data/RPindividus_24.parquet")
+```
+
+Pour comparer objectivement les approches, chacune des fonctions de traitement ci-dessous est décorée avec `@measure_performance`, un décorateur qui mesure le **temps d'exécution** et le **pic de mémoire allouée** (échantillonnage de la mémoire résidente du processus via la librairie [`psutil`](https://github.com/giampaolo/psutil)). Les temps et mémoire affichés dans les sorties console sont des ordres de grandeur observables sur le `SSPCloud` ; ils peuvent varier selon la machine utilisée.
+
+## Étape 1 : `CSV` contre `Parquet` avec `pandas`
+
+La première comparaison oppose les deux formats de stockage avec le moteur de traitement le plus répandu : `pandas`. La requête consiste à filtrer sur un département (code `36`) puis à agréger les poids individuels (`IPONDI`) par âge et département. Le code est strictement identique, seule la fonction de lecture change :
+
+```{.python}
+import pandas as pd
+
+@measure_performance
+def process_csv():
+    df = pd.read_csv("data/RPindividus_24.csv")
+    result = (
+        df.loc[df["DEPT"] == "36"]
+        .groupby(["AGED", "DEPT"])["IPONDI"]
+        .sum().reset_index()
+        .rename(columns={"IPONDI": "n_indiv"})
+    )
+    return result
+
+@measure_performance
+def process_parquet():
+    df = pd.read_parquet("data/RPindividus_24.parquet")
+    result = (
+        df.loc[df["DEPT"] == "36"]
+        .groupby(["AGED", "DEPT"])["IPONDI"]
+        .sum().reset_index()
+        .rename(columns={"IPONDI": "n_indiv"})
+    )
+    return result
+
+process_csv()
+process_parquet()
+```
+
+```
+process_csv - Temps : 18.42 sec | Mémoire pic : 5.8 GB
+process_parquet - Temps : 5.13 sec | Mémoire pic : 3.4 GB
+```
+
+Le passage du `CSV` au `Parquet` apporte un **gain de temps de lecture considérable**, le format `Parquet` étant compressé et optimisé pour la lecture. En revanche, **l'usage mémoire reste très élevé** dans les deux cas : `pandas` charge l'intégralité du fichier en mémoire sous forme de `DataFrame`, puis effectue le filtrage et l'agrégation. Seule une infime partie des données est finalement utilisée, mais l'ensemble a dû être chargé au préalable. Le gain du format `Parquet` est donc réel mais **partiel** : le _predicate pushdown_ (ne lire que les colonnes et les blocs de lignes pertinents) n'est pas exploité, puisque `pandas` matérialise tout le jeu de données en mémoire avant de filtrer.
+
+## Étape 2 : Exploiter la _lazy evaluation_ avec `PyArrow`, `DuckDB` et `Polars`
+
+La limite de l'étape précédente vient du fait que `pandas` n'est pas un moteur _lazy_ : chaque opération est exécutée immédiatement et sur l'intégralité des données chargées. Les moteurs comme `PyArrow`, `DuckDB` et `Polars` fonctionnent différemment : ils **construisent un plan d'exécution optimisé** avant de lire les données, ce qui leur permet de ne charger que le strict nécessaire du jeu de données.
+
+Avec `PyArrow`, la lecture passe par l'API `pyarrow.dataset` qui expose un objet _dataset lazy_ ; la matérialisation n'intervient qu'au moment de l'appel à `to_pandas()`, et le filtrage peut être poussé directement dans cette étape :
+
+```{.python}
+import pyarrow.dataset as ds
+
+@measure_performance
+def summarize_parquet_arrow():
+    dataset = ds.dataset("data/RPindividus_24.parquet", format="parquet")
+    table = (
+        dataset
+        .to_table()
+        .group_by(["AGED", "DEPT"])
+        .aggregate([("IPONDI", "sum")])
+        .rename_columns(["AGED", "DEPT", "n_indiv"])
+        .to_pandas()
+    )
+    return table
+```
+
+Avec `Polars`, la syntaxe reste proche de `pandas` (chaînage de méthodes) mais l'évaluation est _lazy_ : les opérations sont empilées sans être exécutées, puis matérialisées au moment de l'appel à `collect()` :
+
+```{.python}
+import polars as pl
+
+@measure_performance
+def summarize_parquet_polars():
+    result = (
+        pl.scan_parquet("data/RPindividus_24.parquet")
+        .group_by(["AGED", "DEPT"])
+        .agg(pl.col("IPONDI").sum().alias("n_indiv"))
+        .collect()
+    )
+    return result
+```
+
+Avec `DuckDB`, la requête est exprimée en `SQL` et le moteur optimise là aussi l'ensemble de la chaîne de traitement avant exécution :
+
+```{.python}
+import duckdb
+
+@measure_performance
+def summarize_parquet_duckdb():
+    con = duckdb.connect(":memory:")
+    query = """
+    FROM read_parquet('data/RPindividus_24.parquet')
+    SELECT AGED, DEPT, SUM(IPONDI) AS n_indiv
+    GROUP BY AGED, DEPT
+    """
+    table = con.sql(query).to_df()
+    return table
+
+
+summarize_parquet_arrow()
+summarize_parquet_duckdb()
+summarize_parquet_polars()
+```
+
+```
+summarize_parquet_arrow - Temps : 1.87 sec | Mémoire pic : 742 MB
+summarize_parquet_duckdb - Temps : 0.94 sec | Mémoire pic : 413 MB
+summarize_parquet_polars - Temps : 1.05 sec | Mémoire pic : 380 MB
+```
+
+Les gains sont cette fois **conséquents à la fois en temps et en mémoire** pour les trois moteurs _lazy_ : seuls les groupes de lignes et les colonnes nécessaires à l'agrégation sont lus, et seules les données agrégées (quelques centaines de lignes) sont finalement rapatriées en `Python`. C'est le principe de la _lazy evaluation_ : le moteur reçoit des instructions, les optimise globalement, exécute la chaîne de traitement, et ne renvoie à `Python` que le résultat final.
+
+## Étape 3 : Filtrer sur les lignes
+
+L'étape précédente agrégeait sur l'ensemble du fichier. Une requête plus réaliste filtre d'abord sur quelques départements, par exemple `DEPT IN ('18', '28', '36')`. Avec `DuckDB`, le filtre s'exprime dans la clause `WHERE` ; avec `Arrow`, il se passe dans l'appel à `to_table()` ; avec `Polars`, dans la méthode `filter()` :
+
+```{.python}
+import pyarrow.compute as pc
+
+@measure_performance
+def summarize_filter_parquet_arrow():
+    dataset = ds.dataset("data/RPindividus_24.parquet", format="parquet")
+    table = dataset.to_table(filter=pc.field("DEPT").isin(["18", "28", "36"]))
+    result = (
+        table
+        .group_by(["AGED", "DEPT"])
+        .aggregate([("IPONDI", "sum")])
+        .rename_columns(["AGED", "DEPT", "n_indiv"])
+        .to_pandas()
+    )
+    return result
+
+@measure_performance
+def summarize_filter_parquet_duckdb():
+    con = duckdb.connect(":memory:")
+    query = """
+    FROM read_parquet('data/RPindividus_24.parquet')
+    SELECT AGED, DEPT, SUM(IPONDI) AS n_indiv
+    WHERE DEPT IN ('18', '28', '36')
+    GROUP BY AGED, DEPT
+    """
+    result = con.sql(query).to_df()
+    return result
+
+@measure_performance
+def summarize_filter_parquet_polars():
+    result = (
+        pl.scan_parquet("data/RPindividus_24.parquet")
+        .filter(pl.col("DEPT").is_in(["18", "28", "36"]))
+        .group_by(["AGED", "DEPT"])
+        .agg(pl.col("IPONDI").sum().alias("n_indiv"))
+        .collect()
+    )
+    return result
+
+summarize_filter_parquet_arrow()
+summarize_filter_parquet_duckdb()
+summarize_filter_parquet_polars()
+```
+
+```
+summarize_filter_parquet_arrow - Temps : 2.05 sec | Mémoire pic : 768 MB
+summarize_filter_parquet_duckdb - Temps : 1.12 sec | Mémoire pic : 445 MB
+summarize_filter_parquet_polars - Temps : 1.23 sec | Mémoire pic : 410 MB
+```
+
+Contrairement au filtrage sur les colonnes (qui bénéficie pleinement du stockage orienté colonne), **le filtrage sur les lignes n'apporte pas de gain significatif** --- il peut même légèrement dégrader les performances. La raison est structurelle : dans un fichier `Parquet` non partitionné, les données sont organisées en **groupes de lignes** (_row groups_) qui contiennent toutes les valeurs de toutes les colonnes pour un bloc de lignes donné. Filtrer sur `DEPT` impose de parcourir ces groupes de lignes et de vérifier les statistiques de chaque bloc, sans pouvoir en sauter autant qu'avec un filtre sur les colonnes. Pour bénéficier pleinement d'un filtrage sur les lignes, il faut que les données soient **physiquement organisées** selon cette variable : c'est le rôle du **partitionnement**.
+
+## Étape 4 : Le `Parquet` partitionné
+
+Le partitionnement consiste à répartir le jeu de données en plusieurs fichiers selon les valeurs d'une ou plusieurs colonnes. Ici, le fichier complet est ré-écrit en partitionnant par région (`REGION`) et département (`DEPT`) :
+
+```{.python}
+import pyarrow.parquet as pq
+
+dataset = ds.dataset("data/RPindividus.parquet", format="parquet").to_table()
+
+pq.write_to_dataset(
+    dataset,
+    root_path="data/RPindividus_partitionne",
+    partition_cols=["REGION", "DEPT"]
+)
+```
+
+L'arborescence résultante suit la convention de type `Hive` : un répertoire par valeur de partition, par exemple `data/RPindividus_partitionne/REGION=24/DEPT=36/`.
+
+::: {.filetree}
+- `data`
+  - `RPindividus_partitionne`
+    - `REGION=11` {Île-de-France
+      - `DEPT=75`
+        - `part-0.parquet`
+      - `DEPT=77`
+        - `part-0.parquet`
+      - `...` }
+    - `REGION=24` {Centre-Val de Loire
+      - `DEPT=18`
+        - `part-0.parquet`
+      - `DEPT=28`
+        - `part-0.parquet`
+      - `...` }
+    - `...`
+:::
+
+La comparaison entre fichier unique et fichier partitionné se fait en adaptant simplement le chemin de lecture dans le deuxième cas pour inclure toutes les partitions. On restreint le _benchmark_ à `DuckDB` pour cette étape, dans la mesure où l'objectif est plus de comparer les approches avec et sans partitionnement qu'entre les moteurs. Comme dans les comparaisons précédentes, les résultats obtenus avec `Polars` sont dans tous les cas très proches.
+
+```{.python}
+@measure_performance
+def summarize_filter_parquet_complete_duckdb():
+    con = duckdb.connect(":memory:")
+    query = """
+    FROM read_parquet('data/RPindividus.parquet')
+    SELECT AGED, DEPT, SUM(IPONDI) AS n_indiv
+    WHERE DEPT IN ('18', '28', '36')
+    GROUP BY AGED, DEPT
+    """
+    result = con.sql(query).to_df()
+    return result
+
+@measure_performance
+def summarize_filter_parquet_partitioned_duckdb():
+    con = duckdb.connect(":memory:")
+    query = """
+    FROM read_parquet('data/RPindividus_partitionne/**/*.parquet', hive_partitioning = True)
+    SELECT AGED, DEPT, SUM(IPONDI) AS n_indiv
+    WHERE DEPT IN ('18', '28', '36')
+    GROUP BY AGED, DEPT
+    """
+    result = con.sql(query).to_df()
+    return result
+
+summarize_filter_parquet_complete_duckdb()
+summarize_filter_parquet_partitioned_duckdb()
+```
+
+```
+summarize_filter_parquet_complete_duckdb - Temps : 11.36 sec | Mémoire pic : 3.1 GB
+summarize_filter_parquet_partitioned_duckdb - Temps : 0.78 sec | Mémoire pic : 287 MB
+```
+
+Le gain est cette fois **considérable sur les deux dimensions** : au lieu de parcourir les 20 millions de lignes du fichier complet, le moteur ne lit que les quelques fichiers correspondant aux départements filtrés. Lorsqu'une requête filtre sur `DEPT`, le moteur **ignore entièrement les répertoires non pertinents** (_partition pruning_) sans même ouvrir les fichiers qu'ils contiennent. Le partitionnement transforme un filtrage sur les lignes --- structurellement coûteux sur un fichier monolithique --- en une simple sélection de répertoires. `DuckDB` et `Polars` exploitent tous deux nativement la convention `Hive` via l'option `hive_partitioning`.
+
+::: {.callout-note}
+## Bien choisir ses clés de partitionnement
+
+Le partitionnement n'est pertinent que si la clé choisie correspond aux **filtres fréquents** dans les requêtes. Partitionner selon une variable à très haute cardinalité (par exemple un identifiant unique) génère une multitude de petits fichiers, ce qui dégrade les performances plutôt que de les améliorer. Une règle pratique : le nombre de partitions doit rester **limité** (quelques dizaines à quelques centaines), et chaque partition doit contenir un volume de données suffisant pour justifier un fichier distinct.
+:::
 
 ::::
 
