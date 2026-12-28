@@ -72,7 +72,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../">
-<link href="../static/favicon.ico" rel="icon">
+<link href="../static/common/favicon.ico" rel="icon">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-567b936d849497a5ca4bb424b423534b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-41351ef496140a0f3ba55cc33f55815d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-567b936d849497a5ca4bb424b423534b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-508c14245d5142ecae89001d121a21e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-875b6760135c948b7e3e188dc9b313e5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-508c14245d5142ecae89001d121a21e0.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <link href="../site_libs/quarto-contrib/line-highlight-1.0.0/line-highlight.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-1.2.0/all.min.css" rel="stylesheet">
 <link href="../site_libs/quarto-contrib/fontawesome6-1.2.0/latex-fontsize.css" rel="stylesheet">
@@ -360,8 +360,8 @@ div.callout-application.callout-style-default .callout-icon::before, div.callout
  <span class="dropdown-text">Code quality</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../chapters/projects-architecture.html">
- <span class="dropdown-text">Projects structure</span></a>
+    <a class="dropdown-item" href="../chapters/architecture.html">
+ <span class="dropdown-text">Project architecture</span></a>
   </li>  
         <li>
     <a class="dropdown-item" href="../chapters/big-data.html">
@@ -370,6 +370,10 @@ div.callout-application.callout-style-default .callout-icon::before, div.callout
         <li>
     <a class="dropdown-item" href="../chapters/portability.html">
  <span class="dropdown-text">Portability</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../chapters/agentic-coding.html">
+ <span class="dropdown-text">Agentic coding 101</span></a>
   </li>  
     </ul>
   </li>
@@ -570,7 +574,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 </details>
 <section id="introduction-the-notion-of-portability" class="level1 page-columns page-full" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Introduction: The Notion of Portability</h1>
-<p>In previous chapters, we explored a set of best practices that significantly improve project quality: making code more readable, adopting a standardized and scalable project structure, and properly versioning code on a <code>GitHub</code> <i class="fa-brands fa-github" aria-label="github"></i> repository.</p>
+<p>In previous chapters, we explored a set of best practices that significantly improve project quality: making code more readable, adopting a standardized and scalable project architecture, and properly versioning code on a <code>GitHub</code> <i class="fa-brands fa-github" aria-label="github"></i> repository.</p>
 <p>Once these best practices are applied, the project seems highly shareable — at least in theory. In practice, things are often more complicated: chances are that if you try to run your project on a different execution environment (another computer, a server, etc.), it won’t behave as expected. That means that <strong>in its current state, the project is not <span class="colorized">portable</span>: it cannot be run in a different environment without costly modifications</strong>.</p>
 <p>The main reason is that code doesn’t live in a bubble — it typically includes many, often invisible, dependencies on the language and the environment in which it was developed:</p>
 <ul>
@@ -578,7 +582,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 <li><strong>Dependencies in other languages</strong>: many <code>Python</code> libraries rely on low-level implementations for performance. For example, <code>NumPy</code> is written in <code>C</code>, requiring a C compiler, while <code>Pytorch</code> depends on <code>C++</code>;</li>
 <li><strong>System library dependencies</strong>: installing some <em>packages</em> requires system-level libraries that vary by operating system and hardware setup (e.g., 32-bit vs.&nbsp;64-bit Windows). For instance, spatial data libraries like <code>GeoPandas</code> and <code>Folium</code> rely on <code>GDAL</code> system libraries, which differ per OS<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</li>
 </ul>
-<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;We’ll later explain how distributing <em>packages</em> as precompiled <em>wheels</em> addresses this issue.</p></div></div><p>The first problem can be handled fairly easily by adopting a proper project structure (<a href="../chapters/projects-architecture.html">see previous chapter</a>) and including a well-maintained <code>requirements.txt</code> file. The other two typically require more advanced tools.</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;We’ll later explain how distributing <em>packages</em> as precompiled <em>wheels</em> addresses this issue.</p></div></div><p>The first problem can be handled fairly easily by adopting a proper project architecture (<a href="../chapters/architecture.html">see previous chapter</a>) and including a well-maintained <code>requirements.txt</code> file. The other two typically require more advanced tools.</p>
 <p>We’re now moving up the ladder of reproducibility by aiming to make the project portable — that is, runnable in a different environment from where it was developed. This requires new tools, each marking a new step toward reproducibility:</p>
 <ul>
 <li><a href="#virtualenv">Virtual environments</a>;</li>
@@ -627,7 +631,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 <p>From the user’s perspective, these implementations are fairly similar. The key conceptual difference is that <code>conda</code> acts as both a package manager (like <code>pip</code>) and a virtual environment manager (like <code>venv</code>).</p>
 <p>For a long time, <code>conda</code> was the go-to tool for data science, as it handled not only Python dependencies but also system-level dependencies (e.g., C libraries) used by many data science packages. However, in recent years, the widespread use of <a href="https://pythonwheels.com/">wheels</a>—precompiled packages tailored for each system—has made <code>pip</code> more viable again.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -636,7 +640,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-1" class="callout-1-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>Another major difference is how they resolve dependency conflicts.</p>
 <p>Multiple packages might require different versions of a shared dependency. <code>conda</code> uses an advanced (and slower) solver to resolve such conflicts optimally, while <code>pip</code> follows a simpler approach.</p>
@@ -645,7 +649,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 </div>
 <p><code>pip+venv</code> offers simplicity, while <code>conda</code> offers robustness. Depending on your project’s context, either can be appropriate. If your project runs in an isolated container, <code>venv</code> is usually sufficient since the container already provides isolation.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -654,7 +658,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>Some <i class="fa-brands fa-r-project" aria-label="r-project"></i> enthusiasts claim Python’s environment management is chaotic. That was true in the early 2010s, but not so much today.</p>
 <p>R’s tools, like <a href="https://rstudio.github.io/renv/articles/renv.html"><code>renv</code></a>, are great but have limitations—for example, <a href="https://rstudio.github.io/renv/articles/renv.html#caveats"><code>renv</code></a> doesn’t let you specify the R version.</p>
@@ -687,7 +691,7 @@ Expand the <em>slides</em> below or <a href="https://ensae-reproductibilite.gith
 <li><code>Miniconda</code>: a minimalist distribution that includes <code>conda</code>, <code>Python</code>, and a small set of useful technical packages;</li>
 <li><code>Anaconda</code>: a large distribution that includes <code>conda</code>, <code>Python</code>, other tools (<code>R</code>, <code>Spyder</code>, etc.), and many packages useful for data science (<code>SciPy</code>, <code>NumPy</code>, etc.).</li>
 </ul>
-<p><img src="../static/conda-eco.png" class="img-fluid"></p>
+<p><img src="../static/portability/conda-eco.png" class="img-fluid"></p>
 <p>In practice, the choice of distribution matters little, since we will use clean virtual environments to develop our projects.</p>
 </div>
 </div>
@@ -714,7 +718,7 @@ Example on a Linux system
 </summary>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../static/venv_local.png" class="img-fluid figure-img"></p>
+<p><img src="../static/portability/venv_local.png" class="img-fluid figure-img"></p>
 <figcaption>Example on a Linux system</figcaption>
 </figure>
 </div>
@@ -818,7 +822,7 @@ Example on a Linux system
 <h3 data-number="2.4.5" class="anchored" data-anchor-id="installing-a-package"><span class="header-section-number">2.4.5</span> Installing a package</h3>
 <p>Your environment can be extended, when needed, by installing a package via the command line. The procedure is very similar between <code>pip</code> (for <code>venv</code> environments) and <code>conda</code>.</p>
 <div class="callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -827,7 +831,7 @@ Example on a Linux system
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>It is technically possible to install packages using <code>pip</code> while working within a <code>conda</code> virtual environment<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>. This is fine for experimentation and speeds up development.</p>
 <p>However, in a production environment, it is a <a href="https://conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#using-pip-in-an-environment">practice to avoid</a>.</p>
@@ -1147,7 +1151,7 @@ View the generated <code>environment.yml</code> file
 <p>This technology guarantees strong reproducibility while remaining lightweight enough for easy distribution and deployment. With VMs, strong coupling between the OS and the app makes scaling harder. You need to spin up new servers matching your app’s needs (OS, configs). With containers, scaling is easier: just add Linux servers with the right tools and you’re good to go.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../static/docker-vm.png" class="img-fluid figure-img"></p>
+<p><img src="../static/portability/docker-vm.png" class="img-fluid figure-img"></p>
 <figcaption>Differences between containers (left) and VMs (right) (Source: <a href="https://www.docker.com/resources/what-container/">docker.com</a>)</figcaption>
 </figure>
 </div>
@@ -1161,7 +1165,7 @@ View the generated <code>environment.yml</code> file
 <h3 data-number="3.3.1" class="anchored" data-anchor-id="installation-sandbox-environments"><span class="header-section-number">3.3.1</span> Installation &amp; sandbox environments</h3>
 <p><code>Docker</code> <i class="fa-brands fa-docker" aria-label="docker"></i> can be installed on various operating systems. Installation instructions are in the <a href="https://docs.docker.com/get-docker/">official documentation</a>. You need admin rights on your computer to install it.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1170,7 +1174,7 @@ View the generated <code>environment.yml</code> file
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-4" class="callout-4-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>It’s also recommended to have free disk space, as some images (we’ll come back to that) can be large once decompressed and built. They may take up several GBs depending on the libraries included.</p>
 <p>Still, this is small compared to a full OS (15GB for Ubuntu or macOS, 20GB for Windows…). The smallest Linux distribution (<a href="https://hub.docker.com/_/alpine/tags">Alpine</a>) is only 3MB compressed and 5MB uncompressed.</p>
@@ -1184,7 +1188,7 @@ View the generated <code>environment.yml</code> file
 <h3 data-number="3.3.2" class="anchored" data-anchor-id="concepts"><span class="header-section-number">3.3.2</span> Concepts</h3>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="../static/docker-workflow.png" class="img-fluid figure-img"></p>
+<p><img src="../static/portability/docker-workflow.png" class="img-fluid figure-img"></p>
 <figcaption>Source: <a href="https://k21academy.com/docker-kubernetes/docker-and-kubernetes/">k21academy.com</a></figcaption>
 </figure>
 </div>
@@ -1198,7 +1202,7 @@ Running it creates an isolated environment called a <em>container</em> — a liv
 </ul>
 <div class="no-row-height column-margin column-container"><div id="fn5"><p><sup>5</sup>&nbsp;The terms “image” and “container” are often used interchangeably.<br>
 Technically, a container is the live version of an image.</p></div></div><div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1207,7 +1211,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>The most well-known image repository is <a href="https://hub.docker.com/"><code>DockerHub</code></a>. Anyone can publish a Docker image there, optionally linked to a GitHub or Gitlab project. While you can upload images manually, as we’ll see in the <a href="../chapters/deployment.html">deployment chapter</a>, it’s much better to use automated links between <code>DockerHub</code> and your <code>GitHub</code> repo.</p>
 </div>
@@ -1222,7 +1226,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 <section id="application-1" class="level2 page-columns page-full" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="application-1"><span class="header-section-number">4.1</span> Application</h2>
 <p>To demonstrate Docker in practice, we’ll walk through the steps to <em>Dockerize</em> a minimal web application built with the Python web framework <a href="https://flask.palletsprojects.com/en/2.1.x/"><code>Flask</code></a><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>.</p>
-<div class="no-row-height column-margin column-container"><div id="fn6"><p><sup>6</sup>&nbsp;<a href="https://flask.palletsprojects.com/en/2.1.x/"><code>Flask</code></a> is a lightweight framework for deploying Python-based web applications.</p></div></div><p>Our project structure is as follows:</p>
+<div class="no-row-height column-margin column-container"><div id="fn6"><p><sup>6</sup>&nbsp;<a href="https://flask.palletsprojects.com/en/2.1.x/"><code>Flask</code></a> is a lightweight framework for deploying Python-based web applications.</p></div></div><p>Our project architecture is as follows:</p>
 <pre data-code-line-numbers=""><code>├── myflaskapp
 │   ├── Dockerfile
 │   ├── hello-world.py
@@ -1309,7 +1313,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 </dd>
 </dl>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1318,7 +1322,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-6" class="callout-6-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>Ideally, you want the smallest base image possible to reduce final image size. For example, there’s no need to use an image with <i class="fa-brands fa-r-project" aria-label="r-project"></i> if your project only uses <i class="fa-brands fa-python" aria-label="python"></i>.</p>
 <p>Most languages provide lightweight base images with preinstalled and well-configured interpreters. In our case, we could have used <a href="https://hub.docker.com/layers/python/library/python/3.9-slim-buster/images/sha256-e07b35c0c81c21995a43cefd64730ac0e57a5164cc440b6a5c94c118cfacd0ca?context=explore"><code>python:3.9-slim-buster</code></a>.</p>
@@ -1329,7 +1333,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 <p>Trial and error. During the <a href="#build">build</a> phase, Docker attempts to construct the image from the <code>Dockerfile</code>—as if it’s starting from a clean Ubuntu 20.04 machine. If a system dependency is missing, the build will fail and show an error message in the console logs. With luck, the logs will explicitly name the missing library. More often, the messages are vague and require some web searching—StackOverflow is a frequent lifesaver.</p>
 <p>Before creating a Docker image, it’s helpful to go through an intermediate step: writing a shell script (<code>.sh</code>) to automate setup locally. This approach is outlined in the <a href="../chapters/application.html">running example</a>.</p>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1338,7 +1342,7 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse show">
 <div class="callout-body-container callout-body">
 <p>Your <code>Dockerfile</code> recipe might require files from your working folder. To ensure Docker sees them during the build, you need a <code>COPY</code> command. Think of it like cooking: if you want to use an ingredient, you need to take it out of the fridge (your local disk) and place it on the table (Docker build context).</p>
 </div>
@@ -1611,21 +1615,8 @@ Technically, a container is the live version of an image.</p></div></div><div cl
   letter-spacing: 0;
   text-shadow: 0 0 4px var(--term-phosphor-glow, transparent);
 }
-.toc-progress-time {
-  font-family: var(--bs-font-monospace);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--bs-secondary-color);
-  margin-top: 0.4rem;
-}
-.toc-progress-time::before {
-  content: "> ";
-  color: var(--term-phosphor, #33ff66);
-}
 @media print {
-  .toc-progress,
-  .toc-progress-time {
+  .toc-progress {
     display: none;
   }
 }
@@ -1633,7 +1624,6 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 <script>
 (function () {
   var CELLS = 28;
-  var WORDS_PER_MINUTE = 200;
 
   document.addEventListener("DOMContentLoaded", function () {
     var toc = document.querySelector("nav#TOC");
@@ -1646,11 +1636,8 @@ Technically, a container is the live version of an image.</p></div></div><div cl
 
     var isFr = (document.documentElement.lang || "").indexOf("fr") === 0;
     var labels = isFr
-      ? { aria: "Progression de la lecture", time: "DE LECTURE" }
-      : { aria: "Reading progress", time: "READ" };
-
-    var words = main.innerText.trim().split(/\s+/).length;
-    var minutes = Math.max(1, Math.round(words / WORDS_PER_MINUTE));
+      ? { aria: "Progression de la lecture" }
+      : { aria: "Reading progress" };
 
     var wrap = document.createElement("div");
     wrap.className = "toc-progress";
@@ -1672,13 +1659,8 @@ Technically, a container is the live version of an image.</p></div></div><div cl
     pct.className = "toc-progress-pct";
     pct.textContent = "00%";
 
-    var time = document.createElement("div");
-    time.className = "toc-progress-time";
-    time.textContent = minutes + " MIN " + labels.time;
-
     wrap.appendChild(bar);
     wrap.appendChild(pct);
-    wrap.appendChild(time);
     toc.appendChild(wrap);
 
     var lastCells = -1;
@@ -1713,107 +1695,6 @@ Technically, a container is the live version of an image.</p></div></div><div cl
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     update();
-  });
-})();
-</script>
-<!--
-  Automatic handling of image backgrounds (most course figures are diagrams on a white
-  or transparent background, which look out of place on the cream or dark page).
-
-  Each content image is downscaled on a canvas and classified:
-  - img-bg-light: light border (white or near-white background);
-  - img-bg-transparent: a significant part of the image is transparent.
-  Photos and screenshots (dark or busy borders) get no class and are left as they are.
-  The CSS below then adapts the display to the light or dark theme: in dark mode the
-  diagrams are inverted with their hues kept (white background becomes the page colour,
-  black lines and text become light, an orange box stays orange). Transparent diagrams
-  need it too: their black lines would be invisible on the dark page.
-
-  Opt-out: add the class no-auto-bg to the image or to one of its ancestors,
-  e.g. ![](/static/img.png){.no-auto-bg}.
-  Images from another domain are only analysed if their server allows CORS;
-  otherwise they are left unchanged.
--->
-<style>
-/* Light theme: the white of the image melts into the cream page */
-body.quarto-light main.content img.img-bg-light {
-  mix-blend-mode: multiply;
-}
-
-/* Dark theme: diagrams inverted with their hues kept; invert(.92) turns white into a
-   near-black that "lighten" then replaces with the page colour, so no box is left */
-body.quarto-dark main.content img:is(.img-bg-light, .img-bg-transparent) {
-  filter: invert(.92) hue-rotate(180deg);
-  mix-blend-mode: lighten;
-}
-</style>
-<script>
-(function () {
-  var SAMPLE_WIDTH = 64;       // analysis resolution
-  var MIN_SIZE = 48;           // ignore icons and badges
-  var LIGHT_EDGE = 0.6;        // share of light border pixels for a light background
-  var TRANSPARENT = 0.15;      // share of transparent pixels for a transparent image
-  var SKIP = ".no-auto-bg, .navbar, .quarto-listing, .card, .excalidraw-embed, .gallery-grid";
-
-  function analyse(source) {
-    var w = SAMPLE_WIDTH;
-    var h = Math.max(1, Math.round(w * source.naturalHeight / source.naturalWidth));
-    var canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    var ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(source, 0, 0, w, h);
-    var d = ctx.getImageData(0, 0, w, h).data; // throws on a cross-origin image without CORS
-
-    var n = w * h, edge = 0, edgeLight = 0, transparent = 0;
-    for (var y = 0; y < h; y++) {
-      for (var x = 0; x < w; x++) {
-        var i = (y * w + x) * 4;
-        var r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
-        var isTransparent = a < 16;
-        var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-        var isLight = !isTransparent && lum > 0.86 && Math.max(r, g, b) - Math.min(r, g, b) < 30;
-        if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) {
-          edge++;
-          if (isLight) edgeLight++;
-        }
-        if (isTransparent) transparent++;
-      }
-    }
-
-    var bg = transparent / n >= TRANSPARENT ? "transparent"
-           : edgeLight / edge >= LIGHT_EDGE ? "light"
-           : null;
-    return bg ? ["img-bg-" + bg] : [];
-  }
-
-  function apply(img, classes) {
-    classes.forEach(function (c) { img.classList.add(c); });
-  }
-
-  function handle(img) {
-    if (img.closest(SKIP)) return;
-    if (img.naturalWidth < MIN_SIZE || img.naturalHeight < MIN_SIZE) return;
-    var src = img.currentSrc || img.src;
-    var sameOrigin = new URL(src, location.href).origin === location.origin;
-    if (sameOrigin) {
-      try { apply(img, analyse(img)); } catch (e) { /* undecodable: leave as is */ }
-      return;
-    }
-    // Other domain: analyse a CORS copy, without touching the displayed image
-    var probe = new Image();
-    probe.crossOrigin = "anonymous";
-    probe.onload = function () {
-      try { apply(img, analyse(probe)); } catch (e) { /* no CORS: leave as is */ }
-    };
-    probe.src = src;
-  }
-
-  document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("main.content img").forEach(function (img) {
-      if (img.complete && img.naturalWidth) handle(img);
-      else img.addEventListener("load", function () { handle(img); }, { once: true });
-    });
   });
 })();
 </script>
