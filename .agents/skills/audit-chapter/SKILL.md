@@ -1,6 +1,6 @@
 ---
 name: audit-chapter
-description: Load this skill ONLY when the user explicitly asks for an audit of a course chapter (e.g. "audite le chapitre architecture", "fais un audit du chapitre git", or "/audit-chapter architecture"). Audit the French chapter and French slides for factual accuracy, current best practices, essential omissions, language, code examples and cross-references; re-check prior findings from an existing audit report or PLAN.md; run sync-chapter-slides; write audit-<chapter>.md. Do NOT load automatically after editing a chapter, and do NOT use it for FR/EN translation synchronization.
+description: Load this skill ONLY when the user explicitly asks for an audit of a course chapter (e.g. "audite le chapitre architecture", "fais un audit du chapitre git", or "/audit-chapter architecture"). Audit the French chapter and French slides for factual accuracy, current best practices, essential omissions, language, code examples and cross-references; re-check prior findings from an existing audit report or PLAN.md; write audit-<chapter>.md with findings grouped in per-severity subsections (### Bloquant / ### Majeur / ### Mineur) as PLAN.md-style tickbox bullet lists tracking fix progress. Do NOT load automatically after editing a chapter, and do NOT use it for FR/EN translation synchronization.
 ---
 
 # Audit d’un chapitre du cours
@@ -13,6 +13,7 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 - L’entrée obligatoire est le nom d’un chapitre. Accepter `architecture`, `architecture.qmd` ou `chapters/architecture.qmd`, puis normaliser le nom en retirant le répertoire et l’extension `.qmd`.
 - Si le nom est absent, ambigu ou ne correspond à aucun `chapters/<nom>.qmd`, demander une précision à l’utilisateur. Ne pas auditer tous les chapitres à la place.
 - Ne pas démarrer une passe de traduction et ne pas charger `sync-translations` : la synchronisation FR/EN fait l’objet d’une demande utilisateur séparée. Ne pas charger non plus `sync-opening-boxes` sans demande explicite.
+- Ne pas charger `sync-chapter-slides` automatiquement pendant l’audit : un audit débouche souvent sur d’importantes modifications du chapitre, après lesquelles la synchronisation chapitre/slides devra de toute façon être refaite. C’est l’utilisateur qui la lance séparément (`/sync-chapter-slides`), quand il le juge utile. Les écarts chapitre/slides repérés incidentellement pendant l’audit peuvent être signalés brièvement dans le rapport, sans lancer le skill.
 
 ## Périmètre strict : français uniquement
 
@@ -42,25 +43,19 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 - Ne reprendre aucun ancien point tel quel : actualiser la preuve, l’emplacement, la sévérité et la recommandation. Conserver la référence ou l’identifiant de l’ancien point pour la traçabilité, mais fonder le nouveau constat uniquement sur les vérifications de cet audit. Les nouveaux problèmes découverts pendant cette revue suivent le circuit normal des constats.
 - Classer chaque ancien point pertinent dans le rapport avec l’un des statuts suivants : **confirmé** (le problème est toujours présent), **résolu**, **partiellement résolu**, **obsolète** (le constat ou la recommandation n’est plus pertinent), **écarté par décision utilisateur** ou **non concluant** (préciser ce qui n’a pas pu être vérifié).
 
-### 3. Exécuter obligatoirement la synchronisation chapitre/slides
-
-- Appeler l’outil `skill` avec le nom exact `sync-chapter-slides` pour ce même chapitre, puis suivre les instructions chargées. Cet appel fait partie de chaque audit, même si les slides semblent déjà cohérentes.
-- Ne pas remplacer cet appel par une simple comparaison informelle. Intégrer les constats et les vérifications du skill dans une section « Synchronisation avec les slides » du rapport, avec les emplacements précis et les écarts éventuels.
-- Cette étape porte uniquement sur les slides françaises. Elle n’autorise aucune synchronisation avec les versions anglaises.
-
-### 4. Auditer le fond et l’actualité
+### 3. Auditer le fond et l’actualité
 
 - Vérifier l’exactitude des définitions, affirmations, commandes, exemples de configuration et affirmations sur les outils. Rechercher les dépréciations, changements de comportement, versions obsolètes, problèmes de sécurité et écarts avec les standards actuels.
 - Évaluer si les bonnes pratiques présentées sont celles de référence pour le concept enseigné, et si le chapitre donne au lecteur les connaissances indispensables pour les appliquer. Ne pas confondre actualisation et course à la nouveauté : une version épinglée peut être pertinente si le cours la justifie.
 - Repérer les contenus essentiels manquants : prérequis ou limites indispensables, mise en garde de sécurité, distinction entre concepts proches, ou étape nécessaire à la compréhension. Justifier chaque omission signalée sans demander un cours exhaustif.
 
-### 5. Auditer la langue et le style français
+### 4. Auditer la langue et le style français
 
 - Relever les fautes d’orthographe, de grammaire, de conjugaison et d’accord, ainsi que les problèmes de ponctuation, de clarté, de terminologie et de formulation.
 - Vérifier les règles de style du dépôt : paragraphes sur une seule ligne dans les sources `.qmd`, ligne vide avant les listes, `**gras**`, `_italique_`, incises en `---`, guillemets droits dans la prose, noms d’outils et chemins en backticks, liens vers les projets tiers lorsque c’est possible, et callouts dépliés par défaut.
 - Donner pour chaque correction une proposition concrète, sans réécrire tout le chapitre dans le rapport.
 
-### 6. Auditer les exemples de code
+### 5. Auditer les exemples de code
 
 - Inventorier les blocs de code, commandes, sorties, fichiers de configuration et snippets inclus. Vérifier leur cohérence interne : noms de fichiers et de fonctions, variables, chemins, versions, dépendances, ordre des commandes et sorties annoncées.
 - Vérifier leur cohérence avec les autres exemples du chapitre, les slides françaises et, lorsque le chapitre concerne l’application fil rouge, avec la correction correspondante dans `../application-correction-admin` et les étapes qui précèdent ou suivent.
@@ -68,7 +63,7 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 - Comparer les APIs et commandes à leur documentation actuelle lorsque c’est pertinent. Les chunks Quarto ne sont pas exécutés (`eval: false`) : un rendu réussi ne prouve donc pas que le code fonctionne. Ne jamais écrire « code testé » sans l’avoir réellement exécuté.
 - Privilégier la revue statique et des vérifications locales sûres. Ne pas exécuter de commande destructive, de déploiement ou de réinitialisation de dépôt pendant l’audit.
 
-### 7. Auditer les renvois et le rendu
+### 6. Auditer les renvois et le rendu
 
 - Vérifier que les identifiants et références de sections (`sec-...`, `@sec-...`), figures (`fig-...`) et tableaux (`tbl-...`) existent, sont uniques et pointent vers la bonne cible. Repérer les titres cités en dur ou les ancres manuelles qui devraient utiliser une référence Quarto.
 - Vérifier les liens vers les autres chapitres, les includes, les chemins de figures et de snippets, les shortcodes et les ancres de slides `#/...` par rapport aux titres des slides françaises.
@@ -77,16 +72,27 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 
 ## Rapport attendu
 
-Écrire le rapport en français à la racine du dépôt `website`, dans `audit-<nom_du_chapitre>.md`. Par exemple, `architecture` produit `audit-architecture.md`. Si le rapport existe déjà, le lire intégralement et réauditer ses points conformément à l’étape 2 avant de le remplacer ; ne pas créer de fichier de sauvegarde.
+Écrire le rapport en français à la racine du dépôt `website`, dans `audit-<nom_du_chapitre>.md`. Par exemple, `architecture` produit `audit-architecture.md`. Si le rapport existe déjà, le lire intégralement et réauditer ses points conformément à l’étape 2, puis **mettre à jour le rapport en place** en conservant l’historique des traitements (cases cochées et notes « Fait : … ») ; ne pas créer de fichier de sauvegarde. Le rapport est un **document de travail vivant**, sur le modèle de `PLAN.md` : chaque constat est une puce à case à cocher dans les sous-parties par sévérité, que l’on coche au fur et à mesure que les corrections sont appliquées, pour visualiser l’avancement du traitement.
 
 Le rapport doit contenir :
 
 1. Le nom du chapitre, la date, la révision auditée, le périmètre « français uniquement » et les fichiers effectivement examinés.
-2. Un résumé exécutif avec le nombre de constats par sévérité : **Bloquant** (information fausse ou dangereuse, exemple ou parcours inutilisable), **Majeur** (contenu obsolète, omission essentielle, code ou renvoi cassé) et **Mineur** (langue, style ou clarté).
-3. Une table des constats avec, pour chaque ligne : identifiant, sévérité, catégorie, emplacement précis (`fichier:ligne`, section ou slide), constat étayé par une courte citation ou une preuve, impact et recommandation concrète.
-4. Des sections distinctes pour : exactitude et actualité ; contenus essentiels manquants ; langue et style ; exemples de code ; renvois, figures et tableaux ; synchronisation avec les slides ; vérifications et rendu.
+2. Un résumé exécutif avec le nombre de constats par sévérité : **Bloquant** (information fausse ou dangereuse, exemple ou parcours inutilisable), **Majeur** (contenu obsolète, omission essentielle, code ou renvoi cassé) et **Mineur** (langue, style ou clarté) — et, lors des mises à jour, l’avancement global du traitement (cases cochées / total).
+3. Les constats regroupés en **sous-parties par sévérité** — `### Bloquant`, `### Majeur`, `### Mineur` — chacune contenant une **liste à puces à cases à cocher**, sur le modèle de `PLAN.md` (pas de tableau Markdown). Chaque puce est atomique et traitable indépendamment et contient, dans l’ordre : la case à cocher `- [ ]` (**pas entre backticks** : vraie case Markdown, cliquable dans l’aperçu), l’identifiant stable `BD-NN` en gras (réutilisé pour nommer le point dans les sections de détail, les réaudits et les demandes de traitement), l’emplacement (chapitre et numéros de ligne, `fichier:ligne`), puis la description du problème (étayée par une courte citation ou une preuve, avec sa conséquence si utile) et la **Solution** proposée. Pas de champ « catégorie ». Exemple de puce :
+
+    - [ ] **BD-01** — `chapters/big-data.qmd:22` : le div FR n’est jamais refermé et le bloc EN a été supprimé, ce qui produit une page EN vide au rendu. **Solution** : restaurer le bloc EN et refermer le div.
+
+Légende en tête de section : `- [ ]` à traiter · `- [x]` traité (note « Fait : … » ajoutée à la suite de la puce) · les arbitrages utilisateur sont notés dans le texte (ex. « écarté par décision utilisateur », case laissée décochée).
+4. Des sections distinctes pour : exactitude et actualité ; contenus essentiels manquants ; langue et style ; exemples de code ; renvois, figures et tableaux ; vérifications et rendu.
 5. Une section « Réaudit des constats précédents » indiquant les documents consultés — ou l’absence de document mentionnant le chapitre — et, pour chaque ancien point pertinent : sa source et son identifiant, les vérifications réellement effectuées, son statut actuel, les preuves et emplacements actuels. Ne pas recopier l’ancien constat à la place de cette nouvelle évaluation.
 6. Une section « Points vérifiés sans anomalie » et une section « Limites et points restant à vérifier », afin de ne pas présenter un contrôle non effectué comme validé.
 7. Une bibliographie des sources web consultées, avec URL, version éventuelle et date de consultation.
 
-Terminer la réponse à l’utilisateur par le chemin du rapport, un résumé des constats principaux, la synthèse du réaudit des constats précédents et le résultat de l’appel à `sync-chapter-slides`. Signaler tout contrôle bloqué ou non effectué. Ne pas affirmer avoir corrigé le chapitre ou validé visuellement le rendu : l’audit produit des recommandations, et l’utilisateur décide des corrections à appliquer.
+## Suivi de l’avancement (cases à cocher)
+
+- Le rapport sert à suivre visuellement l’avancement du traitement des constats, comme `PLAN.md` : l’utilisateur le relit, repère les points à traiter et annote ses décisions en commentaire.
+- Le traitement des points fait l’objet d’une **demande séparée** de l’utilisateur (l’audit lui-même reste en lecture seule). Quand l’utilisateur demande de traiter des points (par exemple « traite les BD-01, BD-02 et BD-07 »), l’agent applique les corrections puis **met à jour le rapport** : case de la puce cochée (`- [x]`), avec une note « Fait (date) : … » (ce qui a été fait, où, vérifications effectuées — rendu, etc., ajoutée à la suite de la puce) et « Reste : … » si le traitement est partiel.
+- Ne jamais cocher une case sans que la correction correspondante ait réellement été appliquée et vérifiée. Un point écarté par décision utilisateur garde `- [ ]`, avec la décision notée dans le texte.
+- Lors d’un réaudit (étape 2), mettre à jour les cases selon la nouvelle évaluation : un point **confirmé** reste `- [ ]`, un point **résolu** par une correction appliquée passe `- [x]` avec sa note de traitement, et le résumé exécutif est recalculé.
+
+Terminer la réponse à l’utilisateur par le chemin du rapport, un résumé des constats principaux et la synthèse du réaudit des constats précédents, en rappelant que les cases à cocher des listes par sévérité servent à suivre l’avancement du traitement. Signaler tout contrôle bloqué ou non effectué. Ne pas affirmer avoir corrigé le chapitre ou validé visuellement le rendu : l’audit produit des recommandations, et l’utilisateur décide des corrections à appliquer.
