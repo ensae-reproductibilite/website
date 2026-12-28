@@ -118,27 +118,31 @@ Une autre optimisation importante pour les traitements sur données volumineuses
 Le partitionnement n'est pas inhérent au format `Parquet` : un fichier `Parquet` ne "sait" pas qu'il appartient à un jeu partitionné. C'est une **convention de répertoires** --- dite de type `Hive`, du nom de l'outil de l'écosystème `Hadoop` qui l'a popularisée --- mise en œuvre par les **moteurs de traitement** (`Spark`, `DuckDB`, etc.), qui découpent le jeu de données en répertoires et savent n'en lire que les partitions pertinentes pour une requête donnée.
 ::::
 
-# _Frameworks_ de traitement
+# Traitements en mémoire
 
-Le format `Parquet` rend le stockage de données au format tabulaire beaucoup plus efficient. Mais pour pleinement bénéficier de cette structure de données, il est également nécessaire de s'intéresser à l'étape suivante : le traitement des données en mémoire.
+Le format `Parquet` rend le stockage de données au format tabulaire beaucoup plus efficient. Mais pour pleinement bénéficier de cette structure de données, il est également nécessaire de s'intéresser à l'étape suivante : le traitement des données en mémoire. Plusieurs outils complémentaires ont été développés ces dernières années pour rendre cette partie également plus efficiente.
 
-Deux outils majeurs ont émergé à cette fin au cours des dernières années. Le premier est [Apache Arrow](https://arrow.apache.org/), un format tabulaire de données en mémoire interopérable entre de nombreux langages (`Python`, `R`, `Java`, etc.). Le second est [`DuckDB`](https://duckdb.org/), un système de base de données portable et interopérable permettant de requêter des sources de données de nature très variée (@fig-duckdb-multisrc). Ces deux outils, bien que techniquement très différents en termes d'implémentation, présentent des avantages et des gains de performance semblables. D'abord, ils sont tous deux orientés-colonne et travaillent ainsi en synergie avec le format `Parquet`, dans la mesure où ils font persister les bénéfices de ce format de stockage dans la mémoire (@fig-arrow-memory).
+Le premier outil est [Apache Arrow](https://arrow.apache.org/), un **format tabulaire de données en mémoire**, **orienté-colonne** et **interopérable** entre de nombreux langages (`Python`, `R`, `Java`, etc.). En `Python`, ce format est manipulé via la librairie [`PyArrow`](https://arrow.apache.org/docs/python/), mais il est également de plus en plus utilisé comme _backend_ par défaut en [`pandas`](https://pandas.pydata.org/) avec des gains de performance significatifs, en particulier sur les opérations de lecture de fichiers et le traitement des chaînes de caractères.
 
 ![Représentation en mémoire des données au format `Arrow`. Avec ce format, le stockage en mémoire est également orienté-colonne. Cela permet d'une part de faire perdurer en mémoire les avantages du format `Parquet` pour le stockage, et d'autre part d'exploiter les avancées des processeurs récents en matière de vectorisation des opérations. Dans cet exemple, la représentation en colonne des données dans la mémoire permet à la requête de filtrage sur les données de la colonne `session_id` d'être beaucoup plus efficiente que dans un format en mémoire traditionnel. _Source_: [Documentation officielle du projet `Arrow`](https://arrow.apache.org/overview/)](/static/big-data/arrow-memory-white-bg.png){#fig-arrow-memory fig-align="center" height=400}
 
-Par ailleurs, les moteurs de traitement comme `DuckDB` ou [`Polars`](https://pola.rs/) --- alternative _lazy_ à [`pandas`](https://pandas.pydata.org/) en `Python`, bâtie sur le format `Arrow` --- augmentent considérablement les performances des requêtes sur les données grâce à l'utilisation de la _lazy evaluation_ ("évaluation paresseuse"). Là où les opérations sur des données sont généralement exécutées de manière linéaire par les langages de programmation --- par exemple, sélectionner des colonnes et/ou filtrer des lignes, puis calculer de nouvelles colonnes, puis effectuer des agrégations, etc. --- ces moteurs exécutent quant à eux ces opérations selon un plan d'exécution pré-calculé qui optimise de manière globale la chaîne de traitements. Dans ce paradigme, les calculs sont non seulement beaucoup plus performants, mais également beaucoup plus efficients dans la mesure où ils n'impliquent de récupérer que les données effectivement nécessaires pour les traitements demandés. Ces innovations permettent ainsi d'envisager des traitements basés sur des données dont le volume total dépasse la mémoire RAM effectivement disponible sur une machine.
-
-:::: {.callout-note}
-## Format de données et moteur de calcul
-
-`Arrow` est un **format de données** : il définit une représentation colonnaire des données en mémoire, interopérable entre langages, mais il n'exécute pas de requêtes par lui-même. La _lazy evaluation_ et le plan d'exécution optimisé sont le fait des **moteurs** qui exploitent ce format, comme [Pandas](https://pandas.pydata.org/) ou [`Polars`](https://pola.rs/) en `Python`.
-
-`DuckDB` mêle quant à lui les deux caractéristiques dans un unique _framework_ : c'est un système de base de données (SGBD) complet qui embarque à la fois sa propre représentation des données et son moteur de traitement (optimiseur, _lazy evaluation_, etc.), là où l'écosystème `Arrow` sépare le format en mémoire des moteurs qui l'exploitent. C'est pourquoi `DuckDB` est souvent présenté aux côtés d'`Arrow` alors que les deux ne jouent pas tout à fait le même rôle en pratique.
-::::
+Au-delà du format de stockage, de nouveaux **moteurs de calcul** exploitent également cette représentation colonnaire pour accélérer les traitements. [`DuckDB`](https://duckdb.org/) est un **système de base de données portable et interopérable** permettant de requêter des sources de données de nature très variée (@fig-duckdb-multisrc). [`Polars`](https://pola.rs/) est un **moteur de traitement _lazy_ en `Python` bâti sur le format `Arrow`**, qui offre une syntaxe proche de `pandas`. Bien que techniquement très différents en termes d'implémentation, ces deux moteurs présentent des avantages semblables : ils sont **orientés-colonne** et travaillent en **synergie avec le format `Parquet`**, en faisant persister les bénéfices de ce format de stockage dans la mémoire (@fig-arrow-memory). Surtout, ils s'appuient sur la **_lazy evaluation_** ("évaluation paresseuse") : là où les opérations sont généralement exécutées de manière linéaire par les langages de programmation --- sélectionner des colonnes, filtrer des lignes, calculer de nouvelles variables, agréger, etc. ---, ces moteurs construisent un **plan d'exécution pré-calculé** qui optimise globalement la chaîne de traitements. Les calculs sont ainsi non seulement beaucoup plus performants, mais également plus efficients, dans la mesure où seule la donnée effectivement nécessaire est récupérée. Ces innovations permettent d'envisager des traitements sur des données dont le volume total dépasse la mémoire RAM disponible sur une machine.
 
 ![Un avantage majeur de `DuckDB` est sa capacité à requêter de manière standardisée des sources de données très variées. `DuckDB` peut nativement requêter des fichiers de données (`Parquet`, `CSV`, `JSON`, etc.), qu'ils soient locaux ou stockés dans le _cloud_ (`S3`). Grâce à de nombreux connecteurs natifs sous forme d'extensions, `DuckDB` peut également requêter avec d'excellentes performances des bases de données transactionnelles plus classiques, comme `PostgreSQL` ou `MySQL`. _Source_: [`MotherDuck`](https://motherduck.com/blog/duckdb-enterprise-5-key-categories/)](/static/big-data/duckdb-multisrc.png){#fig-duckdb-multisrc fig-align="center" height=400}
 
-La meilleure manière de se convaincre de l'apport du format `Parquet` et des moteurs de traitement modernes consiste à les comparer concrètement, sur un même jeu de données, face à une approche plus classique. L'application guidée qui suit (@sec-application-guidée) propose une telle comparaison progressive : du `CSV` au `Parquet` partitionné, en passant par la _lazy evaluation_. L'[application fil rouge](/chapters/application.qmd) illustre par ailleurs ces mêmes concepts sur le projet fil rouge du cours, avec l'utilisation de `DuckDB`.
+:::: {.callout-note}
+## `DuckDB` ou `Polars` : lequel choisir ?
+
+Ces deux moteurs sont d'excellents choix pour traiter des données volumineuses sur une seule machine. Comme on le verra dans la @sec-application-guidee, ces deux moteurs affichent souvent des performances semblables dans les applications. Certaines spécificités propres peuvent néanmoins les rendre plus attirantes auprès de différents publics :
+
+- **`Polars`** est plus accessible aux utilisateurs de `pandas` : sa syntaxe de chaînage de méthodes (`.filter()`, `.group_by()`, `.agg()`) reste très proche de la philosophie de `pandas`, ce qui leur permet de **passer à l'échelle** sur des traitements existants sans changer radicalement leur syntaxe habituelle. C'est un choix pertinent pour prototyper puis industrialiser des chaînes de traitement en `Python`.
+
+- **`DuckDB`** est plus orienté **SQL** et s'adresse donc aux habitués de ce langage. Il offre souvent un **léger avantage en performances** d'après les différents benchmarks disponibles. Surtout, il est **plus interopérable** : le code `SQL` produit peut facilement être transposé à d'autres environnements (`R`, `Spark`, bases de données classiques), ce qui en fait un meilleur choix lorsque le code doit vivre au-delà de l'écosystème `Python`.
+
+Ce cours mettant en avant **l'interopérabilité comme facteur de maintenabilité** dans le temps d'un projet, notre préférence personnelle va à `DuckDB`, ce qui explique qu'il est plus mis en avant que `Polars` dans les applications du cours. `Polars` n'en reste pas moins une solution tout à fait pertinente pour traiter des données volumineuses en `Python`.
+::::
+
+La meilleure manière de se convaincre de l'apport du format `Parquet` et des moteurs de traitement modernes consiste à les comparer concrètement, sur un même jeu de données, face à une approche plus classique. L'application guidée qui suit (@sec-application-guidee) propose une telle comparaison progressive : du `CSV` au `Parquet` partitionné, en passant par la _lazy evaluation_. L'[application fil rouge](/chapters/application.qmd) illustre par ailleurs ces mêmes concepts sur le projet fil rouge du cours, avec l'utilisation de `DuckDB`.
 
 :::: {.callout-tip}
 ## En pratique : _single-node_ d'abord, distribué si nécessaire
@@ -149,7 +153,7 @@ Le passage à un framework distribué type `Spark` se justifie **lorsque la solu
 ::::
 
 
-# Mise en pratique {#sec-application-guidée}
+# Mise en pratique {#sec-application-guidee}
 
 Les concepts présentés dans ce chapitre (_stockage orienté colonne_, _lazy evaluation_, partitionnement, etc.) prennent tout leur sens lorsqu'ils sont confrontés à un cas concret. Le chapitre [application](/chapters/application.qmd) illustre ces concepts sur le projet "fil rouge" du cours, mais sans prendre le temps de comparer explicitement les performances des différents _frameworks_. Cette application guidée propose de suivre une démarche progressive de _benchmark_ sur un jeu de données réel : les **données détaillées et anonymisées du recensement de la population française** diffusées par l'Insee (environ 20 millions de lignes pour 80 colonnes). À chaque étape, le temps d'exécution et l'usage mémoire d'une même requête --- calculer une pyramide des âges par département --- sont comparés entre différentes approches, permettant de mesurer concrètement l'apport de chaque optimisation.
 
@@ -221,9 +225,9 @@ process_parquet - Temps : 5.13 sec | Mémoire pic : 3.4 GB
 
 Le passage du `CSV` au `Parquet` apporte un **gain de temps de lecture considérable**, le format `Parquet` étant compressé et optimisé pour la lecture. En revanche, **l'usage mémoire reste très élevé** dans les deux cas : `pandas` charge l'intégralité du fichier en mémoire sous forme de `DataFrame`, puis effectue le filtrage et l'agrégation. Seule une infime partie des données est finalement utilisée, mais l'ensemble a dû être chargé au préalable. Le gain du format `Parquet` est donc réel mais **partiel** : le _predicate pushdown_ (ne lire que les colonnes et les blocs de lignes pertinents) n'est pas exploité, puisque `pandas` matérialise tout le jeu de données en mémoire avant de filtrer.
 
-## Étape 2 : Exploiter la _lazy evaluation_ avec `PyArrow`, `DuckDB` et `Polars`
+## Étape 2 : Exploiter la _lazy evaluation_ avec `PyArrow`, `Polars` et `DuckDB`
 
-La limite de l'étape précédente vient du fait que `pandas` n'est pas un moteur _lazy_ : chaque opération est exécutée immédiatement et sur l'intégralité des données chargées. Les moteurs comme `PyArrow`, `DuckDB` et `Polars` fonctionnent différemment : ils **construisent un plan d'exécution optimisé** avant de lire les données, ce qui leur permet de ne charger que le strict nécessaire du jeu de données.
+La limite de l'étape précédente vient du fait que `pandas` n'est pas un moteur _lazy_ : chaque opération est exécutée immédiatement et sur l'intégralité des données chargées. Les moteurs comme `PyArrow`, `Polars` et `DuckDB` fonctionnent différemment : ils **construisent un plan d'exécution optimisé** avant de lire les données, ce qui leur permet de ne charger que le strict nécessaire du jeu de données.
 
 Avec `PyArrow`, la lecture passe par l'API `pyarrow.dataset` qui expose un objet _dataset lazy_ ; la matérialisation n'intervient qu'au moment de l'appel à `to_pandas()`, et le filtrage peut être poussé directement dans cette étape :
 
@@ -346,7 +350,7 @@ summarize_filter_parquet_polars - Temps : 1.23 sec | Mémoire pic : 410 MB
 
 Contrairement au filtrage sur les colonnes (qui bénéficie pleinement du stockage orienté colonne), **le filtrage sur les lignes n'apporte pas de gain significatif** --- il peut même légèrement dégrader les performances. La raison est structurelle : dans un fichier `Parquet` non partitionné, les données sont organisées en **groupes de lignes** (_row groups_) qui contiennent toutes les valeurs de toutes les colonnes pour un bloc de lignes donné. Filtrer sur `DEPT` impose de parcourir ces groupes de lignes et de vérifier les statistiques de chaque bloc, sans pouvoir en sauter autant qu'avec un filtre sur les colonnes. Pour bénéficier pleinement d'un filtrage sur les lignes, il faut que les données soient **physiquement organisées** selon cette variable : c'est le rôle du **partitionnement**.
 
-## Étape 4 : Le `Parquet` partitionné
+## Étape 4 : partitionnement du fichier `Parquet`
 
 Le partitionnement consiste à répartir le jeu de données en plusieurs fichiers selon les valeurs d'une ou plusieurs colonnes. Ici, le fichier complet est ré-écrit en partitionnant par région (`REGION`) et département (`DEPT`) :
 
@@ -418,7 +422,7 @@ summarize_filter_parquet_complete_duckdb - Temps : 11.36 sec | Mémoire pic : 3.
 summarize_filter_parquet_partitioned_duckdb - Temps : 0.78 sec | Mémoire pic : 287 MB
 ```
 
-Le gain est cette fois **considérable sur les deux dimensions** : au lieu de parcourir les 20 millions de lignes du fichier complet, le moteur ne lit que les quelques fichiers correspondant aux départements filtrés. Lorsqu'une requête filtre sur `DEPT`, le moteur **ignore entièrement les répertoires non pertinents** (_partition pruning_) sans même ouvrir les fichiers qu'ils contiennent. Le partitionnement transforme un filtrage sur les lignes --- structurellement coûteux sur un fichier monolithique --- en une simple sélection de répertoires. `DuckDB` et `Polars` exploitent tous deux nativement la convention `Hive` via l'option `hive_partitioning`.
+Le gain est cette fois **considérable sur les deux dimensions** : au lieu de parcourir les 20 millions de lignes du fichier complet, le moteur ne lit que les quelques fichiers correspondant aux départements filtrés. Lorsqu'une requête filtre sur `DEPT`, le moteur **ignore entièrement les répertoires non pertinents** (_partition pruning_) sans même ouvrir les fichiers qu'ils contiennent. Le partitionnement transforme un filtrage sur les lignes --- structurellement coûteux sur un fichier monolithique --- en une simple sélection de répertoires. `DuckDB` exploite nativement la convention `Hive` via l'option `hive_partitioning`.
 
 ::: {.callout-note}
 ## Bien choisir ses clés de partitionnement
