@@ -61,8 +61,6 @@ Objectif : mettre à jour le contenu du cours pour atteindre l'état de l'art ac
 - Erreurs corrigées : filtres DuckDB cohérents avec les données utilisées, téléchargement par URL publique complète, partitionnement présenté comme une convention de répertoires et non une propriété native de Parquet.
 - Forme alignée sur les conventions du dépôt ; nouveaux skills (audit de chapitre, synchronisation chapitre/slides, arborescences `filetree`).
 
----
-
 ## PR `portability` — à faire (structurante, avant les autres chapitres techniques)
 
 - [ ] **[P0]** Réécrire le chapitre autour de `pyproject.toml` + `uv` : il n'enseigne encore que venv, conda et `pip freeze`, en contradiction avec les slides et le fil rouge.
