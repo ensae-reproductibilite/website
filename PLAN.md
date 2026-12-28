@@ -166,19 +166,6 @@ Fichiers : `chapters/architecture.qmd`, `chapters/en/architecture.qmd` (existe, 
 
 ---
 
-## PR `agentic-coding` : nouveau chapitre « Bonnes pratiques et codage agentique » (à construire)
-
-Chapitre annoncé dans les slides (`slides/sections/introduction.qmd`, slide « Contenu du cours » : « Bonnes pratiques et [**codage agentique**]{.blue2} (nouveauté 2026-2027 :sparkle:) ») mais pas encore écrit. S'insère dans la partie « bonnes pratiques de développement », après `git`, `code-quality` et `projects-architecture` dont il réutilise les notions.
-
-Fichiers : `chapters/agentic-coding.qmd` (à créer, **nom à trancher**), `slides/sections/agentic-coding.qmd` (à créer), `_quarto-fr.yml` (navbar), `slides/index.qmd` (include), `chapters/introduction.qmd` (renvoi). Traduction EN reportée (règle commune).
-
-- [ ] **#129** **[P0]** Rédiger le chapitre FR à partir de la section « Les bonnes pratiques à l'heure de l'IA générative » de `chapters/introduction.qmd` et de la slide « Les bonnes pratiques à l'ère de l'IA » (qui contient déjà un encart « Utilisation de l'IA dans le cadre de ce cours »). Contenu possible : fichiers d'instructions (`AGENTS.md`) pour encoder les conventions en amont ; revue de code généré (relire le diff, petits commits atomiques, trailer `Co-authored-by`) ; tests comme spécification donnée à l'agent ; hygiène des secrets et `.gitignore` avant la première session ; limites (code non maîtrisé, hallucinations) et rôle d'interface renforcé du *data scientist*.
-- [ ] **#130** **[P1]** Créer les slides associées (`slides/sections/agentic-coding.qmd`), les inclure dans `slides/index.qmd`, ajouter le chapitre à la navbar de `_quarto-fr.yml`, et ajouter un renvoi depuis `chapters/introduction.qmd` (section IA générative) ainsi qu'un lien dans la slide « Contenu du cours » (comme les autres chapitres).
-- [ ] **#131** **[P1]** Articuler avec les items existants qui préparent le sujet : #32 (commits d'un agent, `AGENTS.md` — clôturé sans traitement dans la PR `git`, **à traiter ici**), #47 (ère de l'IA — PR `code-quality`), #105 (robustesse à l'IA du fil rouge), et avec la décision n° 1 (politique d'usage de l'IA dans l'évaluation : aligner l'encart de la slide d'intro et le chapitre `evaluation.qmd`).
-- [ ] **#132** **[P2]** Traduction EN reportée (règle commune) : chapitre, slides, navbar `_quarto-en.yml`.
-
----
-
 ## PR `big-data`
 
 Fichiers : `chapters/big-data.qmd`, `chapters/en/big-data.qmd` (existe, restes de français), `slides/sections/big-data.qmd` et `en/`.
@@ -212,6 +199,19 @@ Fichiers : `chapters/portability.qmd` (1191 lignes), `chapters/en/portability.qm
 - [ ] **#74** **[P2]** `:1169` `ADD` « globalement même rôle que COPY » : préférer `COPY`. `:1176` « seconde aide-mémoire pour les commandes Linux » : ce sont des commandes Docker.
 - [ ] **#75** **[P2]** Typos : `:29` « que qu'en l'état », `:154` et `:275` titres en double, `:639` `</details>` en trop, `:767` « on ve pas », `:895` « image image », `:1171` « conteuneur », `:83` « reproductiblité », `:140` « afficionados », `:1103` « l'occurence » ; slides `:44` « Constuire », `:53` et `:84` « intepréteur » / « interpéteur », `:95` « maj », `:92` double espace, `:110` espace final.
 - [ ] **#9.7** **[P2]** Texte alternatif : rédiger un alt-text descriptif pour chaque figure (`![description](...)` ou `fig-alt`) : `chapters/portability.qmd` et EN (1 chacun) ; slides `portability.qmd` (2).
+
+---
+
+## PR `agentic-coding` : nouveau chapitre « Bonnes pratiques et codage agentique » (à construire)
+
+Chapitre annoncé dans les slides (`slides/sections/introduction.qmd`, slide « Contenu du cours » : « Bonnes pratiques et [**codage agentique**]{.blue2} (nouveauté 2026-2027 :sparkle:) ») mais pas encore écrit. S'insère dans la partie « bonnes pratiques de développement », après `git`, `code-quality` et `projects-architecture` dont il réutilise les notions.
+
+Fichiers : `chapters/agentic-coding.qmd` (à créer, **nom à trancher**), `slides/sections/agentic-coding.qmd` (à créer), `_quarto-fr.yml` (navbar), `slides/index.qmd` (include), `chapters/introduction.qmd` (renvoi). Traduction EN reportée (règle commune).
+
+- [ ] **#129** **[P0]** Rédiger le chapitre FR à partir de la section « Les bonnes pratiques à l'heure de l'IA générative » de `chapters/introduction.qmd` et de la slide « Les bonnes pratiques à l'ère de l'IA » (qui contient déjà un encart « Utilisation de l'IA dans le cadre de ce cours »). Contenu possible : fichiers d'instructions (`AGENTS.md`) pour encoder les conventions en amont ; revue de code généré (relire le diff, petits commits atomiques, trailer `Co-authored-by`) ; tests comme spécification donnée à l'agent ; hygiène des secrets et `.gitignore` avant la première session ; limites (code non maîtrisé, hallucinations) et rôle d'interface renforcé du *data scientist*.
+- [ ] **#130** **[P1]** Créer les slides associées (`slides/sections/agentic-coding.qmd`), les inclure dans `slides/index.qmd`, ajouter le chapitre à la navbar de `_quarto-fr.yml`, et ajouter un renvoi depuis `chapters/introduction.qmd` (section IA générative) ainsi qu'un lien dans la slide « Contenu du cours » (comme les autres chapitres).
+- [ ] **#131** **[P1]** Articuler avec les items existants qui préparent le sujet : #32 (commits d'un agent, `AGENTS.md` — clôturé sans traitement dans la PR `git`, **à traiter ici**), #47 (ère de l'IA — PR `code-quality`), #105 (robustesse à l'IA du fil rouge), et avec la décision n° 1 (politique d'usage de l'IA dans l'évaluation : aligner l'encart de la slide d'intro et le chapitre `evaluation.qmd`).
+- [ ] **#132** **[P2]** Traduction EN reportée (règle commune) : chapitre, slides, navbar `_quarto-en.yml`.
 
 ---
 
@@ -256,6 +256,7 @@ Fichiers : `chapters/application.qmd`, `chapters/applications/_appli*.qmd` (36 f
 - [ ] **#93** **[P0]** `application.qmd:82` promet de « sauvegarder votre avancée dans un tag » mais `overwrite.sh` ne fait que `git stash -u`, `checkout -B main`, `reset --hard` : ajouter un tag de sauvegarde avant le reset, ou corriger le texte.
 - [ ] **#94** **[P1]** `_appli10.qmd:8-17` utilise `uv` (init, add, build) avant son introduction à l'appli 11 : encadré « admis », ou déplacer l'appli 10 après la 11. Viole la règle de la chaîne.
 - [ ] **#95** **[P2]** Noms de fichiers et ressources : `code/appli17_*.py` inclus par 18 et 19 (renommer), orphelins `code/appli25_*_part1.py` et `code/appli26_*.py`, ids DOM en double (`application.qmd:579` et `:628`, `pre-appli10`), deux boîtes `appli13` consécutives (`:705` et `:744`), `figures/argo_appli20a.png` et `pipeline_llm_appli27` (anciens numéros), tags distants obsolètes (`appli19a`, `19b`, `20a`, `20b`, `22`), aucun shortcode pour `appli29` ni les tags `*_llm`.
+- [ ] **#155** **[P1]** `_appli8.qmd:193-197` (constat BD-07 de `audit-big-data.md`) : le callout-tip « Exercices supplémentaires sur le format `Parquet` » renvoie vers « les exercices supplémentaires à la fin du [chapitre sur les données](/chapters/big-data.qmd)) » — la section « Applications » du chapitre `big-data` a été supprimée par le commit `549eb70`, le renvoi n'a donc plus de cible ; coquille associée `))` (double parenthèse, `:196`, occurrence unique dans tout le fil rouge, vérifié par grep). **À faire** : mettre à jour le callout (supprimer le renvoi, ou pointer vers une section existante du chapitre comme « Formats de données ») ; toute modification de l'étape se répercute dans `application-correction-admin` (accord préalable requis, cf. règles communes).
 
 ### Cohérence avec la correction (à vérifier contre `src/` et `gitops/`)
 - [ ] **#96** **[P1]** `_appli13.qmd:34,93` `COPY pyproject.toml` sans `uv.lock` : `COPY pyproject.toml uv.lock ./` + `uv sync --locked`, et en faire un point pédagogique. `:57` taille d'image `978MB` probablement périmée. `:118` « Par besoin de refaire » → « Pour éviter de refaire ».
