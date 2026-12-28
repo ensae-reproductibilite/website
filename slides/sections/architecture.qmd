@@ -1,0 +1,229 @@
+# :three: Architecture des projets {.smaller}
+
+## Enjeux {.smaller}
+
+- Favoriser la [**lisibilité**]{.orange} et la [**maintenabilité**]{.orange}
+
+- Séparer les [**couches**]{.orange} du projet (code, données, configuration, secrets) :
+    - [**Portabilité**]{.blue2} : changer d'environnement de calcul à moindre coût
+    - [**Sécurité**]{.blue2} : limiter les risques de fuite de données et de secrets via `Git`
+
+- Enjeux spécifiques à la data science
+    - [**Expérimentation**]{.blue2} et [**non-linéarité**]{.blue2} du travail d'analyse
+    - [**Reproductibilité**]{.blue2}
+
+## Principes généraux {.smaller}
+
+1. Reconnaître les [**limites**]{.blue2} des _notebooks_ et passer aux [**scripts**]{.blue2} pour l'[**industrialisation**]{.orange}
+2. Adopter une [**architecture modulaire**]{.blue2} : découpage du code en modules, puis [**séparation des couches**]{.orange} (code, données, configuration, secrets, tests)
+3. S'appuyer sur les [**standards communautaires**]{.orange} : architecture minimale, gestion des dépendances, _package_ `Python`
+4. [**(Auto-)documenter**]{.orange} son projet
+
+## :one: Phase d'exploration : _notebooks_ {.smaller}
+
+- [**Avantages**]{.orange}
+  - [**Interactivité**]{.blue2} : idéal pour l'expérimentation
+  - [**Communication**]{.blue2} : diffusion de résultats sous forme exécutable
+
+- [**Inconvénients**]{.orange}
+  - [**Reproductibilité**]{.blue2} généralement limitée
+  - Pas adaptés pour l'[**automatisation**]{.blue2}
+  - Mal gérés par le [**contrôle de version**]{.blue2}
+
+## :one: Phase d'industrialisation : scripts {.smaller}
+
+- Un projet [**change de régime**]{.orange} au cours de son cycle de vie
+    - Exploration : l'interactivité du _notebook_ est un [**avantage**]{.blue2}
+    - Industrialisation : la [**stabilité**]{.blue2} et l'[**automatisation**]{.blue2} deviennent prioritaires
+
+- Basculer vers des scripts `Python` [**autosuffisants**]{.blue2} et [**ordonnancés**]{.blue2} :
+    - un script `main.py` qui [**orchestre**]{.orange} la chaîne de traitement ;
+    - ou un _pipeline_ plus formel (ordonnancement, parallélisation).
+
+- Concrètement : exporter le _notebook_ en script (`VSCode`, `jupytext`), puis [**nettoyer**]{.blue2} le code obtenu
+
+. . .
+
+![Exemple de chaîne ordonnancée orchestrée par un `main.py`.](/static/architecture/pipeline_scripts.png){fig-align="center" width="80%" fig-alt="Diagramme horizontal : main.py orchestre get_data.py pour récupérer les données, preprocess.py pour le pré-traitement, train.py pour l'entraînement du modèle, puis predict.py pour produire des prédictions."}
+
+## :two: Industrialisation : structurer le code {.smaller}
+
+- [**Premier niveau**]{.orange} de modularité : structuration du [**code**]{.orange}
+
+- Des [**fonctions**]{.blue2} regroupées en [**modules**]{.blue2} (fichiers `.py` au périmètre thématique, dans `src/`)
+- Un script principal `main.py`, à la racine, [**orchestre**]{.blue2} les traitements
+    - il importe les fonctions des modules, sans contenir la logique métier ;
+    - le bloc `if __name__ == "__main__":` ne s'exécute que lorsque le fichier est lancé comme script.
+- Chaque module a une [**responsabilité unique**]{.blue2} : ajouter une étape = créer un module + l'appeler dans `main.py`, **sans toucher au reste du code**
+
+## :two: Industrialisation : séparer les couches {.smaller}
+
+- [**Deuxième niveau**]{.orange} de modularité : [**architecture du projet**]{.orange}
+- Chaque couche a son [**emplacement**]{.blue2} et son [**cycle de vie**]{.blue2} propres
+
+. . .
+
+![Projet bien organisé : séparation des responsabilités](/static/architecture/environment_clean.png){fig-align="center" width="85%" fig-alt="Schéma d'un projet bien organisé : les données, le code et la configuration, séparés, alimentent une machine exécutant le code, qui produit le livrable final"}
+
+. . .
+
+- [**Code**]{.blue2} : versionné avec `Git`, hébergé sur une [**forge logicielle**]{.orange} (source de vérité du projet)
+- [**Données**]{.blue2} : couche de [**stockage objet**]{.orange} dédiée (API `S3`), lue et écrite directement, sans passer par le stockage local
+
+## :two: Industrialisation : configuration, secrets et tests {.smaller}
+
+- [**Configuration**]{.orange} : paramètres non sensibles [**versionnés**]{.blue2} avec le code (`config.yaml`, `json`...)
+
+- [**Secrets**]{.orange} : **jamais** dans le code source partagé
+    - passés sous forme de [**variables d'environnement**]{.blue2} (fichier `.env` en développement local) ;
+    - `.env` **exclu du versionnage** (`.gitignore`), `.env.example` versionné comme _template_ ;
+    - en production : [**gestionnaire de secrets**]{.blue2} ou plateforme (Vault, `Secrets` Kubernetes).
+
+- [**Tests**]{.orange} : regroupés dans un dossier `tests/` à la [**racine**]{.blue2}, séparés du code source
+
+## :three: Adopter les standards communautaires {.smaller}
+
+- Partir d'une [**architecture standard**]{.orange} et [**minimale**]{.orange}, dans l'esprit de [`uv init`](https://docs.astral.sh/uv/guides/projects/)
+    - `pyproject.toml`, code source dans `src/nom_du_projet/`, `main.py` qui [**orchestre**]{.blue2} la chaîne de traitement
+    - Ajouts de base : `tests/`, `.env.example`
+    - Ajouts [**data science**]{.blue2} : `notebooks/`, `reports/`
+    - Pas de dossier `data/` : données sur un stockage [**S3**]{.blue2}, référencées dans la configuration
+
+- Des [**templates**]{.orange} plus complets existent : [Cookiecutter Data Science](https://cookiecutter-data-science.drivendata.org/)
+- Privilégier une base [**minimale**]{.blue2} et [**évolutive**]{.blue2}, plutôt qu'une architecture maximaliste dès le départ
+
+## :three: Gérer les dépendances internes : les imports {.smaller}
+
+- Dans une arborescence **à plat** (modules directement dans `src/`), les modules ne sont [**pas autonomes**]{.orange}
+    - `python src/preprocess.py` → `ModuleNotFoundError: No module named 'src'`
+    - import relatif `from .get_data import ...` → `ImportError: attempted relative import with no known parent package`
+
+- Bricoler `sys.path` à la main [**nuit à la reproductibilité**]{.orange} : chemins absolus écrits en dur, problème masqué plutôt que résolu
+
+- Solution : une structure de [**package**]{.blue2} `src/nom_du_projet/`, installée par `uv`
+    - imports [**absolus par nom de package**]{.orange} : `from nom_du_projet.get_data import ...`
+    - valables partout : `main.py`, scripts du _package_, dossier `tests/`
+
+## :three: Gérer les dépendances externes {.smaller}
+
+- Dépendances [**déclarées**]{.orange} dans `pyproject.toml`, jamais installées à la main
+    - `uv add pandas scikit-learn` : installe **et** déclare la dépendance
+
+- Le fichier `uv.lock` [**fige les versions exactes**]{.blue2} (y compris les dépendances transitives) et se [**versionne**]{.blue2} avec le code
+    - `uv sync` : recrée l'environnement à l'identique ;
+    - `uv run python main.py` : exécute dans l'environnement du projet ;
+    - `uv lock --upgrade` : met à jour les dépendances en respectant les contraintes.
+
+- Commandes `uv` et environnements virtuels détaillés en section [**Portabilité**](#portabilité)
+- Aller plus loin : `uv build` produit une _wheel_ redistribuable (`PyPI`, index interne) — **inutile** dans la plupart des cas en interne
+
+## :four: Documenter son projet {.smaller}
+
+- Favoriser l'[**auto-documentation**]{.orange} via des nommages pertinents
+
+## L'auto-documentation : illustration {.smaller}
+
+::: {.filetree}
+- report.ipynb
+- correlation.png
+- data.csv
+- data2.csv
+- fig1.png
+- figure 2 (copy).png
+- report.pdf
+- partial data.csv
+- script.py
+- `script_final.py`
+:::
+
+- Difficile de rentrer dans le projet...
+    - Tout au [**même niveau**]{.blue2}
+    - Titres [**non informatifs**]{.blue2}
+
+## L'auto-documentation : illustration {.smaller}
+
+::: {.filetree}
+- README.md {Documentation}
+- .gitignore {Configuration}
+- data {Données
+  - raw
+    - data.csv
+    - data2.csv
+  - interim
+    - partial data.csv }
+- notebooks {Notebooks
+  - report.ipynb }
+- src {Code
+  - script.py
+  - `script_final.py` }
+- reports {Productions
+  - report.pdf
+  - figures
+    - fig1.png
+    - figure 2 (copy).png
+    - figure10.png
+    - correlation.png }
+:::
+
+- Une architecture déjà plus lisible !
+    - Les titres restent [**non informatifs**]{.blue2}
+
+## L'auto-documentation : illustration {.smaller}
+
+::: {.filetree}
+- README.md {Documentation}
+- .gitignore {Configuration}
+- data {Données
+  - raw
+    - `dpe_logement_202103.csv`
+    - `dpe_logement_202003.csv`
+  - interim
+    - `dpe_logement_merged_preprocessed.csv` }
+- notebooks {Notebooks
+  - report.ipynb }
+- src {Code
+  - preprocessing.py
+  - generate_plots.py }
+- reports {Productions
+  - report.pdf
+  - figures
+    - `histogram_energy_diagnostic.png`
+    - `barplot_consumption_pcs.png`
+    - `correlation_matrix.png` }
+:::
+
+- Une architecture [**auto-documentée**]{.blue2}
+    - On comprend le projet sans même lire le code
+
+## :four: Documenter son projet : le `README.md` {.smaller}
+
+- Favoriser l'[**auto-documentation**]{.orange} via des nommages pertinents
+
+- Inclure un fichier `README.md` à la racine du projet, qui remplit [**quatre fonctions**]{.orange} :
+    - [**Présenter**]{.blue2} le projet : titre explicite, contexte, objectifs, données mobilisées, auteurs, licence ;
+    - [**Donner envie**]{.blue2} de le réutiliser : éléments visuels, liens vers les livrables ;
+    - [**Expliquer**]{.blue2} comment le faire fonctionner : installation (`git clone` + `uv sync`), configuration (`config.yaml`, `.env.example`), utilisation (`uv run python main.py`, `uv run pytest`) ;
+    - [**Préciser les modalités de contribution**]{.blue2} si le projet est _open source_ (_issues_, _pull requests_, fichier `CONTRIBUTING.md`).
+
+## :four: Outils de documentation {.smaller}
+
+- Le `README.md` suffit pour un projet modeste, mais montre vite ses [**limites**]{.orange} quand le projet grossit
+
+- Des outils standards publient la documentation sous forme de [**site web**]{.blue2} :
+    - [`Sphinx`](https://www.sphinx-doc.org/) (spécifique `Python`), [`Quarto`](https://quarto.org/) (agnostique au langage) ;
+    - sources en `Markdown` [**versionnées avec le code**]{.blue2}, site `HTML` régénéré et déployé par la chaîne d'intégration continue ;
+    - particulièrement utiles pour des [**tutoriels**]{.blue2} pas à pas (_vignettes_).
+
+- Rédaction assistée par **LLM** : utile pour un premier jet et pour [**maintenir la documentation à jour**]{.orange}, mais à [**relire et valider**]{.orange} --- une documentation périmée est [**pire qu'une absence de documentation**]{.orange}
+
+
+
+# Application {.smaller}
+
+## Bonnes pratiques de développement {.smaller}
+
+- Consignes sur le [site du cours](https://ensae-reproductibilite.github.io/website/chapters/application.html)
+    - Partie :zero: : initialisation de l'environnement et du projet
+    - Partie :one: : qualité du code
+    - Partie :two: : adoption d'une architecture modulaire
+    - Partie 2bis (_optionnel_) : tests unitaires et _packagisation_ du projet

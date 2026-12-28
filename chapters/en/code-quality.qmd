@@ -24,11 +24,11 @@ This chapter introduces the topic of code quality, the first level in the hierar
 
 [^1-en]: Guido Van Rossum is the creator of {{< fa brands python >}}, which makes him a voice worth listening to.
 
-When getting started with *data science*, it’s natural to think of code in a purely functional way: “I want to complete a given task—say, run a classification algorithm—so I’ll piece together some code, often found online, in a notebook until the task is done.” The project’s structure doesn’t matter much, as long as it loads the necessary data.
+When getting started with *data science*, it’s natural to think of code in a purely functional way: “I want to complete a given task—say, run a classification algorithm—so I’ll piece together some code, often found online, in a notebook until the task is done.” The project’s architecture doesn’t matter much, as long as it loads the necessary data.
 
 While this minimalist and flexible mindset works well during the learning phase, it’s essential to move past it as you progress—especially if you’re building professional or collaborative projects. Otherwise, you’ll likely end up **with code that’s hard to maintain or improve—and that will eventually be abandoned**.
 
-It’s important to choose, among many ways to solve a problem, a solution that can be understood by others who speak the same programming language. Code is read far more than it’s written—it’s primarily a **communication tool**. Moreover, maintaining code typically takes more effort than writing it in the first place. That’s why thinking ahead about code quality and project structure is critical to long-term maintainability.
+It’s important to choose, among many ways to solve a problem, a solution that can be understood by others who speak the same programming language. Code is read far more than it’s written—it’s primarily a **communication tool**. Moreover, maintaining code typically takes more effort than writing it in the first place. That’s why thinking ahead about code quality and project architecture is critical to long-term maintainability.
 
 To improve communication and reduce the pain of working with unclear code, developers have attempted—sometimes informally, sometimes through institutions—to define conventions. These depend on the language but are based on principles that apply universally to code-based projects.
 
@@ -41,9 +41,9 @@ The Python community has developed a set of widely accepted standards, called `P
 - **[`PEP8`](https://peps.python.org/pep-0008/)**, which defines code style conventions;
 - **[`PEP257`](https://peps.python.org/pep-0257/)**, which outlines conventions for documentation (_docstrings_).
 
-These conventions go beyond syntax. Several standards for project organization have also emerged, which we’ll explore in the [next chapter](/chapters/projects-architecture.html).
+These conventions go beyond syntax. Several standards for project organization have also emerged, which we’ll explore in the [next chapter](/chapters/architecture.html).
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 ## Comparison with {{< fa brands r-project >}}
 
 In the {{< fa brands r-project >}} ecosystem, formalization has been less structured. The language is more permissive than `Python` in some ways[^2-en]. Still, some style standards have emerged, including:
@@ -98,7 +98,7 @@ There are two main types of tools:
 2. **Formatters**: programs that automatically rewrite code to follow a specific _style guide_
    + They modify the code directly
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 ## Examples
 
 - Issues that a linter can catch:
@@ -131,7 +131,7 @@ pylint myscript.py   # for a single file
 pylint src           # for all files in the 'src' folder
 ````
 
-:::: {.callout-tip collapse="true"}
+:::: {.callout-tip collapse="false"}
 One of the nice features of `PyLint` is that it gives a score, which is quite informative. We’ll use this in the running project to track how each step improves code quality.
 
 You can also set up [_pre-commit hooks_](https://pylint.readthedocs.io/en/latest/user_guide/installation/pre-commit-integration.html) to block commits that don’t meet a minimum score.
@@ -143,7 +143,7 @@ A formatter rewrites code directly—like a spellchecker, but for style. It can 
 
 The most widely used formatter is [`Black`](https://black.readthedocs.io/en/stable/). More recently, [`Ruff`](https://github.com/astral-sh/ruff)—a hybrid linter/formatter—has gained popularity. It builds on `Black` while integrating diagnostics from other packages.
 
-:::: {.callout-note collapse="true"}
+:::: {.callout-note collapse="false"}
 If your project uses `Black`, you can add a badge to the `README` on GitHub:
 
 [![](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
@@ -205,13 +205,13 @@ You should use a [**function**]{.red2} whenever a piece of code is used more tha
 
 :::
 
-Regarding package installation, as we will see in the [Project Structure](/chapters/projects-architecture.html) and [Portability](/chapters/portability.qmd) sections, this should not be managed inside the script, but in a separate element related to the project's execution environment[^environnement-en]. Those sections also provide practical advice on handling API or database tokens, which **should never be written in the code**.
+Regarding package installation, as we will see in the [Project architecture](/chapters/architecture.html) and [Portability](/chapters/portability.qmd) sections, this should not be managed inside the script, but in a separate element related to the project's execution environment[^environnement-en]. Those sections also provide practical advice on handling API or database tokens, which **should never be written in the code**.
 
 [^environnement-en]: We will present the two main approaches in `Python`, their similarities and differences: virtual environments (managed by a `requirements.txt` file) and conda environments (managed by an `environment.yml` file).
 
 Overly long scripts are not a best practice. It is better to divide all scripts executing a production chain into _"monads"_, i.e., small coherent units. Functions are a key tool for this purpose (they help reduce redundancy and are a preferred tool for documenting code).
 
-::: {.callout-caution collapse="true"}
+::: {.callout-caution collapse="false"}
 ## Example: Prefer List Comprehensions
 
 In `Python`, it is recommended to prefer list comprehensions over indented `for` loops. The latter are generally less efficient and involve a larger number of code lines, whereas list comprehensions are much more concise:
@@ -281,7 +281,7 @@ Spaghetti code prevents determining who, what, and how something happens, making
 
 :::
 
-::: {.callout-tip collapse="true"}
+::: {.callout-tip collapse="false"}
 ## A Progressive Example
 
 💡 Suppose we have a dataset that uses `−99` to represent missing values. We want to replace all `−99` with `NA`.
@@ -357,7 +357,7 @@ df2[['a','b','e']] = df2[['a','b','e']].apply(fix_missing)
 
 Resources like the [Hitchhiker's Guide to Python](https://docs.python-guide.org/writing/style/) and [this blog post](https://towardsdatascience.com/the-zen-of-python-a-guide-to-pythons-design-principles-93f3f76d088a) illustrate these design principles well.
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## The Zen of Python
 
 Written by Tim Peters in 2004, this set of aphorisms embodies Python’s design philosophy:

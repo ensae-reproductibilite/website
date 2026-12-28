@@ -240,7 +240,7 @@ function checkpoint(args, kwargs)
 
         <div class="quarto-figure quarto-figure-center">
           <figure class="figure">
-            <p><img src="/static/checkpoint.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
+            <p><img src="/static/common/checkpoint.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:80.0%"></p>
           </figure>
         </div>
       </div>

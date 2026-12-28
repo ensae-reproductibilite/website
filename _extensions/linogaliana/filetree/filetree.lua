@@ -35,6 +35,8 @@
 --                  (par défaut, tout est déplié).
 --   label-width=L : largeur de la colonne des libellés de groupe (16em par
 --                   défaut), au-delà de laquelle ils passent à la ligne.
+--   static : arbre « en dur » — dossiers toujours dépliés, sans chevron ni
+--            interaction de repli (::: {.filetree static=true}).
 -- Un élément avec une sous-liste, ou dont le nom se termine par `/`, est un
 -- dossier.
 --
@@ -280,16 +282,23 @@ local function render_label(node, icon_svg, has_groups)
   return html
 end
 
-local function render(nodes, open_depth, has_groups)
+local function render(nodes, open_depth, has_groups, static)
   local out = {}
   for _, node in ipairs(nodes) do
     if node.is_dir or #node.children > 0 then
-      local open = (open_depth == nil or node.depth < open_depth) and " open" or ""
-      table.insert(out, "<li><details" .. open .. '><summary class="filetree-row">'
-        .. '<span class="filetree-chevron"></span>'
-        .. render_label(node, folder_icon(node.name), has_groups) .. "</summary>"
-        .. '<ul class="filetree-children">' .. render(node.children, open_depth, has_groups) .. "</ul>"
-        .. "</details></li>")
+      if static then
+        -- Arbre « en dur » : dossiers toujours dépliés, sans chevron ni repli
+        table.insert(out, '<li><div class="filetree-row"><span class="filetree-spacer"></span>'
+          .. render_label(node, folder_icon(node.name), has_groups) .. "</div>"
+          .. '<ul class="filetree-children">' .. render(node.children, open_depth, has_groups, static) .. "</ul></li>")
+      else
+        local open = (open_depth == nil or node.depth < open_depth) and " open" or ""
+        table.insert(out, "<li><details" .. open .. '><summary class="filetree-row">'
+          .. '<span class="filetree-chevron"></span>'
+          .. render_label(node, folder_icon(node.name), has_groups) .. "</summary>"
+          .. '<ul class="filetree-children">' .. render(node.children, open_depth, has_groups, static) .. "</ul>"
+          .. "</details></li>")
+      end
     else
       table.insert(out, '<li><div class="filetree-row"><span class="filetree-spacer"></span>'
         .. render_label(node, file_icon(node.name, node.parent), has_groups) .. "</div></li>")
@@ -318,13 +327,17 @@ function Div(el)
     stylesheets = { "filetree.css" },
   })
   local open_depth = tonumber(el.attributes["open-depth"])
+  local static = el.attributes["static"] ~= nil
   local nodes = parse(list, 0, nil)
   local has_groups = assign_groups(flatten(nodes, {}))
-  local attrs = has_groups and ' class="filetree filetree-has-groups"' or ' class="filetree"'
+  local classes = "filetree"
+  if has_groups then classes = classes .. " filetree-has-groups" end
+  if static then classes = classes .. " filetree-static" end
+  local attrs = ' class="' .. classes .. '"'
   local label_width = el.attributes["label-width"]
   if label_width then
     attrs = attrs .. ' style="--filetree-label-width: ' .. escape_html(label_width) .. '"'
   end
   return pandoc.RawBlock("html",
-    "<div" .. attrs .. '><ul class="filetree-root">' .. render(nodes, open_depth, has_groups) .. "</ul></div>")
+    "<div" .. attrs .. '><ul class="filetree-root">' .. render(nodes, open_depth, has_groups, static) .. "</ul></div>")
 end
