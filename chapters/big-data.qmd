@@ -24,6 +24,8 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 :::: {.content-visible when-profile="fr"}
 
+# Introduction
+
 Le phénomène du _big data_ est maintenant bien documenté : la génération et la collecte de données par une multitude de sources (capteurs IoT, interactions quotidiennes sur les réseaux sociaux, transactions en ligne, dispositifs mobiles, etc.) démultiplient les volumes de données disponibles pour l'analyse. Les raisons pouvant mener à s'intéresser à de telles données pour des projets de data science sont nombreuses : haute disponibilité, plus grande finesse des phénomènes observés, des bases de données pour l'entraînement de modèles de ML de plus en plus gourmands (comme les LLM), etc.
 
 On définit souvent le _big data_ comme étant la **situation où les données sont volumineuses au point qu'on ne soit plus en mesure de les traiter sur une unique machine**. Cette définition peut sembler réductrice mais présente néanmoins l'intérêt de souligner qu'une source de données peut, selon les époques et les environnements, faire appel à des compétences différentes. Le fait de passer à des données _big data_ n'est en effet pas seulement un changement de volume: on change souvent de nature d'infrastructure informatique et cela a des implications fortes sur les compétences à mettre en œuvre pour traiter des données et l'évolutivité des chaînes de production en question.
@@ -118,7 +120,8 @@ Une autre optimisation importante pour les traitements sur données volumineuses
 Le partitionnement n'est pas inhérent au format `Parquet` : un fichier `Parquet` ne "sait" pas qu'il appartient à un jeu partitionné. C'est une **convention de répertoires** --- dite de type `Hive`, du nom de l'outil de l'écosystème `Hadoop` qui l'a popularisée --- mise en œuvre par les **moteurs de traitement** (`Spark`, `DuckDB`, etc.), qui découpent le jeu de données en répertoires et savent n'en lire que les partitions pertinentes pour une requête donnée.
 ::::
 
-# Traitements en mémoire
+
+# Traitement en mémoire
 
 Le format `Parquet` rend le stockage de données au format tabulaire beaucoup plus efficient. Mais pour pleinement bénéficier de cette structure de données, il est également nécessaire de s'intéresser à l'étape suivante : le traitement des données en mémoire. Plusieurs outils complémentaires ont été développés ces dernières années pour rendre cette partie également plus efficiente.
 
@@ -126,7 +129,9 @@ Le premier outil est [Apache Arrow](https://arrow.apache.org/), un **format tabu
 
 ![Représentation en mémoire des données au format `Arrow`. Avec ce format, le stockage en mémoire est également orienté-colonne. Cela permet d'une part de faire perdurer en mémoire les avantages du format `Parquet` pour le stockage, et d'autre part d'exploiter les avancées des processeurs récents en matière de vectorisation des opérations. Dans cet exemple, la représentation en colonne des données dans la mémoire permet à la requête de filtrage sur les données de la colonne `session_id` d'être beaucoup plus efficiente que dans un format en mémoire traditionnel. _Source_: [Documentation officielle du projet `Arrow`](https://arrow.apache.org/overview/)](/static/big-data/arrow-memory-white-bg.png){#fig-arrow-memory fig-align="center" height=400}
 
-Au-delà du format de stockage, de nouveaux **moteurs de calcul** exploitent également cette représentation colonnaire pour accélérer les traitements. [`DuckDB`](https://duckdb.org/) est un **système de base de données portable et interopérable** permettant de requêter des sources de données de nature très variée (@fig-duckdb-multisrc). [`Polars`](https://pola.rs/) est un **moteur de traitement _lazy_ en `Python` bâti sur le format `Arrow`**, qui offre une syntaxe proche de `pandas`. Bien que techniquement très différents en termes d'implémentation, ces deux moteurs présentent des avantages semblables : ils sont **orientés-colonne** et travaillent en **synergie avec le format `Parquet`**, en faisant persister les bénéfices de ce format de stockage dans la mémoire (@fig-arrow-memory). Surtout, ils s'appuient sur la **_lazy evaluation_** ("évaluation paresseuse") : là où les opérations sont généralement exécutées de manière linéaire par les langages de programmation --- sélectionner des colonnes, filtrer des lignes, calculer de nouvelles variables, agréger, etc. ---, ces moteurs construisent un **plan d'exécution pré-calculé** qui optimise globalement la chaîne de traitements. Les calculs sont ainsi non seulement beaucoup plus performants, mais également plus efficients, dans la mesure où seule la donnée effectivement nécessaire est récupérée. Ces innovations permettent d'envisager des traitements sur des données dont le volume total dépasse la mémoire RAM disponible sur une machine.
+Au-delà du format de stockage, de nouveaux **moteurs de calcul** exploitent également cette représentation colonnaire pour accélérer les traitements. [`DuckDB`](https://duckdb.org/) est un **système de base de données portable et interopérable** permettant de requêter des sources de données de nature très variée (@fig-duckdb-multisrc). [`Polars`](https://pola.rs/) est un **moteur de traitement _lazy_ en `Python` bâti sur le format `Arrow`**, qui offre une syntaxe proche de `pandas`.
+
+Bien que techniquement très différents en termes d'implémentation, ces deux moteurs présentent des avantages semblables : ils sont **orientés-colonne** et travaillent en **synergie avec le format `Parquet`**, en faisant persister les bénéfices de ce format de stockage dans la mémoire (@fig-arrow-memory). Surtout, ils s'appuient sur la **_lazy evaluation_** ("évaluation paresseuse") : là où les opérations sont généralement exécutées de manière linéaire par les langages de programmation --- sélectionner des colonnes, filtrer des lignes, calculer de nouvelles variables, agréger, etc. ---, ces moteurs construisent un **plan d'exécution pré-calculé** qui optimise globalement la chaîne de traitements. Les calculs sont ainsi non seulement beaucoup plus performants, mais également plus efficients, dans la mesure où seule la donnée effectivement nécessaire est récupérée. Ces innovations permettent d'envisager des traitements sur des données dont le volume total dépasse la mémoire RAM disponible sur une machine.
 
 ![Un avantage majeur de `DuckDB` est sa capacité à requêter de manière standardisée des sources de données très variées. `DuckDB` peut nativement requêter des fichiers de données (`Parquet`, `CSV`, `JSON`, etc.), qu'ils soient locaux ou stockés dans le _cloud_ (`S3`). Grâce à de nombreux connecteurs natifs sous forme d'extensions, `DuckDB` peut également requêter avec d'excellentes performances des bases de données transactionnelles plus classiques, comme `PostgreSQL` ou `MySQL`. _Source_: [`MotherDuck`](https://motherduck.com/blog/duckdb-enterprise-5-key-categories/)](/static/big-data/duckdb-multisrc.png){#fig-duckdb-multisrc fig-align="center" height=400}
 
@@ -143,15 +148,6 @@ Ce cours mettant en avant **l'interopérabilité comme facteur de maintenabilit�
 ::::
 
 La meilleure manière de se convaincre de l'apport du format `Parquet` et des moteurs de traitement modernes consiste à les comparer concrètement, sur un même jeu de données, face à une approche plus classique. L'application guidée qui suit (@sec-application-guidee) propose une telle comparaison progressive : du `CSV` au `Parquet` partitionné, en passant par la _lazy evaluation_. L'[application fil rouge](/chapters/application.qmd) illustre par ailleurs ces mêmes concepts sur le projet fil rouge du cours, avec l'utilisation de `DuckDB`.
-
-:::: {.callout-tip}
-## En pratique : _single-node_ d'abord, distribué si nécessaire
-
-Lorsqu'on réfléchit à une architecture pertinente pour un projet _big data_, il est toujours préférable de commencer par tester **une solution _single-node_ (une seule machine)** (`DuckDB`, `Polars`…), beaucoup plus simples à maintenir : pas de cluster à administrer, pas de traitement distribué à déboguer. Ce type de solution **suffit pour beaucoup de charges de travail volumineuses** en pratique, car la frontière du _big data_ --- les traitements pouvant être réalisés sur un seul nœud de calcul --- ne cesse de reculer avec la montée en puissance des machines. Des moteurs comme `DuckDB` peuvent ainsi traiter des volumes se chiffrant en `To` qui nécessitaient auparavant des architectures distribuées complexes, notamment en débordant sur le stockage disque lorsque la RAM du nœud ne suffit pas.
-
-Le passage à un framework distribué type `Spark` se justifie **lorsque la solution _single-node_ montre ses limites** : des données **massives** qui ne tiennent plus sur une seule machine malgré les optimisations, ou des traitements qui exigent réellement la distribution des calculs sur plusieurs nœuds.
-::::
-
 
 # Mise en pratique {#sec-application-guidee}
 
@@ -429,6 +425,17 @@ Le gain est cette fois **considérable sur les deux dimensions** : au lieu de pa
 
 Le partitionnement n'est pertinent que si la clé choisie correspond aux **filtres fréquents** dans les requêtes. Partitionner selon une variable à très haute cardinalité (par exemple un identifiant unique) génère une multitude de petits fichiers, ce qui dégrade les performances plutôt que de les améliorer. Une règle pratique : le nombre de partitions doit rester **limité** (quelques dizaines à quelques centaines), et chaque partition doit contenir un volume de données suffisant pour justifier un fichier distinct.
 :::
+
+# Conclusion
+
+Lorsqu'on travaille sur un projet dont l'enjeu est la volumétrie des données, il est capital de **choisir des composants (architecture des données, formats, moteurs de calcul) qui favorisent le passage à l'échelle**. Plusieurs principes peuvent guider ces choix :
+
+- **Privilégier des architectures de données modulaires, qui implémentent en particulier un découplage entre stockage et calcul**. Les technologies _cloud_, et en particulier le **stockage objet**, incarnent ces principes de flexibilité et permettent de stocker des quantités considérables de données à un coût maîtrisé. Les ressources de stockage et de calcul peuvent ainsi évoluer indépendamment selon les besoins ;
+- **Privilégier le format `Parquet`** : **orienté-colonne et compressé**, il réduit considérablement les temps de lecture et l'empreinte mémoire par rapport aux formats traditionnels ;
+- **Privilégier des moteurs de calcul modernes comme `DuckDB`, `Polars` ou `PyArrow`**. Basés sur la _lazy evaluation_, ils construisent un plan d'exécution optimisé avant de lire les données, ne chargeant en mémoire que le strict nécessaire. Leurs mécanismes de _predicate pushdown_ et de **partitionnement** leur permettent par ailleurs de ne lire que les données pertinentes à une requête, les rendant particulièrement synergiques avec le format `Parquet` ;
+- **Privilégier un paradigme de calcul adapté à la volumétrie du projet**. Face à un projet avec des données volumineuses, il est généralement préférable de partir sur une solution **_single-node_** (`DuckDB` ou `Polars`), beaucoup plus simple à maintenir --- pas de cluster à administrer, pas de traitement distribué à déboguer. Ces outils suffisent pour beaucoup de charges de travail en pratique, car la frontière du _big data_ ne cesse de reculer avec la montée en puissance des machines. Le passage à un framework **distribué** type `Spark` ne se justifie que lorsque la solution _single-node_ montre ses limites : des données **massives** qui ne tiennent plus sur une seule machine malgré les optimisations, ou des traitements qui exigent réellement la distribution des calculs sur plusieurs nœuds.
+
+L'[application fil rouge](/chapters/application.qmd) illustre ces concepts sur le projet fil rouge du cours, en utilisant majoritairement `DuckDB` pour le traitement des données.
 
 ::::
 
