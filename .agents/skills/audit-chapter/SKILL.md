@@ -1,6 +1,6 @@
 ---
 name: audit-chapter
-description: Load this skill ONLY when the user explicitly asks for an audit of a course chapter (e.g. "audite le chapitre architecture", "fais un audit du chapitre git", or "/audit-chapter architecture"). Audit the French chapter and French slides for factual accuracy, current best practices, essential omissions, language, code examples and cross-references; re-check prior findings from an existing audit report or PLAN.md; write audit-<chapter>.md with findings grouped in per-severity subsections (### Bloquant / ### Majeur / ### Mineur) as PLAN.md-style tickbox bullet lists tracking fix progress. The report is deliberately minimal — straight to the point: ONLY prioritized improvement points as tickbox bullets (id, location, problem, solution); no executive summary, no bibliography, no 'verified without anomaly' or 'limits' sections; anything correct or without finding does not appear in the report. Do NOT load automatically after editing a chapter, and do NOT use it for FR/EN translation synchronization. About slides, the rule is asymmetric: flagging concepts present in the slides but absent from the chapter (slides→chapter gaps) IS in scope; auditing the inverse direction (recommending slides updates, chapter→slides gaps, asymmetries, divergent figures) is NOT — slides are updated only on explicit user request via the separate sync-chapter-slides pass.
+description: Load this skill ONLY when the user explicitly asks for an audit of a course chapter (e.g. "audite le chapitre architecture", "fais un audit du chapitre git", or "/audit-chapter architecture"). Audit the French chapter and French slides for factual accuracy, current best practices, essential omissions, language, code examples, cross-references and pedagogical continuity with previous chapters (duplications, contradictions, cross-references, promises made by earlier chapters, angle division of tools between chapters); re-check prior findings from an existing audit report or PLAN.md; write audit-<chapter>.md with findings grouped in per-severity subsections (### Bloquant / ### Majeur / ### Mineur) as PLAN.md-style tickbox bullet lists tracking fix progress. The report is deliberately minimal — straight to the point: ONLY prioritized improvement points as tickbox bullets (id, location, problem, solution); no executive summary, no bibliography, no 'verified without anomaly' or 'limits' sections; anything correct or without finding does not appear in the report. Do NOT load automatically after editing a chapter, and do NOT use it for FR/EN translation synchronization. About slides, the rule is asymmetric: flagging concepts present in the slides but absent from the chapter (slides→chapter gaps) IS in scope; auditing the inverse direction (recommending slides updates, chapter→slides gaps, asymmetries, divergent figures) is NOT — slides are updated only on explicit user request via the separate sync-chapter-slides pass.
 ---
 
 # Audit d’un chapitre du cours
@@ -45,19 +45,27 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 - Classer chaque ancien point pertinent dans le rapport avec l’un des statuts suivants : **confirmé** (le problème est toujours présent), **résolu**, **partiellement résolu**, **obsolète** (le constat ou la recommandation n’est plus pertinent), **écarté par décision utilisateur** ou **non concluant** (préciser ce qui n’a pas pu être vérifié).
 - **Allègement du rapport lors du réaudit** : ne conserver dans le rapport que les points qui demandent encore une action ou une validation de l’utilisateur ; **retirer les points résolus, obsolètes ou écartés** par décision utilisateur (leur historique reste dans git). Ne produire ni section ni tableau de réaudit.
 
-### 3. Auditer le fond et l’actualité
+### 3. Auditer la continuité pédagogique avec les chapitres précédents
+
+- Identifier les chapitres qui précèdent le chapitre audité (champ `order` du frontmatter) et lire leurs parties françaises pertinentes, ainsi que les renvois qu'ils font vers le chapitre audité.
+- Repérer les notions que les chapitres précédents enseignent déjà et que le chapitre audité **ré-enseigne** (duplication) ou **contredit** (incohérence entre chapitres, ex. un outil posé comme standard dans un chapitre et présenté comme une simple variante dans un autre) : la recommandation est alors de **faire référence au chapitre précédent** (lien vers le chapitre, `@sec-...` si pertinent) plutôt que de ré-enseigner la notion, et de signaler toute affirmation contradictoire.
+- Repérer les **promesses explicites** faites au chapitre audité par les chapitres précédents (« sera présenté/détaillé dans le chapitre X », liens vers ses ancres) et vérifier que le chapitre audité les tient ; signaler toute **dépendance croisée**, par exemple un renommage d'ancre qui casserait un lien entrant depuis un chapitre précédent et devra être coordonné avec lui.
+- Distinguer les **angles** sous lesquels un même outil est présenté : si un chapitre précédent traite déjà un outil sous un angle (ex. `uv` pour la gestion des dépendances dans `architecture.qmd`), le chapitre audité doit renvoyer vers ce chapitre pour cet angle et se consacrer à l'angle qui n'y est pas traité (ex. le mécanisme d'environnement virtuel dans `portability.qmd`) — vérifier que cette répartition est bien réalisée et que les renvois croisés existent.
+- Ces constats portent sur la chaîne des chapitres français entre eux ; ils ne donnent lieu à aucun constat FR ↔ EN ni chapitre → slides.
+
+### 4. Auditer le fond et l’actualité
 
 - Vérifier l’exactitude des définitions, affirmations, commandes, exemples de configuration et affirmations sur les outils. Rechercher les dépréciations, changements de comportement, versions obsolètes, problèmes de sécurité et écarts avec les standards actuels.
 - Évaluer si les bonnes pratiques présentées sont celles de référence pour le concept enseigné, et si le chapitre donne au lecteur les connaissances indispensables pour les appliquer. Ne pas confondre actualisation et course à la nouveauté : une version épinglée peut être pertinente si le cours la justifie.
 - Repérer les contenus essentiels manquants : prérequis ou limites indispensables, mise en garde de sécurité, distinction entre concepts proches, ou étape nécessaire à la compréhension. Justifier chaque omission signalée sans demander un cours exhaustif.
 
-### 4. Auditer la langue et le style français
+### 5. Auditer la langue et le style français
 
 - Relever les fautes d’orthographe, de grammaire, de conjugaison et d’accord, ainsi que les problèmes de ponctuation, de clarté, de terminologie et de formulation.
 - Vérifier les règles de style du dépôt : paragraphes sur une seule ligne dans les sources `.qmd`, ligne vide avant les listes, `**gras**`, `_italique_`, incises en `---`, guillemets droits dans la prose, noms d’outils et chemins en backticks, liens vers les projets tiers lorsque c’est possible, et callouts dépliés par défaut.
 - Donner pour chaque correction une proposition concrète, sans réécrire tout le chapitre dans le rapport.
 
-### 5. Auditer les exemples de code
+### 6. Auditer les exemples de code
 
 - Inventorier les blocs de code, commandes, sorties, fichiers de configuration et snippets inclus. Vérifier leur cohérence interne : noms de fichiers et de fonctions, variables, chemins, versions, dépendances, ordre des commandes et sorties annoncées.
 - Vérifier leur cohérence avec les autres exemples du chapitre et, lorsque le chapitre concerne l’application fil rouge, avec la correction correspondante dans `../application-correction-admin` et les étapes qui précèdent ou suivent. (Par rapport aux slides, sens **slides → chapitre** uniquement : signaler un exemple ou un concept des slides absent du chapitre ; ne jamais recommander de modifier les slides.)
@@ -65,7 +73,7 @@ Réaliser un audit en lecture seule d’un chapitre et de ses slides français, 
 - Comparer les APIs et commandes à leur documentation actuelle lorsque c’est pertinent. Les chunks Quarto ne sont pas exécutés (`eval: false`) : un rendu réussi ne prouve donc pas que le code fonctionne. Ne jamais écrire « code testé » sans l’avoir réellement exécuté.
 - Privilégier la revue statique et des vérifications locales sûres. Ne pas exécuter de commande destructive, de déploiement ou de réinitialisation de dépôt pendant l’audit.
 
-### 6. Auditer les renvois et le rendu
+### 7. Auditer les renvois et le rendu
 
 - Vérifier que les identifiants et références de sections (`sec-...`, `@sec-...`), figures (`fig-...`) et tableaux (`tbl-...`) existent, sont uniques et pointent vers la bonne cible. Repérer les titres cités en dur ou les ancres manuelles qui devraient utiliser une référence Quarto.
 - Vérifier les liens vers les autres chapitres, les includes, les chemins de figures et de snippets, les shortcodes et les ancres de slides `#/...` par rapport aux titres des slides françaises.

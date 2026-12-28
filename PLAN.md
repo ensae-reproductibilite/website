@@ -1,8 +1,8 @@
 # Plan d'amélioration du cours, par chapitre
 
-Objectif : mettre à jour le contenu du cours pour atteindre l'état de l'art actuel en vue de l'année scolaire 2026/2027. Le plan est organisé **par chapitre** : chaque section correspond à une PR de reprise du chapitre (contenu FR et slides FR associées). Légende : **[P0]** faux ou cassé, **[P1]** périmé ou incohérent, **[P2]** finition.
+Objectif : mettre à jour le contenu du cours pour atteindre l'état de l'art actuel en vue de l'année scolaire 2026/2027. Le plan est organisé **par chapitre** : chaque section correspond à une PR de reprise du chapitre (contenu FR et slides FR associées) ; les deux dernières sections sont des passes transversales (cohérence des slides FR, puis traduction EN). Légende : **[P0]** faux ou cassé, **[P1]** périmé ou incohérent, **[P2]** finition.
 
-**Règles communes** : la traduction EN est reportée à une passe globale une fois les mises à jour FR terminées (y compris les slides).
+**Règles communes** : la traduction EN est reportée à une passe globale une fois les mises à jour FR terminées (y compris les slides) — voir les PR `slides` et `traduction` en fin de plan.
 
 ---
 
@@ -44,7 +44,7 @@ Objectif : mettre à jour le contenu du cours pour atteindre l'état de l'art ac
 - Nouveau principe 4 « Tests et contrôles de validité » (chapitre et slides) : `pytest` et vérification de types (`ty`, `mypy`).
 - Cellules Python exécutables supprimées du rendu (plus de kernel Jupyter démarré inutilement), sorties capturées en statique ; conclusion de chapitre ajoutée.
 - Chaîne pédagogique clarifiée avec `projects-architecture` (principe des tests au ch. 4, structure du projet au ch. 5).
-- Reste : répercussion EN à la retraduction globale ; alignement `unittest` → `pytest` du fil rouge, suivi dans la PR `application`.
+- Reste : répercussion EN à la retraduction globale ; alignement `unittest` → `pytest` du fil rouge, suivi par un autre développeur (PR `application` retirée de ce plan).
 
 ## PR `projects-architecture` — faite (#68)
 
@@ -94,27 +94,27 @@ Le chapitre est une page « en construction » (bloc commenté en partie périm�
 - [ ] **[P1]** Couvrir les sujets absents : monitoring concret (Evidently, Prometheus, Grafana), options de serving, versionnement des données et des modèles, CI pour modèles, LLMOps, signature et sécurité des modèles (pickle).
 - [ ] **[P2]** Finitions : lien cassé dans les slides, typos, alt-texts.
 
-## PR `application` (fil rouge) — à faire
+## PR `parcours-evaluation` — à faire
 
-Chaque modification se reporte dans `application-correction-admin` (et inversement) ; jamais de tag créé, déplacé ou poussé sans accord. Probablement à découper en plusieurs PR par groupes d'étapes.
-
-- [ ] **[P0]** Rétablir la cohérence de la chaîne et des checkpoints : tag `appli11a` manquant, étape `venv` sans issue (à retirer ou à convertir en annexe qui se termine par `uv`), étape 25 dite optionnelle alors que les suivantes en dépendent, promesse de sauvegarde non tenue par `overwrite.sh`, fork vs création du dépôt GitOps à trancher.
-- [ ] **[P1]** Aligner les instructions sur la correction (`src/` et `gitops/`, à vérifier contre les dépôts frères) : `uv.lock` dans les copies Docker, versions de dépendances, CI sous Ruff plutôt que pylint.
-- [ ] **[P1]** Unifier les valeurs en dur et les placeholders (comptes DockerHub / GitHub / SSP Cloud écrits sous plusieurs conventions différentes).
-- [ ] **[P1]** Alléger la pédagogie : scinder les étapes trop grosses (8d, 18), renforcer la robustesse à l'IA (questions de compréhension, points de preuve aux checkpoints, variantes par élève).
-- [ ] **[P2]** Outillage et finitions : versions d'actions GitHub alignées, `git push --tags` qui pousse aussi les tags de checkpoints, versions de Python hétérogènes, renvoi cassé vers les exercices big-data supprimés, typos, alt-texts.
-
-## PR `parcours` — à faire (avec la décision « évaluation », avant `evaluation` et `galerie`)
+Fusion des anciennes PR `parcours` et `evaluation` (même chantier). Les PR `application` (fil rouge) et `galerie` sont reprises par un autre développeur et retirées de ce plan.
 
 - [ ] **[P0]** Redéfinir l'ensemble des parcours (nombre, contenu, objectifs) : 4 dans les slides, 3 dans `evaluation.qmd` et `galerie.qmd`, 4 dans `projets.yml`.
-- [ ] **[P1]** Aligner partout une fois la refonte faite (slides FR/EN, `introduction`, `evaluation`, `galerie`, script de galerie) et articuler avec les chapitres révisés (`uv`, Ruff, etc.).
-
-## PR `evaluation` — à faire
-
-- [ ] **[P0]** Lever les contradictions du chapitre (provenance des données du projet).
-- [ ] **[P1]** Aligner les attendus techniques sur les chapitres révisés (`pyproject.toml` + `uv`, Ruff).
+- [ ] **[P0]** Lever les contradictions du chapitre `evaluation` (provenance des données du projet).
 - [ ] **[P1]** Écrire la politique d'usage de l'IA et trancher la soutenance orale / la revue de code (décision structurante).
+- [ ] **[P1]** Aligner partout une fois la refonte faite (slides FR/EN, `introduction`, `evaluation`, `projets.yml`) et aligner les attendus techniques sur les chapitres révisés (`pyproject.toml` + `uv`, Ruff, etc.) ; pour `galerie.qmd` et le script de galerie, se coordonner avec le développeur qui les reprend (hors de ce plan).
 
-## PR `galerie` — à faire
+## PR `slides` — à faire (passe transverse, après les PR de chapitres)
 
-- [ ] **[P2]** Relire les liens de la galerie (non vérifiés par l'audit).
+Mettre en cohérence le contenu des slides FR avec le contenu mis à jour des chapitres du site (passe `sync-chapter-slides`, sens chapitre → slides, hors périmètre des audits de chapitre). Les mises à jour de slides déjà listées dans les PR de chapitres (ex. `portability`, `deployment`) restent dans ces PR ; cette passe couvre la cohérence d'ensemble restante.
+
+- [ ] **[P1]** Synchroniser chaque section de slides (`slides/sections/*.qmd`) avec son chapitre repris : notions ajoutées ou retirées, exemples et commandes, terminologie, figures ; traiter les « Reste » des PR déjà faites (ex. slide Évaluation d'`introduction`, en attente de la décision « évaluation »)
+- [ ] **[P1]** Vérifier l'assemblage du deck (`slides/index.qmd`) : ordre des sections, ancres `#/...` correspondant aux titres, shortcodes `{{< slides ... >}}` et liens plein écran des chapitres
+- [ ] **[P2]** Finitions communes aux slides : style (ton impersonnel, incises `---`, outils en backticks), alt-texts des figures
+
+## PR `traduction` — à faire (passe finale EN, après la PR `slides`)
+
+Passe globale de traduction EN prévue par les « Règles communes », à lancer une fois les mises à jour FR terminées (chapitres et slides FR alignés) — passe `sync-translations`.
+
+- [ ] **[P1]** Synchroniser les versions EN des chapitres à partir des versions FR finales : `chapters/en/*.qmd`, blocs `when-profile="en"`, champs `title-en` / `description-en` du frontmatter
+- [ ] **[P1]** Traduire les slides EN (`slides/sections/en/*.qmd`, `slides/index-en.qmd`) à partir des slides FR alignées (PR `slides`)
+- [ ] **[P2]** Vérifications finales : rendu des deux profils `fr` et `en`, liens et ancres croisés FR/EN, identifiants en double (avertissements « Duplicate identifier » au rendu)
