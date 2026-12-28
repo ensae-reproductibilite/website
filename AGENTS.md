@@ -59,6 +59,23 @@ Rules across these repositories:
 - **Dashes**: In `.qmd` source, always write incises as `---` (three ASCII hyphens), never Unicode dashes (`—`, `–`): Pandoc's smart punctuation renders `---` as an em dash (`—`) in the HTML output, and three hyphens are easier to type on any keyboard. Two hyphens (`--`) render as an en dash (`–`) and must not be used for incises.
 - **Quotes**: In `.qmd` prose, use straight double quotes `"`, never French guillemets `« »`: easier to type. Smart punctuation renders them as typographic quotes (“ ”) in the HTML output. Inside Quarto attribute values (e.g. `fig-alt="..."`), escape inner double quotes as `\"` so the attribute stays valid.
 - **Terminal prompts**: In code blocks showing commands typed in a terminal, prefix every command line with `$ ` (e.g. `$ uv sync`). Do **not** add `$` when the block shows file contents (`.env`, `pyproject.toml`...), command output, or code (Python console, notebook cells).
+- **No complex operations in `return` statements**: In code examples (Python, etc.), assign the result of chained or multi-step operations to a named variable on a separate line, then return that variable. Do **not** embed long operation chains (method chaining, multi-line expressions) directly inside a `return (...)` statement. This improves readability, makes debugging easier (intermediate values can be inspected), and keeps `return` statements trivial. For example, prefer:
+  ```python
+  result = (
+      df.loc[df["DEPT"] == "36"]
+      .groupby(["AGED", "DEPT"])["IPONDI"]
+      .sum().reset_index()
+  )
+  return result
+  ```
+  over:
+  ```python
+  return (
+      df.loc[df["DEPT"] == "36"]
+      .groupby(["AGED", "DEPT"])["IPONDI"]
+      .sum().reset_index()
+  )
+  ```
 - **English technical terms in French content**: Do not systematically translate well-established English technical terms into French. When the English term is more precise or more commonly used, keep it as is and italicize it (e.g. `_notebook_`, `_pipeline_`).
 - **Language, framework, tool, package and library names**: Put them in backticks (e.g. `Python`, `Git`, `pytest`), including format, protocol and platform names (`JSON`, `HTML`, `Kubernetes`, `SSP Cloud`) and file/directory paths (`src/preprocess.py`, `data/raw/dvf.csv`). In `filetree` blocks, backtick every file/directory entry consistently (and file names mentioned in comments). Generic acronyms used as common nouns (`API`, `URL`, `URI`) stay in plain text, and attribute values (`fig-alt=...`) are plain text too. For third-party packages or libraries, link the name to its official website or source repository whenever possible (e.g. [`pytest`](https://docs.pytest.org/)).
 - **Paths in command output**: Output blocks may show SSP Cloud paths (e.g. `rootdir: /home/onyxia/work/mon-projet` in `pytest` output). This is expected --- the course recommends the SSP Cloud --- so keep them as is; do not replace them with generic paths.
