@@ -285,6 +285,7 @@ L'architecture de notre projet est la suivante.
 ::: {.filetree}
 - `myflaskapp`
   - `Dockerfile` # Recette de construction de l'image
+  - `.dockerignore` # Fichiers exclus du contexte de build
   - `hello-world.py` # Code de l'application
   - `pyproject.toml` # Déclaration des dépendances
   - `uv.lock` # Versions exactes figées
@@ -334,7 +335,7 @@ FROM astral/uv:python3.14-trixie-slim #<1>
 WORKDIR /app #<2>
 
 COPY pyproject.toml uv.lock ./ #<3>
-RUN uv sync --frozen --no-dev #<3>
+RUN uv sync #<3>
 
 COPY hello-world.py ./ #<4>
 
@@ -345,7 +346,7 @@ CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"] #<7>
 ```
 1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image [`astral/uv:python3.14-trixie-slim`](https://hub.docker.com/r/astral/uv), publiée par Astral, l'éditeur d'`uv` : elle embarque `uv` et un interpréteur `Python` 3.14 sur une base `Debian` allégée (`trixie-slim`). Le conteneur héritera de l'espace utilisateur de cette image (bibliothèques, outils), mais pas de son noyau, qui reste celui de la machine hôte (voir @nte-os-conteneur-hote). Le choix de cette image plutôt que d'une image `python` nue est expliqué dans @nte-image-uv {{< fa brands linux >}} ;
 2. `WORKDIR` : spécifie le répertoire de travail de l'image. Ainsi, toutes les commandes suivantes seront exécutées depuis ce répertoire. C'est l'équivalent `Docker` de la commande `cd` (voir [Linux 101](/chapters/linux101.qmd)) ;
-3. `COPY` puis `RUN` : on copie d'abord les fichiers qui déclarent les dépendances (`pyproject.toml` et `uv.lock`), puis on recrée l'environnement virtuel du projet avec `uv sync` --- exactement la commande utilisée sur une machine de développement (voir @sec-virtualenv). L'option `--frozen` exploite le `uv.lock` tel quel, sans le recalculer, et `--no-dev` exclut les dépendances de développement, inutiles pour faire tourner l'application. Placer cette étape avant la copie du code permet à `Docker` de réutiliser le cache lorsque seul le code change (voir @sec-build) ;
+3. `COPY` puis `RUN` : on copie d'abord les fichiers qui déclarent les dépendances (`pyproject.toml` et `uv.lock`), puis on recrée l'environnement virtuel du projet avec `uv sync` (voir @sec-virtualenv). Placer cette étape avant la copie du code permet à `Docker` de réutiliser le cache lorsque seul le code change (voir @sec-build) ;
 4. `COPY` : copie un fichier local sur l'image `Docker`. Par défaut, une image ne contient aucun fichier du projet : il faut explicitement indiquer à `Docker` les fichiers nécessaires à la construction et à l'exécution. On copie le code après les dépendances, car c'est la partie qui change le plus souvent (voir @sec-build) ;
 5. `ENV` : crée une variable d'environnement qui sera accessible à l'application dans le conteneur. Ici, on définit une variable d'environnement attendue par `Flask`, qui spécifie le nom du script permettant de lancer l'application ;
 6. `EXPOSE` : informe `Docker` que le conteneur "écoute" sur le port 5000, qui est le port par défaut utilisé par le serveur web de `Flask`. Ceci est lié à la nature du fonctionnement de `Flask` qui lance un _localhost_ sur un port donné, en l'occurrence le port 5000 ;
@@ -384,7 +385,20 @@ Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la c
 - le ***build context***. Il faut indiquer à `Docker` le chemin de notre projet, qui doit contenir le `Dockerfile`. En pratique, il est plus simple de se mettre dans le dossier du projet via la commande `cd`, puis de passer `.` comme *build context* pour indiquer à `Docker` de *build* "d'ici" ;
 - le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite exporter (@sec-exp-docker) ou importer (@sec-imp-docker) une image `Docker` à partir d'un dépôt distant.
 
-[^windows]: Sous `Windows`, les lignes de commande disponibles par défaut (`cmd` ou `PowerShell`) sont peu pratiques. Il est recommandé d'utiliser `Git Bash` (une émulation minimaliste d'une ligne de commande `Linux`), qui permet de faire des opérations en ligne de commande.
+::: {.callout-note}
+## Alléger le contexte de _build_ avec `.dockerignore`
+
+Lors d'un `docker build`, l'intégralité du dossier passé comme *build context* est transmise au moteur `Docker`, y compris les fichiers inutiles à la construction de l'image. Or le `uv add flask` réalisé en local a pour effet de créer l'environnement virtuel (dossier `.venv/`) dans le projet, et un projet versionné avec `Git` contient un dossier `.git/` : ces dossiers, potentiellement volumineux, alourdiraient chaque _build_.
+
+Un fichier `.dockerignore`, placé à la racine du projet, permet de les exclure du contexte de _build_, sur le modèle du `.gitignore` :
+
+```{.bash filename=".dockerignore" no-prefix=true}
+.venv/
+.git/
+```
+
+Les fichiers exclus ne sont ni transmis au moteur `Docker` ni copiables par un `COPY` --- des données volumineuses peuvent être exclues de la même manière.
+:::
 
 Regardons ce qui se passe en pratique lorsque l'on essaie de construire notre image. Le tag de celle-ci est `myflaskapp`:
 
@@ -403,7 +417,7 @@ $ docker build -t myflaskapp .
 #2 DONE 0.0s
 
 #3 [internal] load .dockerignore
-#3 transferring context: 2B done
+#3 transferring context: 13B done
 #3 DONE 0.0s
 
 #4 [internal] load build context
@@ -419,7 +433,7 @@ $ docker build -t myflaskapp .
 #7 [3/5] COPY pyproject.toml uv.lock ./
 #7 DONE 0.0s
 
-#8 [4/5] RUN uv sync --frozen --no-dev
+#8 [4/5] RUN uv sync
 #8 0.483 Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
 #8 0.483 Creating virtual environment at: .venv
 #8 0.731 Prepared 7 packages in 245ms
@@ -486,7 +500,7 @@ $ docker build . -t myflaskapp
 #2 DONE 0.0s
 
 #3 [internal] load .dockerignore
-#3 transferring context: 2B done
+#3 transferring context: 13B done
 #3 DONE 0.0s
 
 #4 [1/5] FROM docker.io/astral/uv:python3.14-trixie-slim
@@ -502,7 +516,7 @@ $ docker build . -t myflaskapp
 #7 [3/5] COPY pyproject.toml uv.lock ./
 #7 CACHED
 
-#8 [4/5] RUN uv sync --frozen --no-dev
+#8 [4/5] RUN uv sync
 #8 CACHED
 
 #9 [5/5] COPY hello-world.py ./
@@ -645,7 +659,7 @@ RUN useradd --create-home appuser && chown appuser:appuser /app
 USER appuser
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-dev
+RUN uv sync
 
 COPY hello-world.py ./
 
