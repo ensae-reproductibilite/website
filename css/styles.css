@@ -58,25 +58,15 @@ a.nav-link:visited {
   margin-bottom: 4px;
 }
 
-pre code.bash {
-  position: relative;
-  padding-left: 1em; /* Adjust based on prompt width */
-}
-
-pre code.bash::before {
-  content: "$ ";
-  position: absolute;
-  left: 0;
-  color: #888; /* Adjust color as needed */
-}
+/* No automatic "$ " prompt here: the prompt is written manually in the
+   source, one "$ " per command line, in blocks marked filename="terminal"
+   (see AGENTS.md, "Terminal prompts"). An automatic prompt cannot distinguish
+   command lines from output lines or file contents, and only ever affected
+   the first line of a block. */
 
 body.quarto-dark .category {
   color: #9aa1ab;
   border-color: #2c2c2c;
-}
-
-body.quarto-dark pre code.bash::before {
-  color: #9aa1ab;
 }
 
 /* Terminal theme: palette per color scheme */
@@ -333,8 +323,14 @@ body:is(.quarto-light, .quarto-dark) main.content section.level3 > h3 {
   margin-bottom: .7rem;
 }
 
-/* Terminal theme: code blocks as terminal windows */
-body:is(.quarto-light, .quarto-dark) div.sourceCode:not(:has(> iframe)) {
+/* Terminal theme: the terminal window chrome (title bar with the three
+   window dots) is reserved for blocks that explicitly show commands typed
+   in a terminal, i.e. ```{.bash filename="terminal"}. Quarto renders those
+   as div.sourceCode[data-filename="terminal"]. Any other code block (file
+   contents, command output, bare snippets) keeps the theme's default look:
+   the terminal chrome would be misleading on something that is not a
+   terminal. */
+body:is(.quarto-light, .quarto-dark) div.sourceCode[data-filename="terminal"] {
   position: relative;
   border: 1px solid var(--term-border);
   border-radius: 8px;
@@ -344,15 +340,22 @@ body:is(.quarto-light, .quarto-dark) div.sourceCode:not(:has(> iframe)) {
   box-shadow: var(--term-window-shadow);
 }
 
-/* Title bar with the three window dots */
-body:is(.quarto-light, .quarto-dark) div.sourceCode:not(:has(> iframe))::before {
-  content: "";
+/* Title bar with the three window dots and the "terminal" label.
+   The "$ " prompt is not drawn here: it is written manually in the source,
+   one per command line (see AGENTS.md, "Terminal prompts"). */
+body:is(.quarto-light, .quarto-dark) div.sourceCode[data-filename="terminal"]::before {
+  content: "terminal";
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   height: 28px;
   box-sizing: border-box;
+  padding-left: 66px; /* room for the three dots */
+  font-family: "JetBrains Mono", "Fira Code", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .72rem;
+  line-height: 28px;
+  color: var(--term-dim);
   background-color: var(--term-bar);
   border-bottom: 1px solid var(--term-border);
   background-image:
@@ -364,7 +367,7 @@ body:is(.quarto-light, .quarto-dark) div.sourceCode:not(:has(> iframe))::before 
   background-position: 12px 8.5px, 30px 8.5px, 48px 8.5px;
 }
 
-body:is(.quarto-light, .quarto-dark) div.sourceCode pre.sourceCode {
+body:is(.quarto-light, .quarto-dark) div.sourceCode[data-filename="terminal"] pre.sourceCode {
   background-color: transparent;
   border: none;
   margin: 0;
@@ -375,15 +378,11 @@ body:is(.quarto-light, .quarto-dark) div.code-copy-outer-scaffold > .code-copy-b
   z-index: 3;
 }
 
-/* Code with a filename: Quarto already draws a header, so no second title bar */
-body:is(.quarto-light, .quarto-dark) .code-with-filename div.sourceCode {
-  padding-top: 0;
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
-
-body:is(.quarto-light, .quarto-dark) .code-with-filename div.sourceCode::before {
-  content: none;
+/* Terminal blocks: Quarto draws its own filename header ("terminal") above the
+   code; it is redundant with the title bar above, so it is hidden. Other
+   blocks with a filename (file contents) keep Quarto's header. */
+body:is(.quarto-light, .quarto-dark) div.code-with-filename:has(div.sourceCode[data-filename="terminal"]) > .code-with-filename-file {
+  display: none;
 }
 
 /* Side-by-side notebook/JSON comparison: keep Quarto's layout panel within the text column. */
