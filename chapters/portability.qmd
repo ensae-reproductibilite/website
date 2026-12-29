@@ -88,7 +88,7 @@ Le concept d'environnement virtuel est techniquement très simple. On peut lui d
 
 On peut donc voir les environnements virtuels comme des **"boîtes" relativement isolées les unes des autres** : chaque projet dispose de sa propre installation de `Python` et de sa propre liste de _packages_ installés, sans interférer avec les autres projets de la machine. Développer dans un environnement virtuel vierge à chaque début de projet est une très bonne pratique pour favoriser la reproductibilité des résultats.
 
-![Illustration du principe (Source : [dataquest](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/))](https://www.dataquest.io/wp-content/uploads/2022/01/python-virtual-envs1-1024x576.webp){fig-alt="Schéma illustrant le principe des environnements virtuels : plusieurs environnements isolés côte à côte sur une même machine, chacun contenant son propre interpréteur Python et ses propres packages."}
+![Illustration du principe (Source : [dataquest](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/))](/static/portability/dataquest-venv.webp){fig-alt="Schéma illustrant le principe des environnements virtuels : plusieurs environnements isolés côte à côte sur une même machine, chacun contenant son propre interpréteur Python et ses propres packages."}
 
 ## Implémentations
 
@@ -202,7 +202,7 @@ La technologie des **conteneurs** permet de répondre à ces différents problè
 
 # Les conteneurs 🐋 {#sec-conteneurs}
 
-![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)](https://external-preview.redd.it/aR6WdUcsrEgld5xUlglgKX_0sC_NlryCPTXIHk5qdu8.jpg?auto=webp&s=5fe64dd318eec71711d87805d43def2765dd83cd){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
+![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)](/static/portability/reddit-iwomm.jpg){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
 ## Encapsuler complètement l'environnement du projet
 
@@ -308,12 +308,17 @@ Pour faire tourner l'application, il faut à la fois `Python` et le _package_ `F
 
 ```{.bash filename="terminal"}
 $ uv add flask
-Resolved 107 packages in 27ms
-Uninstalled 4 packages in 6ms
- - blinker==1.9.0
- - flask==3.1.3
- - itsdangerous==2.2.0
- - werkzeug==3.1.9
+Using CPython 3.14.7 interpreter at: /opt/python/bin/python3.14
+Creating virtual environment at: .venv
+Resolved 8 packages in 10ms
+Installed 7 packages in 36ms
+ + blinker==1.9.0
+ + click==8.5.1
+ + flask==3.1.3
+ + itsdangerous==2.2.0
+ + jinja2==3.1.6
+ + markupsafe==3.0.4
+ + werkzeug==3.1.9
 ```
 
 La dépendance est alors déclarée dans le `pyproject.toml`, qui prend à ce stade la forme suivante :
@@ -324,7 +329,7 @@ name = "myflaskapp"
 version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
-    "flask>=3.1",
+    "flask>=3.1.3",
 ]
 ```
 
@@ -434,16 +439,16 @@ $ docker build -t myflaskapp:v0.0.1 .
 #4 transferring context: 28.29kB done
 #4 DONE 0.0s
 
-#5 [1/5] FROM docker.io/astral/uv:python3.14-trixie-slim
+#5 [1/8] FROM docker.io/astral/uv:python3.14-trixie-slim
 #5 DONE 0.1s
 
-#6 [2/5] WORKDIR /app
+#6 [2/8] WORKDIR /app
 #6 DONE 0.0s
 
-#7 [3/5] COPY pyproject.toml uv.lock ./
+#7 [3/8] COPY pyproject.toml uv.lock ./
 #7 DONE 0.0s
 
-#8 [4/5] RUN uv sync
+#8 [4/8] RUN uv sync
 #8 0.483 Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
 #8 0.483 Creating virtual environment at: .venv
 #8 0.731 Prepared 7 packages in 245ms
@@ -457,14 +462,23 @@ $ docker build -t myflaskapp:v0.0.1 .
 #8 0.736  + werkzeug==3.1.9
 #8 DONE 0.8s
 
-#9 [5/5] COPY src ./src
+#9 [5/8] COPY src ./src
 #9 DONE 0.0s
 
-#10 exporting to image
-#10 exporting layers 0.1s done
-#10 writing image sha256:e5389628a0b34d6e2d20f5dccf774a065a1064e390bdf1a2149460a302ccd081 done
-#10 naming to docker.io/library/myflaskapp:v0.0.1 done
-#10 DONE 0.1s
+#10 [6/8] ENV FLASK_APP="src/myflaskapp/app.py"
+#10 DONE 0.0s
+
+#11 [7/8] EXPOSE 5000
+#11 DONE 0.0s
+
+#12 [8/8] CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"]
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 writing image sha256:e5389628a0b34d6e2d20f5dccf774a065a1064e390bdf1a2149460a302ccd081 done
+#13 naming to docker.io/library/myflaskapp:v0.0.1 done
+#13 DONE 0.1s
 ```
 
 Le moteur `Docker` essaie de construire notre image séquentiellement à partir des commandes spécifiées dans le `Dockerfile`. S'il rencontre une erreur, la procédure s'arrête, et il faut alors trouver la source du problème dans les *logs* et adapter le `Dockerfile` en conséquence.
@@ -481,7 +495,7 @@ astral/uv      python3.14-trixie-slim   e4ac6d31587b   11 days ago              
 
 Intéressons-nous un peu plus en détail aux *logs* de l'étape de *build* 👆️.
 
-Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/5] FROM ...`, `#6 [2/5] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Comme défini plus haut, une image `Docker` est un **empilement de couches (_layers_)** en lecture seule, elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et **chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche**. À la fin du *build*, `Docker` écrit l'image et lui attribue un ***hash*** (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
+Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/8] FROM ...`, `#6 [2/8] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Comme défini plus haut, une image `Docker` est un **empilement de couches (_layers_)** en lecture seule, elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et **chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche**. À la fin du *build*, `Docker` écrit l'image et lui attribue un ***hash*** (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
 
 Cette architecture en couches successives peut sembler être un détail technique, mais c'est en fait extrêmement utile en pratique car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il ***cache* chacune des couches intermédiaires**.
 
@@ -505,33 +519,42 @@ $ docker build -t myflaskapp:v0.0.1 .
 #3 transferring context: 13B done
 #3 DONE 0.0s
 
-#4 [1/5] FROM docker.io/astral/uv:python3.14-trixie-slim
+#4 [1/8] FROM docker.io/astral/uv:python3.14-trixie-slim
 #4 DONE 0.0s
 
 #5 [internal] load build context
 #5 transferring context: 220B done
 #5 DONE 0.0s
 
-#6 [2/5] WORKDIR /app
+#6 [2/8] WORKDIR /app
 #6 CACHED
 
-#7 [3/5] COPY pyproject.toml uv.lock ./
+#7 [3/8] COPY pyproject.toml uv.lock ./
 #7 CACHED
 
-#8 [4/5] RUN uv sync
+#8 [4/8] RUN uv sync
 #8 CACHED
 
-#9 [5/5] COPY src ./src
+#9 [5/8] COPY src ./src
 #9 DONE 0.0s
 
-#10 exporting to image
-#10 exporting layers 0.0s done
-#10 writing image sha256:7d6f9eeef4218532823fb1c8b3f94b2ae4518343bfed60b42f312610ea9e8218 done
-#10 naming to docker.io/library/myflaskapp:v0.0.1 done
+#10 [6/8] ENV FLASK_APP="src/myflaskapp/app.py"
 #10 DONE 0.0s
+
+#11 [7/8] EXPOSE 5000
+#11 DONE 0.0s
+
+#12 [8/8] CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"]
+#12 DONE 0.0s
+
+#13 exporting to image
+#13 exporting layers 0.0s done
+#13 writing image sha256:7d6f9eeef4218532823fb1c8b3f94b2ae4518343bfed60b42f312610ea9e8218 done
+#13 naming to docker.io/library/myflaskapp:v0.0.1 done
+#13 DONE 0.0s
 ```
 
-Le second *build* est quasi instantané, et les *logs* montrent bien l'utilisation du cache faite par `Docker` : les étapes inchangées sont marquées `CACHED` et réutilisent leurs couches telles quelles (le `FROM` est simplement revérifié, en 0.0s), seule la copie du code modifié (`#9 [5/5] COPY src ./src`) est recalculée.
+Le second *build* est quasi instantané, et les *logs* montrent bien l'utilisation du cache faite par `Docker` : les étapes inchangées sont marquées `CACHED` et réutilisent leurs couches telles quelles (le `FROM` est simplement revérifié, en 0.0s), seules la copie du code modifié (`#9 [5/8] COPY src ./src`) et les instructions qui la suivent (`ENV`, `EXPOSE`, `CMD`, recalculées en 0.0s) le sont.
 
 ## Exécuter (_run_) une image `Docker` {#sec-execution}
 
