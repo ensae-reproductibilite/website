@@ -171,6 +171,12 @@ Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` suffisent à recr�
 
 Si la version de `Python` n'est pas disponible sur la machine, `uv` cherche automatiquement à l'installer. En revanche, si cette version de `Python` n'est pas proposée par `uv` dans la liste des versions maintenues, `uv` ne pourra par définition pas recréer l'environnement exactement à l'identique. Dans ce cas, `uv` **échoue et ne cherche pas à substituer silencieusement une autre version de `Python`** : aucun environnement n'est créé. Si la version demandée est trop récente, une mise à jour de `uv` peut suffire, car la liste des interpréteurs téléchargeables est embarquée dans le binaire. Si elle est trop ancienne, `uv` ne pourra jamais la fournir : il faut alors installer l'interpréteur `Python` manuellement ou, plus généralement, encapsuler l'environnement dans un conteneur `Docker`, comme vu dans la suite de ce chapitre.
 
+::: {.callout-note}
+## Figer ou faire évoluer les versions ?
+
+Le `uv.lock` fige les versions exactes de toutes les dépendances, ce qui permet de garantir la reproductibilité. Mais **des versions figées vieillissent**, et peuvent amener à passer à côté de correctifs de sécurité importants, de nouvelles fonctionnalités utiles, etc.. Il est recommandé de **faire évoluer fréquemment les versions des dépendances avec `uv lock --upgrade`** pour **limiter l'influence des _breaking changes_** en les gérant en continu plutôt que tous d'un coup à un moment forcément inopportun.
+:::
+
 ### Aide-mémoire
 
 | Commande `uv` | Équivalent manuel (`venv` + `pip`) | Principe |
@@ -382,10 +388,12 @@ Le `.dockerignore` évite également d'alourdir inutilement le contexte de _buil
 
 ## Construction d'une image Docker {#sec-build}
 
-Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la commande `docker build` depuis la ligne de commande[^windows]. Il faut ensuite spécifier deux éléments importants :
+Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la commande `docker build` depuis le terminal[^windows]. Il faut ensuite spécifier deux éléments importants :
 
 - le ***build context***. Il faut indiquer à `Docker` le chemin de notre projet, qui doit contenir le `Dockerfile`. En pratique, il est plus simple de se mettre dans le dossier du projet via la commande `cd`, puis de passer `.` comme *build context* pour indiquer à `Docker` de *build* "d'ici" ;
 - le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite exporter (@sec-exp-docker) ou importer (@sec-imp-docker) une image `Docker` à partir d'un dépôt distant.
+
+[^windows]: Sous `Windows`, `Docker` nécessite WSL2 (_Windows Subsystem for Linux_) : les commandes s'exécutent dans un terminal WSL2, et non dans l'invite de commandes `Windows` native.
 
 ::: {.callout-note}
 ## Éviter le tag `latest`
@@ -477,7 +485,7 @@ Par exemple, si l'on modifie la cinquième commande du `Dockerfile`, `Docker` va
 Pour illustrer cela, regardons ce qui se passe si l'on modifie le code de l'application (`hello-world.py`) et que l'on relance le *build* : les étapes précédant la copie du code, en particulier l'installation des dépendances, doivent être réutilisées depuis le cache.
 
 ```{.bash filename="terminal"}
-$ docker build . -t myflaskapp
+$ docker build -t myflaskapp .
 ```
 
 ```{.bash}
@@ -692,8 +700,8 @@ Une seconde aide-mémoire pour les principales commandes `Docker` --- à lancer 
 
 | Commande | Principe |
 |----------|----------|
-| `docker build . -t <tag>` | Construire l'image `Docker` à partir des fichiers dans le répertoire courant (`.`) en l'identifiant avec le tag `<tag>`  |
-| `docker run -it <tag>` | Lancer l'instance docker identifiée par `<tag>`  |
+| `docker build -t <tag> .` | Construire l'image `Docker` à partir des fichiers dans le répertoire courant (`.`) en l'identifiant avec le tag `<tag>`  |
+| `docker run -d -p <port_hôte>:<port_conteneur> <tag>` | Lancer un conteneur en arrière-plan à partir de l'image `<tag>`, en exposant le port `<port_conteneur>` du conteneur sur le port `<port_hôte>` de la machine hôte ; pour une tâche _one-shot_ ou du débogage interactif, utiliser `docker run -it <tag>` |
 | `docker images` | Lister les images disponibles sur la machine et quelques-unes de leurs propriétés (tags, taille, etc.) |
 | `docker system prune` | Supprimer les ressources inutilisées : conteneurs arrêtés, images orphelines, réseaux inutilisés et cache de _build_ (commande destructive, à utiliser avec précaution) |
 
