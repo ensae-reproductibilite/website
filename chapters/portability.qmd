@@ -299,19 +299,17 @@ Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.do
 
 ## Application
 
-Afin de présenter l'utilisation de `Docker` en pratique, nous allons présenter les différentes étapes permettant de _"dockeriser"_ une application web minimaliste construite avec le _framework_ `Python` [`Flask`](https://flask.palletsprojects.com/en/2.1.x/)[^3].
-
-[^3]: [`Flask`](https://flask.palletsprojects.com/en/2.1.x/) est un
-_framework_ permettant de déployer, de manière légère, des applications reposant sur `Python`.
+Afin de présenter l'utilisation de `Docker` en pratique, nous allons détailler les différentes étapes permettant de _"dockeriser"_ une application web minimaliste construite avec le _framework_ `Python` [`Flask`](https://flask.palletsprojects.com/en/stable/), qui permet de déployer des applications interactives de manière assez simple en `Python`.
 
 L'architecture de notre projet est la suivante.
 
-```
-├── myflaskapp
-│   ├── Dockerfile
-│   ├── hello-world.py
-│   └── requirements.txt
-```
+::: {.filetree}
+- `myflaskapp`
+  - `Dockerfile` # Recette de construction de l'image
+  - `hello-world.py` # Code de l'application
+  - `pyproject.toml` # Déclaration des dépendances
+  - `uv.lock` # Versions exactes figées
+:::
 
 
 Le script `hello-world.py` contient le code d'une application minimaliste, qui affiche simplement _"Hello, World!"_ sur une page web. Nous verrons dans l'[application fil rouge](/chapters/application.qmd) comment construire une application interactive plus complète.
@@ -327,73 +325,70 @@ def hello_world():
     return "<p>Hello, World!</p>"
 ```
 
-Pour faire tourner l'application, il nous faut donc à la fois `Python` et le package `Flask`. Il est donc nécessaire de contrôler l'environnement virtuel autour de `Python` ce qui va impliquer:
+Pour faire tourner l'application, il faut à la fois `Python` et le _package_ `Flask`. Comme présenté dans la @sec-virtualenv, le projet suit le standard du cours : les dépendances sont installées via `uv` : `uv add flask`. La dépendance est alors déclarée dans le `pyproject.toml`, qui prend à ce stade la forme suivante :
 
-- Installer `Python` ;
-- Installer les _packages_ nécessaires à l'exécution de notre code. En l'occurrence, on n'a besoin que de `Flask`.
-
-Si la version de `Python` utilisée par notre application importe peu, un environnement virtuel `venv` suffit amplement. Nous avons déjà notre `requirements.txt`, qui prend la forme suivante :
-
-```{.python filename="requirements.txt"}
-Flask==2.1.1
+```{.toml filename="pyproject.toml"}
+[project]
+name = "myflaskapp"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "flask>=3.1",
+]
 ```
 
-Ces installations en deux temps (`Python` et packages nécessaires)  doivent être spécifiées dans le `Dockerfile`.
+Le fichier `uv.lock`, généré automatiquement à l'installation ou à la synchronisation du dépôt avec `uv sync`, fige les versions exactes de `Flask` et de ses dépendances transitives. C'est cet ensemble (`pyproject.toml` + `uv.lock`), accompagné du code source de l'application, qui devra être reproduit dans le `Dockerfile`, en plus de l'interpréteur `Python`.
 
 ## Le `Dockerfile` {#sec-dockerfile}
 
-Pour faire un plat, il faut une recette. Pour faire une image image `Docker`, il faut un `Dockerfile`.
+Comme expliqué précédemment, construire une image `Docker` a pour but d'**encapsuler l'environnement nécessaire à son projet** pour s'exécuter correctement : interpréteur `Python` de la bonne version, dépendances, code source, librairies système, etc. Bien entendu, il ne s'agit pas de savoir créer cet environnement une seule et unique fois : l'objectif des conteneurs est de pouvoir reproduire un environnement identique et le déployer sur différentes infrastructures.
 
-Ce fichier texte contient une série de commandes qui permettent de construire l'image. Ces fichiers peuvent être plus ou moins complexes selon l'application que l'on cherche à conteneuriser, mais leur structure est assez normalisée.
+Pour cela, on va spécifier une **recette de construction reproductible** de l'environnement souhaité dans un fichier standard : le `Dockerfile`. Ce fichier texte contient une série de commandes qui permettent de **spécifier les caractéristiques de l'environnement souhaité**. Ces fichiers peuvent être plus ou moins complexes selon l'application que l'on cherche à conteneuriser, mais leur structure est assez normalisée.
 
-L'idée est de partir d'une couche de base (une distribution Linux minimaliste) et y ajouter des couches en fonction des besoins de notre application.
+L'idée générale est de partir d'une couche de base -- elle même une image `Docker` fournie par un éditeur -- et y ajouter des couches en fonction des besoins de notre application. Pour illustrer cela, analysons ligne à ligne le `Dockerfile` nécessaire pour construire une image `Docker` de notre application `Flask`.
 
-Pour illustrer cela, analysons ligne à ligne le `Dockerfile` nécessaire pour construire une image `Docker` de notre application `Flask.`
-
-```{.python}
+```{.dockerfile}
 #| filename: Dockerfile
 
-FROM ubuntu:20.04 #<1>
+FROM astral/uv:python3.14-trixie-slim #<1>
 
-RUN apt-get update -y && \
-    apt-get install -y python3-pip python3-dev #<2>
+WORKDIR /app #<2>
 
-WORKDIR /app #<3>
+COPY pyproject.toml uv.lock ./ #<3>
+RUN uv sync --frozen --no-dev #<3>
 
-COPY requirements.txt /app/requirements.txt #<4>
-RUN pip install -r requirements.txt #<4>
-
-COPY . /app #<4>
+COPY hello-world.py ./ #<4>
 
 ENV FLASK_APP="hello-world.py" #<5>
 EXPOSE 5000 #<6>
 
-CMD ["flask", "run", "--host=0.0.0.0"] #<7>
+CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"] #<7>
 ```
-1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image `Ubuntu` version `20.04` : le conteneur héritera de l'espace utilisateur d'`Ubuntu 20.04` (bibliothèques, outils, gestionnaire de paquets `apt`), mais pas de son noyau, qui reste celui de la machine hôte (voir @nte-os-conteneur-hote) {{< fa brands linux >}} ;
-2. `RUN` : lance une commande Linux. Ici, on met d'abord à jour la liste des packages téléchargeables via `apt`, puis on installe `Python` {{< fa brands python >}} ainsi que des librairies système nécessaires au bon fonctionnement de notre application ;
-3. `WORKDIR` : spécifie le répertoire de travail de l'image. Ainsi, toutes les commandes suivantes seront exécutées depuis ce répertoire. C'est l'équivalent `Docker` de la commande `cd` (voir [Linux 101](/chapters/linux101.qmd)) ;
-4. `COPY` : copie un fichier local sur l'image `Docker`. Cela est lié à la manière dont fonctionne `Docker`. Pour ne pas polluer l'image de fichiers non nécessaires (qui affecteront de manière incidente sa configuration et le poids de celle-ci), par défaut, votre image ne contient pas de fichiers de votre projet. Si certains sont nécessaires pour construire l'image, il faut explicitement le dire à `Docker`.
-Ici, on copie d'abord le fichier `requirements.txt` du projet, qui spécifie les dépendances `Python` de notre application, puis on les installe avec une commande `RUN`. La seconde instruction `COPY` copie le répertoire du projet sur l'image ;
+1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image [`astral/uv:python3.14-trixie-slim`](https://hub.docker.com/r/astral/uv), publiée par Astral, l'éditeur d'`uv` : elle embarque `uv` et un interpréteur `Python` 3.14 sur une base `Debian` allégée (`trixie-slim`). Le conteneur héritera de l'espace utilisateur de cette image (bibliothèques, outils), mais pas de son noyau, qui reste celui de la machine hôte (voir @nte-os-conteneur-hote). Le choix de cette image plutôt que d'une image `python` nue est expliqué dans @nte-image-uv {{< fa brands linux >}} ;
+2. `WORKDIR` : spécifie le répertoire de travail de l'image. Ainsi, toutes les commandes suivantes seront exécutées depuis ce répertoire. C'est l'équivalent `Docker` de la commande `cd` (voir [Linux 101](/chapters/linux101.qmd)) ;
+3. `COPY` puis `RUN` : on copie d'abord les fichiers qui déclarent les dépendances (`pyproject.toml` et `uv.lock`), puis on recrée l'environnement virtuel du projet avec `uv sync` --- exactement la commande utilisée sur une machine de développement (voir @sec-virtualenv). L'option `--frozen` exploite le `uv.lock` tel quel, sans le recalculer, et `--no-dev` exclut les dépendances de développement, inutiles pour faire tourner l'application. Placer cette étape avant la copie du code permet à `Docker` de réutiliser le cache lorsque seul le code change (voir @sec-build) ;
+4. `COPY` : copie un fichier local sur l'image `Docker`. Par défaut, une image ne contient aucun fichier du projet : il faut explicitement indiquer à `Docker` les fichiers nécessaires à la construction et à l'exécution. On copie le code après les dépendances, car c'est la partie qui change le plus souvent (voir @sec-build) ;
 5. `ENV` : crée une variable d'environnement qui sera accessible à l'application dans le conteneur. Ici, on définit une variable d'environnement attendue par `Flask`, qui spécifie le nom du script permettant de lancer l'application ;
 6. `EXPOSE` : informe `Docker` que le conteneur "écoute" sur le port 5000, qui est le port par défaut utilisé par le serveur web de `Flask`. Ceci est lié à la nature du fonctionnement de `Flask` qui lance un _localhost_ sur un port donné, en l'occurrence le port 5000. ;
-7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, on lance la commande `flask run` qui sait automatiquement quelle application lancer du fait de la commande `ENV` spécifiée précédemment. On ajoute l'option `--host=0.0.0.0` pour que ce soit l'application déployée sur le _localhost_ (notre application `Flask`) qui soit mis à disposition de l'utilisateur final.
+7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, `uv run` exécute la commande dans l'environnement virtuel du projet, recréé par `uv sync` (voir @sec-virtualenv) : `flask run` sait quelle application lancer grâce à la variable `FLASK_APP` définie précédemment. L'option `--host=0.0.0.0` fait écouter le serveur sur toutes les interfaces réseau du conteneur, et pas seulement sur son _localhost_ --- condition nécessaire pour que le mapping de ports `-p` de `docker run` rende l'application accessible depuis la machine hôte (voir @sec-execution).
 
-::: {.callout-tip collapse="false"}
-## Choisir l'image de base
+:::: {#nte-image-uv .callout-note}
+## Comment bien choisir l'image de base ?
 
-Dans l'idéal, on essaie de partir d'une couche la plus petite possible pour limiter la taille de l'image finalement obtenue. Il n'est en effet pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}}.
+**Le choix de l'image de base est structurant** : il détermine ce qui est déjà présent dans le conteneur avant même la première instruction du `Dockerfile`. Deux principes guident ce choix :
 
-En général, les différents langages proposent des images de petite taille dans lequel un interpréteur est déjà installé et proprement configuré. Dans cette application, on aurait par exemple pu utiliser l'image [`python:3.9-slim-buster`](https://hub.docker.com/layers/python/library/python/3.9-slim-buster/images/sha256-e07b35c0c81c21995a43cefd64730ac0e57a5164cc440b6a5c94c118cfacd0ca?context=explore).
-:::
+- partir d'une **image de base aussi légère que possible** pour limiter la taille de l'image finale : il n'est pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}} ;
+- partir de l'**image la plus "avancée" qui couvre nativement le plus de besoins de l'application**, tout en restant sur des images **publiées par des éditeurs fiables**.
+
+Ici, l'image `astral/uv:python3.14-trixie-slim` coche ces deux cases : base `Debian` allégée, interpréteur `Python` 3.14 et `uv` préinstallés, le tout publié par Astral, l'éditeur d'`uv`. Alternativement, on aurait pu partir d'une distribution `Linux` nue, mais il aurait alors fallu installer `Python` puis `uv` à chaque construction de l'image, ce qui rajoute pas mal de temps de calcul inutile, en plus de faire grossir l'image inutilement.
+
+Reste la question de partir d'une image `uv` plutôt que d'une image `python` nue. Dans un conteneur, on pourrait se passer d'environnement virtuel sans trop de problème : le conteneur n'héberge qu'un seul projet, il n'y a donc que très peu de risque de conflits de dépendances entre projets. Partir d'une image `uv` reste néanmoins préférable pour deux raisons. D'abord, `uv` simplifie largement l'installation et la résolution des dépendances : une seule commande (`uv sync`) recrée l'environnement à l'identique à partir du `uv.lock`, là où il faudrait sinon enchaîner les `pip install` et gérer soi-même les versions. Ensuite, choisir directement l'image `uv` limite les installations à faire dans le `Dockerfile`, comme expliqué précédemment.
+::::
 
 
-Avec la première commande `RUN` du `Dockerfile`, nous installons `Python` mais aussi des librairies système nécessaires au bon fonctionnement de l'application. Mais comment les avons-nous trouvées ?
+L'image de base embarque déjà `Python` et `uv`, mais certaines applications nécessitent encore des librairies système supplémentaires --- par exemple `libgomp1` pour `lightgbm` dans [l'application fil rouge](/chapters/application.qmd). Mais comment les identifier ?
 
-Par essai et erreur. Lors de l'étape de *build* (@sec-build) que l'on verra juste après, le moteur `Docker` va essayer de construire l'image selon les spécifications du `Dockerfile`, comme s'il partait d'un ordinateur vide contenant simplement `Ubuntu 20.04`. Si des librairies manquent, le processus de *build* devrait renvoyer une erreur, qui s'affichera dans les *logs* de l'application, affichés par défaut dans la console. Quand on a de la chance, les _logs_ décrivent explicitement les librairies système manquantes. Mais souvent, les messages d'erreur ne sont pas très explicites, et il faut alors les copier dans un moteur de recherche bien connu pour trouver la réponse, souvent sur [StackOverflow](https://stackoverflow.com/).
-
-Il est recommandé, avant d'essayer de créer une image `Docker`, de passer par l'étape intermédiaire dans la démarche de reproductibilité qu'est la création d'un script shell (`.sh`). Cette approche graduelle est illustrée dans [l'application fil rouge](/chapters/application.qmd).
-
+Par essai et erreur. Lors de l'étape de *build* (@sec-build) que l'on verra juste après, le moteur `Docker` va essayer de construire l'image selon les spécifications du `Dockerfile`, comme s'il partait d'un ordinateur vierge ne contenant que le système de l'image de base. Si des librairies manquent, le processus de *build* devrait renvoyer une erreur, qui s'affichera dans les *logs* de l'application, affichés par défaut dans la console. Quand on a de la chance, les _logs_ décrivent explicitement les librairies système manquantes. Mais souvent, les messages d'erreur ne sont pas très explicites, et il faut alors éplucher les _logs_ pour trouver l'information pertinente.
 
 ::: {.callout-note collapse="false"}
 ## L'instruction `COPY`
@@ -418,24 +413,56 @@ Regardons ce qui se passe en pratique lorsque l'on essaie de construire notre im
 docker build -t myflaskapp .
 ```
 
-```{.python}
-Sending build context to Docker daemon     47MB
-Step 1/8 : FROM ubuntu:20.04
- ---> 825d55fb6340
-Step 2/8 : RUN apt-get update && apt-get install -y python3-pip python3-dev
- ---> Running in 92b42d579cfa
-...
-done.
-Removing intermediate container 92b42d579cfa
- ---> 8826d53e3c01
-Step 3/8 : WORKDIR /app
- ---> Running in 153b32893c23
-Removing intermediate container 153b32893c23
- ---> 7b4d22021986
-Step 4/8 : COPY requirements.txt /app/requirements.txt
-...
-Successfully built 125bd8da70ff
-Successfully tagged myflaskapp:latest
+<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
+```{.bash}
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 274B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/astral/uv:python3.13-trixie-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 34.81kB done
+#4 DONE 0.1s
+
+#5 [1/5] FROM docker.io/astral/uv:python3.13-trixie-slim
+#5 DONE 0.1s
+
+#6 [2/5] WORKDIR /app
+#6 DONE 0.1s
+
+#7 [3/5] COPY pyproject.toml uv.lock ./
+#7 DONE 0.1s
+
+#8 [4/5] RUN uv sync --frozen --no-dev
+#8 0.659 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
+#8 0.659 Creating virtual environment at: .venv
+#8 1.160 Prepared 7 packages in 498ms
+#8 1.165 Installed 7 packages in 5ms
+#8 1.165  + blinker==1.9.0
+#8 1.165  + click==8.5.1
+#8 1.165  + flask==3.1.3
+#8 1.165  + itsdangerous==2.2.0
+#8 1.165  + jinja2==3.1.6
+#8 1.165  + markupsafe==3.0.4
+#8 1.165  + werkzeug==3.1.9
+#8 DONE 1.2s
+
+#9 [5/5] COPY hello-world.py ./
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers 0.2s done
+#10 writing image sha256:76bb0f707fddb32932e8fce86a9eebc6bdf4b134d7ee648d365732ac2b329e08 done
+#10 naming to docker.io/library/myflaskapp 0.0s done
+#10 DONE 0.3s
 ```
 
 
@@ -448,14 +475,16 @@ Si tout se passe bien, `Docker` nous indique que le *build* a réussi et l'image
 docker images
 ```
 
-```{.python}
-REPOSITORY                               TAG       IMAGE ID       CREATED          SIZE
-myflaskapp                               latest    57d2f410a631   2 hours ago      433MB
+<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
+```{.bash}
+REPOSITORY     TAG                     IMAGE ID       CREATED                SIZE
+myflaskapp     latest                  76bb0f707fdd   Less than a second ago   165MB
+astral/uv      python3.13-trixie-slim  94ec5b5a1b23   11 days ago            162MB
 ```
 
 Intéressons-nous un peu plus en détail aux *logs* de l'étape de *build* 👆️.
 
-Entre les étapes, `Docker` affiche des suites de lettres et de chiffres un peu ésotériques, et nous parle de conteneurs intermédiaires. En fait, il faut voir une image `Docker` comme un empilement de couches (*layers*), qui sont elles-mêmes des images `Docker`. Quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement. À chaque étape sa nouvelle couche, et à chaque couche son *hash*, un identifiant unique fait de lettres et de chiffres.
+Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/5] FROM ...`, `#6 [2/5] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Il faut voir une image `Docker` comme un empilement de couches (*layers*), qui sont elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche. À la fin du *build*, `Docker` écrit l'image et lui attribue un *hash* (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
 
 Cela peut ressembler à des détails techniques, mais c'est en fait extrêmement utile en pratique, car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il *cache* chacune des couches intermédiaires[^cacheCI].
 
@@ -463,50 +492,54 @@ Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va util
 
 [^cacheCI]: Le _cache_ est très pratique pour une construction expérimentale en local. Malheureusement, lorsqu'on passe par des services d'intégration continue, l'utilisation du _cache_ est moins évidente car chaque `run` se fait sur une machine indépendante de la précédente.
 
-Pour illustrer cela, regardons ce qui se passe si l'on modifie le nom du script qui lance l'application, et donc la valeur de la variable d'environnement `FLASK_APP` dans le `Dockerfile`.
+Pour illustrer cela, regardons ce qui se passe si l'on modifie le code de l'application (`hello-world.py`) et que l'on relance le *build* : les étapes précédant la copie du code, en particulier l'installation des dépendances, doivent être réutilisées depuis le cache.
 
 ```{.bash filename="terminal"}
 docker build . -t myflaskapp
 ```
 
-```{.python}
-Sending build context to Docker daemon  4.096kB
-Step 1/10 : FROM ubuntu:20.04
- ---> 825d55fb6340
-Step 2/10 : ENV DEBIAN_FRONTEND=noninteractive
- ---> Using cache
- ---> ea1c7c083ac9
-Step 3/10 : RUN apt-get update -y &&     apt-get install -y python3-pip python3-dev
- ---> Using cache
- ---> 078b8ac0e1cb
-Step 4/10 : WORKDIR /app
- ---> Using cache
- ---> cd19632825b3
-Step 5/10 : COPY requirements.txt /app/requirements.txt
- ---> Using cache
- ---> 271cd1686899
-Step 6/10 : RUN pip install -r requirements.txt
- ---> Using cache
- ---> 3ea406fdf383
-Step 7/10 : COPY . /app
- ---> 3ce5bd3a9572
-Step 8/10 : ENV FLASK_APP="new.py"
- ---> Running in b378d16bb605
-Removing intermediate container b378d16bb605
- ---> e1f50490287b
-Step 9/10 : EXPOSE 5000
- ---> Running in ab53c461d3de
-Removing intermediate container ab53c461d3de
- ---> 0b86eca40a80
-Step 10/10 : CMD ["flask", "run", "--host=0.0.0.0"]
- ---> Running in 340eec151a51
-Removing intermediate container 340eec151a51
- ---> 16d7a5b8db28
-Successfully built 16d7a5b8db28
-Successfully tagged myflaskapp:latest
+<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
+```{.bash}
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 274B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/astral/uv:python3.13-trixie-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/5] FROM docker.io/astral/uv:python3.13-trixie-slim
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 220B done
+#5 DONE 0.0s
+
+#6 [2/5] WORKDIR /app
+#6 CACHED
+
+#7 [3/5] COPY pyproject.toml uv.lock ./
+#7 CACHED
+
+#8 [4/5] RUN uv sync --frozen --no-dev
+#8 CACHED
+
+#9 [5/5] COPY hello-world.py ./
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers 0.0s done
+#10 writing image sha256:9942cae3b3cf997f601465ca52f0b618a77dbcf41e8557ce2c52762aa7e7b864 done
+#10 naming to docker.io/library/myflaskapp done
+#10 DONE 0.0s
 ```
 
-L'étape de *build* a pris quelques secondes au lieu de plusieurs minutes, et les *logs* montrent bien l'utilisation du cache faite par `Docker` : les étapes précédant le changement réutilisent les couches cachées, mais celle d'après sont recalculées.
+Le second *build* est quasi instantané, et les *logs* montrent bien l'utilisation du cache faite par `Docker` : les étapes inchangées sont marquées `CACHED` et réutilisent leurs couches telles quelles (le `FROM` est simplement revérifié, en 0.0s), seule la copie du code modifié (`#9 [5/5] COPY hello-world.py`) est recalculée.
 
 ## Exécuter (_run_) une image `Docker` {#sec-execution}
 
@@ -516,7 +549,7 @@ En l'état, on a donc juste *construit*, mais rien *lancé* : notre application 
 
 ```{.bash filename="terminal" no-prefix=true}
 $ docker run -d -p 8000:5000 myflaskapp:latest
-6a2ab0d82d051a3829b182ede7b9152f7b692117d63fa013e7dfe6232f1b9e81
+838e2f33af6bb040434881713737b0c0248fc190e47699de7049eb503f500976
 ```
 
 Détaillons la syntaxe de cette commande :
@@ -531,9 +564,9 @@ Lorsque l'on exécute `docker run`, `Docker` nous répond simplement un *hash* q
 docker ps
 ```
 
-```{.python}
-CONTAINER ID   IMAGE        COMMAND                  CREATED         STATUS         PORTS                                   NAMES
-6a2ab0d82d05   myflaskapp   "flask run --host=0.…"   7 seconds ago   Up 6 seconds   0.0.0.0:8000->5000/tcp, :::8000->5000/tcp   vigorous_kalam
+```{.bash}
+CONTAINER ID   IMAGE               COMMAND                  CREATED                  STATUS                  PORTS                                         NAMES
+838e2f33af6b   myflaskapp:latest   "uv run flask run --…"   Less than a second ago   Up Less than a second   0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp   funny_merkle
 ```
 
 Les conteneurs peuvent être utilisés pour réaliser des tâches très différentes. Grossièrement, on peut distinguer deux situations :
@@ -563,7 +596,7 @@ Le *workflow* pour uploader une image est le suivant :
 docker push avouacr/myflaskapp:1.0.0
 ```
 
-```{.python}
+```{.bash}
 The push refers to repository [docker.io/avouacr/myflaskapp]
 71db96687fe6: Pushed
 624877ac887b: Pushed
@@ -582,7 +615,7 @@ En supposant que le dépôt utilisé pour uploader l'image est public, la procé
 docker pull avouacr/myflaskapp:1.0.0
 ```
 
-```{.python}
+```{.bash}
 1.0.0: Pulling from avouacr/myflaskapp
 e0b25ef51634: Pull complete
 c0445e4b247e: Pull complete
@@ -623,8 +656,8 @@ Une seconde aide-mémoire pour les principales commandes `Linux` est disponible 
 | `docker system prune` | Faire un peu de ménage dans ses images `Docker` (bien réfléchir avant de faire tourner cette commande) |
 
 ::: {.callout-tip title="À retenir"}
-- Un `Dockerfile` part d'une image de base (`FROM`) et y ajoute des couches : installation de `Python` et des dépendances (`RUN`), copie du code (`COPY`), commande de lancement (`CMD`).
-- Chaque instruction crée une couche que `Docker` met en cache : on place en fin de `Dockerfile` ce qui change le plus souvent. C'est pourquoi on copie et installe le `requirements.txt` avant de copier le reste du code.
+- Un `Dockerfile` part d'une image de base (`FROM`) et y ajoute des couches : installation des dépendances (`RUN`), copie du code (`COPY`), commande de lancement (`CMD`).
+- Chaque instruction crée une couche que `Docker` met en cache : on place en fin de `Dockerfile` ce qui change le plus souvent. C'est pourquoi on copie et installe les dépendances (`pyproject.toml`, `uv.lock`) avant de copier le code.
 - `docker build` construit l'image, `docker run` lance un conteneur (avec `-p` pour rendre un port accessible depuis la machine hôte).
 - `docker push` publie l'image sur un dépôt, `docker pull` la récupère sur une autre machine.
 :::
