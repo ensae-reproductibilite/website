@@ -1,7 +1,7 @@
 ---
 title: "Portabilité"
 description: |
-  Principes et outils permettant de rendre un projet exécutable à l'identique  sur différents environnements.
+  Principes et outils permettant de rendre un projet exécutable à l'identique sur différents environnements.
 image: /static/common/box_compressed.jpg
 order: 7
 href: chapters/portability.html
@@ -35,19 +35,19 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 ![Image empruntée à [devrant.com](https://devrant.com/rants/174386/when-i-say-but-it-works-on-my-machine)](/static/portability/IWOMM.jpg){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
-Dans les chapitres précédents, nous avons vu un ensemble de bonnes pratiques qui permettent de considérablement améliorer la qualité d'un projet : rendre le code plus lisible, adopter une architecture de projet normalisée et évolutive et versionner proprement son code sur un dépôt `GitHub` {{< fa brands github >}}.
+Dans les chapitres précédents, nous avons vu un ensemble de bonnes pratiques qui permettent d'améliorer considérablement la qualité d'un projet : rendre le code plus lisible, adopter une architecture de projet normalisée et évolutive, et versionner proprement son code sur un dépôt `GitHub` {{< fa brands github >}}.
 
 Une fois ces bonnes pratiques appliquées à notre projet, ce dernier apparaît largement partageable. Du moins en théorie, car la pratique est souvent plus compliquée : il y a fort à parier que si l'on essaie d'exécuter le projet sur un autre environnement d'exécution (un autre ordinateur, un serveur, etc.), les choses ne se passent pas du tout comme prévu. Cela signifie qu'**en l'état, le projet n'est pas portable : il n'est pas possible, sans modifications coûteuses, de l'exécuter dans un environnement différent de celui dans lequel il a été développé**.
 
-La raison principale est qu'un code ne vit pas dans une bulle isolée, il contient en général de nombreuses adhérences, plus ou moins visibles, au langage et à l'environnement dans lesquels il a été développé :
+La raison principale est qu'un code ne vit pas dans une bulle isolée : il contient en général de nombreuses adhérences, plus ou moins visibles, au langage et à l'environnement dans lesquels il a été développé :
 
-- des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
-- des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `PyTorch` a quant à lui besoin de `C++` ;
-- des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_, qui varient selon le système d'exploitation utilisé. Par exemple, [`lightgbm`](https://lightgbm.readthedocs.io/) requiert la librairie système `libgomp1` ;
+- des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à l'exécution du code ;
+- des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C`, et `PyTorch` a quant à lui besoin de `C++` ;
+- des **dépendances à des librairies système** nécessaires pour installer certains _packages_, qui varient selon le système d'exploitation utilisé. Par exemple, [`lightgbm`](https://lightgbm.readthedocs.io/) requiert la librairie système `libgomp1` ;
 - des **chemins absolus en dur** dans le code, qui attachent le projet à l'arborescence de fichiers d'une machine particulière.
 
 ::: {.callout-warning}
-## Bannier les chemins absolus dans les scripts
+## Bannir les chemins absolus dans les scripts
 
 Les **chemins absolus** sont **non portables** par définition : ils remontent jusqu'à la racine de la machine, dont la dénomination n'est pas homogène selon les systèmes d'exploitation (`/` sur `Linux`, `C:` sur `Windows`, etc.). Ils encodent également des éléments de l'environnement du développeur, comme le nom d'utilisateur sur la machine.
 
@@ -56,29 +56,29 @@ Pour cette raison, il est essentiel de toujours utiliser des **chemins relatifs*
 ![Un projet développé sous Windows avec des chemins absolus (C:\\Users\\alice\\...) fonctionne sur le poste de l'utilisateur, mais casse immédiatement sur un serveur Linux.](/static/portability/chemins_absolus.png){fig-alt="Deux terminaux côte à côte : à gauche, un terminal Windows où python main.py fonctionne avec le chemin C:\\Users\\alice\\projet\\data\\dvf.csv ; à droite, un terminal Linux de production où la même commande échoue avec FileNotFoundError car le chemin Windows n'existe pas sous Linux."}
 :::
 
-Ce chapitre a pour objectif de montrer progressivement dans l'échelle de la reproductibilité afin de **viser un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé**. Nous allons avoir besoin pour cela de nouveaux outils : les environnements virtuels (@sec-virtualenv) et les conteneurs (@sec-conteneurs). Ces deux outils ont en commun de constituer des "boîtes" permettant d'**encapsuler l'environnement nécessaire à l'exécution du projet**. Selon la complexité du projet, et en particulier des dépendances externes, des boîtes plus ou moins complexes sont nécessaires pour l'encapsuler complètement.
+Ce chapitre a pour objectif de faire progresser le projet dans l'échelle de la reproductibilité afin de **viser un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé**. Nous allons avoir besoin pour cela de nouveaux outils : les environnements virtuels (@sec-virtualenv) et les conteneurs (@sec-conteneurs). Ces deux outils ont en commun de constituer des "boîtes" permettant d'**encapsuler l'environnement nécessaire à l'exécution du projet**. Selon la complexité du projet, et en particulier des dépendances externes, des boîtes plus ou moins complexes sont nécessaires pour l'encapsuler complètement.
 
-Réfléchir à la portabilité d'un projet est une étape indispensable lorsque l'on se préoccupe de sa **mise en production**, qui en première instance peut se définir par la **phase de transition d'une application entre son environnement de développement et un environnement de production**. En travaillant à rendre son projet exécutable à l'identique sur n'importe quel environnement, on réduit fortement le coût de cette transition.
+Réfléchir à la portabilité d'un projet est une étape indispensable lorsque l'on se préoccupe de sa **mise en production**, qui, en première approximation, peut se définir par la **phase de transition d'une application entre son environnement de développement et un environnement de production**. En travaillant à rendre son projet exécutable à l'identique sur n'importe quel environnement, on réduit fortement le coût de cette transition.
 
 
 # Les environnements virtuels {{< fa brands python >}} {#sec-virtualenv}
 
 ## Motivation
 
-Pour illustrer l'importance de travailler avec des environnements virtuels, imaginons un.e aspirant.e *data scientist* qui débuterait ses premiers projets.
+Pour illustrer l'importance de travailler avec des environnements virtuels, imaginons un.e aspirant.e _data scientist_ qui débuterait ses premiers projets.
 
-Selon toute vraisemblance, le point de départ serait une installation de `Python` sur son poste, puis le développement de projet en projet, en installant au fil de l'eau les _packages_ nécessaires avec `pip`, sans trop se poser de questions. Cette démarche naturelle présente l'avantage de permettre d'aller vite dans les expérimentations. Elle devient néanmoins problématique lorsqu'il faut partager son projet, ou le reprendre dans le futur.
+Selon toute vraisemblance, le point de départ serait une installation de `Python` sur son poste, puis le développement de projet en projet, en installant au fil de l'eau les _packages_ nécessaires avec `pip`, sans trop se poser de questions. Cette démarche naturelle présente l'avantage de permettre d'aller vite dans les expérimentations. Elle devient néanmoins problématique lorsqu'il faut partager son projet ou le reprendre dans le futur.
 
 Dans cette approche, les différents _packages_ s'installent au même endroit, dans l'installation `Python` centrale de la machine. Cela peut apparaître secondaire --- après tout `Python` est réputé pour sa simplicité d'usage --- mais cela finit par poser plusieurs problèmes :
 
-- **conflits de version** : une application A peut dépendre de la version 1 d'un _package_ là où une application B dépend de la version 2 de ce même _package_. Or ces versions peuvent avoir des incompatibilités[^release]. Une seule des deux applications peut donc fonctionner dans cette configuration ;
+- **conflits de version** : une application A peut dépendre de la version 1 d'un _package_ là où une application B dépend de la version 2 de ce même _package_. Or ces versions peuvent présenter des incompatibilités[^release]. Une seule des deux applications peut donc fonctionner dans cette configuration ;
 - **version de `Python` fixe** : une seule installation de `Python` par système, là où certains projets pourraient nécessiter des versions de `Python` différentes ;
 - **reproductibilité limitée** : difficile de dire quel projet repose sur tel _package_, dans la mesure où ceux-ci s'accumulent au même endroit au fil des projets ;
 - **portabilité limitée** : conséquence du point précédent, il est difficile de fixer dans un fichier les dépendances spécifiques à un projet, et donc de reproduire l'environnement à l'identique sur une autre machine.
 
 Les environnements virtuels constituent une solution à ces différents problèmes.
 
-[^release]: S'il est impossible de suivre les évolutions de tous les _packages_ de la _data science_, il est recommandé de faire une veille sur les principaux, comme [`pandas`](https://pandas.pydata.org/) ou [`scikit-learn`](https://scikit-learn.org/), en suivant les _release notes_ des versions majeures qui introduisent généralement des non-rétrocompatibilités.
+[^release]: S'il est impossible de suivre les évolutions de tous les _packages_ de la _data science_, il est recommandé de faire une veille sur les principaux, comme [`pandas`](https://pandas.pydata.org/) ou [`scikit-learn`](https://scikit-learn.org/), en suivant les _release notes_ des versions majeures qui introduisent généralement des ruptures de rétrocompatibilité.
 
 ## Fonctionnement
 
@@ -92,7 +92,7 @@ On peut donc voir les environnements virtuels comme des **"boîtes" relativement
 
 ## Implémentations
 
-Le **moteur natif** des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un. Des outils tiers ont cherché à simplifier cette gestion manuelle, comme [`virtualenv`](https://virtualenv.pypa.io/) ou encore [`pipenv`](https://pipenv.pypa.io/), qui combinait création d'environnement virtuel et installation des dépendances. Aujourd'hui, l'outil de référence est progressivement devenu [`uv`](https://docs.astral.sh/uv/).
+Le **moteur natif** des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un. Des outils tiers ont cherché à simplifier cette gestion manuelle, comme [`virtualenv`](https://virtualenv.pypa.io/) ou encore [`pipenv`](https://pipenv.pypa.io/), qui combinait création d'environnement virtuel et installation des dépendances. Progressivement, [`uv`](https://docs.astral.sh/uv/) est devenu l'outil de référence.
 
 Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute automatiquement les commandes.
 
@@ -106,7 +106,7 @@ Cette unification change aussi la donne sur la **version de `Python`**. Un envir
 - la **gestion de dépendances hors `Python`** : les librairies de _data science_ reposent souvent sur du code compilé (`C`, `C++`, `Fortran`), dont l'installation pouvait être complexe selon le système d'exploitation. `conda` les gérait nativement, au même titre que les _packages_ `Python` ;
 - la **gestion des versions de `Python`** : un environnement `conda` pouvait embarquer n'importe quelle version de `Python`, là où un environnement `venv` reste lié à l'interpréteur ayant servi à sa création.
 
-Progressivement, `pip` + `venv` ont rattrapé ce retard : la diffusion de [_wheels_](https://pythonwheels.com/) précompilées a rendu l'installation des librairies compilées largement plus simple dans la plupart des cas. Aujourd'hui, **`venv` résout tous ces problèmes à la fois avec des performances sans commune mesure avec celles de `conda`**, au point qu'il s'est imposé comme quasi-standard en pratique.
+Progressivement, `pip` + `venv` ont rattrapé ce retard : la diffusion de [_wheels_](https://pythonwheels.com/) précompilées a rendu l'installation des librairies compilées largement plus simple dans la plupart des cas. Aujourd'hui, `pip` + `venv` se sont imposés comme le quasi-standard, avec des performances sans commune mesure avec celles de `conda`. Ils ne résolvent en revanche que le premier de ces deux problèmes : la gestion des versions de `Python` reste hors de portée de `venv` --- c'est précisément l'apport de `uv`, présenté ci-dessus.
 ::::
 
 ## Guide pratique : l'environnement virtuel d'un projet `uv`
@@ -123,7 +123,7 @@ Les sections qui suivent détaillent donc plutôt le **mécanisme d'environnemen
 
 ### Choisir la version de `Python` du projet
 
-Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` la télécharge automatiquement au prochain `uv sync` ou `uv run`. Il est également possible de télécharger une version manuellement : 
+Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` la télécharge automatiquement au prochain `uv sync` ou `uv run`. Il est également possible de télécharger une version manuellement :
 
 ```{.bash filename="terminal"}
 $ uv python install 3.14
@@ -184,12 +184,12 @@ Si la version de `Python` n'est pas disponible sur la machine, `uv` cherche auto
 
 ## Limites
 
-Développer dans des environnements virtuels est une bonne pratique, car elle accroît la portabilité d'une application. Là où elle nécessitait auparavant des étapes supplémentaires de construction de l'environnement avec `venv`, **l'application de cette bonne pratique est devenue essentiellement gratuite grâce à `uv`**.
+Développer dans des environnements virtuels est une bonne pratique, car cela accroît la portabilité d'une application. Auparavant, sa mise en œuvre nécessitait des étapes supplémentaires de construction de l'environnement avec `venv` ; **elle est devenue essentiellement gratuite grâce à `uv`**.
 
 La reproductibilité offerte par les environnements virtuels n'est cependant pas parfaite :
 
 - les **librairies système** nécessaires à l'installation de certains _packages_ ne sont pas complètement gérées ;
-- les environnements virtuels ne permettent pas de gérer des **projets multi-langages** ;
+- les environnements virtuels ne permettent pas de gérer des **projets multi-langages**.
 
 La technologie des **conteneurs** permet de répondre à ces différents problèmes.
 
