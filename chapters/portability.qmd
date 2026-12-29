@@ -366,13 +366,23 @@ L'image de base embarque déjà `Python` et `uv`, mais certaines applications n�
 
 Par essai et erreur. Lors de l'étape de *build* (@sec-build) que l'on verra juste après, le moteur `Docker` va essayer de construire l'image selon les spécifications du `Dockerfile`, comme s'il partait d'un ordinateur vierge ne contenant que le système de l'image de base. Si des librairies manquent, le processus de *build* devrait renvoyer une erreur, qui s'affichera dans les *logs* de l'application, affichés par défaut dans la console. Quand on a de la chance, les _logs_ décrivent explicitement les librairies système manquantes. Mais souvent, les messages d'erreur ne sont pas très explicites, et il faut alors éplucher les _logs_ pour trouver l'information pertinente.
 
-::: {.callout-note collapse="false"}
-## L'instruction `COPY`
-La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine : pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
-:::
-
-
 Nous n'avons ici vu que les commandes `Docker` les plus fréquentes, il en existe beaucoup d'autres en pratique. Il est recommandé de consulter la [documentation officielle](https://docs.docker.com/engine/reference/builder/) pour comprendre leur utilisation.
+
+::: {.callout-note}
+## L'importance du fichier `.dockerignore`
+
+Lors d'un `docker build`, l'intégralité du dossier passé comme *build context* est transmise au moteur `Docker`, y compris les données, secrets et fichiers inutiles à la construction de l'image. Sur le modèle du `.gitignore`, un fichier `.dockerignore` placé à la racine du projet permet de les exclure du contexte de _build_ : ils ne sont alors ni transmis au moteur `Docker` ni copiables par un `COPY`.
+
+```{.bash filename=".dockerignore" no-prefix=true}
+.venv/
+.git/
+.env
+```
+
+C'est tout d'abord une mesure essentielle de **sécurité** : un fichier `.env` contenant des secrets (mots de passe, clés API) copié dans l'image via un `COPY` y reste accessible à quiconque la télécharge --- même s'il est supprimé par une instruction ultérieure, il persiste dans les couches inférieures de l'image. Exclure les fichiers de secrets du contexte de _build_ est donc essentiel ; **les secrets sont passés à l'exécution**, via des variables d'environnement (`docker run -e`) ou un gestionnaire de secrets.
+
+Le `.dockerignore` évite également d'alourdir inutilement le contexte de _build_. Par exemple, la commande `uv add flask` réalisée en local a pour effet de créer l'environnement virtuel (dossier `.venv/`) dans le projet. De même, un projet versionné avec `Git` contient un dossier `.git/`. Ces dossiers, potentiellement volumineux, alourdiraient chaque _build_.
+:::
 
 ## Construction d'une image Docker {#sec-build}
 
@@ -382,18 +392,9 @@ Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la c
 - le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite exporter (@sec-exp-docker) ou importer (@sec-imp-docker) une image `Docker` à partir d'un dépôt distant.
 
 ::: {.callout-note}
-## Alléger le contexte de _build_ avec `.dockerignore`
+## Éviter le tag `latest`
 
-Lors d'un `docker build`, l'intégralité du dossier passé comme *build context* est transmise au moteur `Docker`, y compris les fichiers inutiles à la construction de l'image. Or le `uv add flask` réalisé en local a pour effet de créer l'environnement virtuel (dossier `.venv/`) dans le projet, et un projet versionné avec `Git` contient un dossier `.git/` : ces dossiers, potentiellement volumineux, alourdiraient chaque _build_.
-
-Un fichier `.dockerignore`, placé à la racine du projet, permet de les exclure du contexte de _build_, sur le modèle du `.gitignore` :
-
-```{.bash filename=".dockerignore" no-prefix=true}
-.venv/
-.git/
-```
-
-Les fichiers exclus ne sont ni transmis au moteur `Docker` ni copiables par un `COPY` --- des données volumineuses peuvent être exclues de la même manière.
+Lorsqu'aucun tag n'est spécifié lors du _build_, `Docker` attribue par défaut le tag `latest` à l'image. Ce tag constitue une **cible mobile** : il désigne automatiquement la dernière version construite, sans garantie de reproductibilité --- le même `Dockerfile` peut produire des images différentes à des moments différents. Pour un projet destiné à être partagé ou déployé, il est préférable d'utiliser des **tags explicites** (par exemple `1.0.0` ou `2024-01-15`) qui figent la version de l'image et permettent d'identifier précisément ce qui est exécuté.
 :::
 
 Regardons ce qui se passe en pratique lorsque l'on essaie de construire notre image. Le tag de celle-ci est `myflaskapp`:
@@ -452,8 +453,6 @@ $ docker build -t myflaskapp .
 #10 naming to docker.io/library/myflaskapp done
 #10 DONE 0.1s
 ```
-
-
 
 Le moteur `Docker` essaie de construire notre image séquentiellement à partir des commandes spécifiées dans le `Dockerfile`. S'il rencontre une erreur, la procédure s'arrête, et il faut alors trouver la source du problème dans les *logs* et adapter le `Dockerfile` en conséquence.
 
