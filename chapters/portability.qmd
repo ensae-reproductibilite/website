@@ -174,7 +174,7 @@ Si la version de `Python` n'est pas disponible sur la machine, `uv` cherche auto
 ::: {.callout-note}
 ## Figer ou faire évoluer les versions ?
 
-Le `uv.lock` fige les versions exactes de toutes les dépendances, ce qui permet de garantir la reproductibilité. Mais **des versions figées vieillissent**, et peuvent amener à passer à côté de correctifs de sécurité importants, de nouvelles fonctionnalités utiles, etc.. Il est recommandé de **faire évoluer fréquemment les versions des dépendances avec `uv lock --upgrade`** pour **limiter l'influence des _breaking changes_** en les gérant en continu plutôt que tous d'un coup à un moment forcément inopportun.
+Le `uv.lock` fige les versions exactes de toutes les dépendances, ce qui permet de garantir la reproductibilité. Mais **des versions figées vieillissent**, et peuvent amener à passer à côté de correctifs de sécurité importants, de nouvelles fonctionnalités utiles, etc. Il est recommandé de **faire évoluer fréquemment les versions des dépendances avec `uv lock --upgrade`** pour **limiter l'influence des _breaking changes_** en les gérant en continu plutôt que tous d'un coup à un moment forcément inopportun.
 :::
 
 ### Aide-mémoire
@@ -215,9 +215,9 @@ Pour dépasser cette limite, un changement de perspective est nécessaire : **au
 
 ## Fonctionnement
 
-Les machines virtuelles sont de **véritables ordinateurs**, obtenus en "découpant" virtuellement un serveur informatique physique en une multitude de machines de taille plus ou moins importante. Elles possèdent les mêmes caractéristiques qu'une machine physique, et en particulier intègrent un **système d'exploitation** --- en général, une distribution `Linux`. Les infrastructures _cloud_ reposent en grande partie sur les VM : les _cloud providers_ louent des portions de leurs serveurs physiques sous forme de VM. 
+Les machines virtuelles sont de **véritables ordinateurs**, obtenus en "découpant" virtuellement un serveur informatique physique en une multitude de machines de taille plus ou moins importante. Elles possèdent les mêmes caractéristiques qu'une machine physique, et en particulier intègrent un **système d'exploitation** --- en général, une distribution `Linux`. Les infrastructures _cloud_ reposent en grande partie sur les VM : les _cloud providers_ louent des portions de leurs serveurs physiques sous forme de VM.
 
-Les machines virtuelles ont des avantages indéniables. Elles permettent notamment aux _cloud providers_ de louer à leurs clients des portions de leurs serveurs physiques selon différentes configurations (CPU, RAM, GPU, stockage, etc.), ce qui permet de **maximiser leur utilisation**. Les VM d'un même _serveur_ offrant une **isolation complète** les unes des autres, elles constituent une offre très **sécurisée**. Elles ont néanmoins le gros inconvénient d'être assez **lourdes et complexes à répliquer et à distribuer**. Elles sont donc **reproductibles** --- il est possible de spécifier finement leur configuration via des _scripts_ -- mais **difficilement portables** : elles ne sont pas une solution qui se prête facilement à la redistribution à des utilisateurs.
+Les machines virtuelles ont des avantages indéniables. Elles permettent notamment aux _cloud providers_ de louer à leurs clients des portions de leurs serveurs physiques selon différentes configurations (CPU, RAM, GPU, stockage, etc.), ce qui permet de **maximiser leur utilisation**. Les VM d'un même _serveur_ offrant une **isolation complète** les unes des autres, elles constituent une offre très **sécurisée**. Elles ont néanmoins le gros inconvénient d'être assez **lourdes et complexes à répliquer et à distribuer**. Elles sont donc **reproductibles** --- il est possible de spécifier finement leur configuration via des _scripts_ --- mais **difficilement portables** : elles ne sont pas une solution qui se prête facilement à la redistribution à des utilisateurs.
 
 Comme les machines virtuelles, les conteneurs permettent d'**encapsuler l'environnement (librairies système, application, configuration) nécessaire à l'exécution de l'application**. Mais, à l'inverse d'une machine virtuelle, **un conteneur n'embarque pas de système d'exploitation propre : il partage le noyau de la machine hôte** qui l'exécute, et seules les couches logicielles situées au-dessus du noyau (librairies, binaires, application) lui sont propres (@fig-vm-container). Les instructions lancées par le conteneur sont exécutées directement par le noyau de l'hôte. Ainsi, les conteneurs sont une **solution beaucoup plus légère que les VM**.
 
@@ -239,11 +239,11 @@ Le **moteur de conteneurisation** sert d'intermédiaire entre les applications c
 
 Comme pour les environnements virtuels, il existe différentes implémentations de la technologie des conteneurs, comme [`Docker`](https://www.docker.com/) ou encore [`Podman`](https://podman.io/). En pratique, **l'implémentation offerte par `Docker` est devenue largement prédominante**, au point qu'il est courant d'utiliser de manière interchangeable les termes _"conteneuriser"_ et _"dockeriser"_ une application. C'est donc cette implémentation que nous allons étudier et utiliser tout au long de ce cours.
 
-### Installation et environnements bacs à sable
+### Installation et environnements _bac à sable_
 
 `Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents systèmes d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateur sur son poste pour pouvoir faire cette installation.
 
-Il existe également des environnements en ligne pouvant servir de bacs à sable lorsque l'installation de `Docker` n'est pas possible. [GitHub Codespaces](https://github.com/features/codespaces), déjà présenté dans le chapitre sur le [terminal `Linux`](/chapters/linux101.qmd), est un environnement de développement _cloud_ avec un terminal `Linux` complet, accessible depuis un dépôt `GitHub`, dans lequel `Docker` est disponible. Il permet ainsi de tester `Docker` en ligne comme sur une installation personnelle, avec la possibilité de _cloner_ le dépôt de travail directement à l'initialisation du service. L'usage gratuit est néanmoins soumis à un quota mensuel d'heures d'utilisation.
+Il existe également des environnements en ligne pouvant servir de bac à sable lorsque l'installation de `Docker` n'est pas possible. [GitHub Codespaces](https://github.com/features/codespaces), déjà présenté dans le chapitre sur le [terminal `Linux`](/chapters/linux101.qmd), est un environnement de développement _cloud_ avec un terminal `Linux` complet, accessible depuis un dépôt `GitHub`, dans lequel `Docker` est disponible. Il permet ainsi de tester `Docker` en ligne comme sur une installation personnelle, avec la possibilité de _cloner_ le dépôt de travail directement à l'initialisation du service. L'usage gratuit est néanmoins soumis à un quota mensuel d'heures d'utilisation.
 
 Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est particulièrement adaptée à la phase de développement. Au fur et à mesure que l'on se rapproche de la mise en production, il devient pertinent d'évoluer vers une utilisation plus automatisée de `Docker` par le biais de **_batchs_ d'intégration continue**.
 
@@ -336,10 +336,9 @@ Construire une image `Docker` a pour but d'**encapsuler l'environnement nécessa
 
 Pour cela, on va spécifier une **recette de construction reproductible** de l'environnement souhaité dans un fichier standard : le `Dockerfile`. Ce fichier texte contient une série de commandes qui permettent de **spécifier les caractéristiques de l'environnement souhaité**. Ces fichiers peuvent être plus ou moins complexes selon l'application que l'on cherche à conteneuriser, mais leur structure est assez normalisée.
 
-L'idée générale est de partir d'une couche de base -- elle même une image `Docker` fournie par un éditeur -- et y ajouter des couches en fonction des besoins de notre application. Pour illustrer cela, analysons ligne à ligne le `Dockerfile` nécessaire pour construire une image `Docker` de notre application `Flask`.
+L'idée générale est de partir d'une couche de base --- elle-même une image `Docker` fournie par un éditeur --- et y ajouter des couches en fonction des besoins de notre application. Pour illustrer cela, analysons ligne à ligne le `Dockerfile` nécessaire pour construire une image `Docker` de notre application `Flask`.
 
 ```{.dockerfile filename="Dockerfile"}
-
 FROM astral/uv:python3.14-trixie-slim #<1>
 
 WORKDIR /app #<2>
@@ -352,7 +351,7 @@ COPY src ./src #<4>
 ENV FLASK_APP="src/myflaskapp/app.py" #<5>
 EXPOSE 5000 #<6>
 
-CMD ["uv", "run", "flask", "run"] #<7>
+CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"] #<7>
 ```
 1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image [`astral/uv:python3.14-trixie-slim`](https://hub.docker.com/r/astral/uv), publiée par Astral, l'éditeur d'`uv` : elle embarque `uv` et un interpréteur `Python` 3.14 sur une base `Debian` allégée (`trixie-slim`). Le choix de cette image plutôt que d'une image `python` nue est expliqué dans @nte-image-uv ;
 2. `WORKDIR` : spécifie le répertoire de travail de l'image. Toutes les commandes suivantes seront exécutées depuis ce répertoire. C'est l'équivalent `Docker` de la commande `cd` (voir [Linux 101](/chapters/linux101.qmd)) ;
@@ -360,7 +359,7 @@ CMD ["uv", "run", "flask", "run"] #<7>
 4. `COPY` : copie le dossier `src/`, qui contient le code source du projet, sur l'image `Docker`. Par défaut, une image ne contient aucun fichier du projet : il faut explicitement indiquer à `Docker` les fichiers nécessaires à la construction et à l'exécution ;
 5. `ENV` : crée une variable d'environnement qui sera accessible à l'application dans le conteneur. Ici, on définit une variable d'environnement attendue par `Flask`, qui spécifie le chemin du script permettant de lancer l'application ;
 6. `EXPOSE` : informe `Docker` que le conteneur "écoute" sur le port 5000, qui est le port par défaut utilisé par le serveur web de `Flask` ;
-7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, `uv run flask run` lance la commande `flask run` dans l'environnement virtuel du projet.
+7. `CMD` : spécifie la commande que doit exécuter le conteneur lors de son lancement. Il s'agit d'une liste, qui contient les différentes parties de la commande sous forme de chaînes de caractères. Ici, `uv run flask run --host=0.0.0.0` lance la commande `flask run` dans l'environnement virtuel du projet ; l'option `--host=0.0.0.0` fait écouter le serveur sur toutes les interfaces du conteneur, condition nécessaire pour que le *mapping* de ports `-p` fonctionne (sans elle, `Flask` n'écouterait que sur `127.0.0.1`, injoignable depuis la machine hôte).
 
 :::: {#nte-image-uv .callout-note}
 ## Comment bien choisir l'image de base ?
@@ -484,7 +483,7 @@ Intéressons-nous un peu plus en détail aux *logs* de l'étape de *build* 👆�
 
 Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/5] FROM ...`, `#6 [2/5] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Comme défini plus haut, une image `Docker` est un **empilement de couches (_layers_)** en lecture seule, elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et **chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche**. À la fin du *build*, `Docker` écrit l'image et lui attribue un ***hash*** (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
 
-Cette architecture en couches successives peut sembler être un détail technique, mais c'est en fait extrêmement utile en pratique car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il ***cache* chacune des couches intermédiaires**[^cacheCI].
+Cette architecture en couches successives peut sembler être un détail technique, mais c'est en fait extrêmement utile en pratique car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il ***cache* chacune des couches intermédiaires**.
 
 Par exemple, si l'on modifie la cinquième commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'**invalidation du cache** : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte que ce qui est le plus susceptible d'être modifié soit placé à la fin du fichier, et inversement. C'est pour cela qu'on a fait le choix de **placer la copie et l'installation de l'environnement virtuel avant la copie du code source de l'application**, qui aura tendance à être modifiée plus souvent.
 
@@ -565,7 +564,7 @@ Les conteneurs peuvent être utilisés pour réaliser des tâches très différe
 - le conteneur effectue une **tâche "one-shot"**, c'est-à-dire une opération qui a vocation à s'effectuer en un certain temps, suite à quoi **le conteneur s'éteint automatiquement** ;
 - le conteneur **exécute une application**. Dans ce cas, on souhaite que le conteneur reste en vie aussi longtemps que l'on souhaite utiliser l'application en question.
 
-Dans notre cas, on se situe dans la seconde configuration puisque l'on veut déployer une application web. Lorsque l'application tourne, elle expose sur le *localhost*, accessible depuis un navigateur web --- en l'occurrence, à l'adresse [http://localhost:8000/](http://localhost:8000/). Les calculs sont effectués sur un serveur local, et le navigateur sert d'interface avec l'utilisateur, comme lors de l'utilisation d'un _notebook_ `Jupyter` par exemple.
+Dans notre cas, on se situe dans la seconde configuration puisque l'on veut déployer une application web. Lorsque l'application tourne, elle est accessible sur le *localhost* depuis un navigateur web --- en l'occurrence, à l'adresse [http://localhost:8000/](http://localhost:8000/). Les calculs sont effectués sur un serveur local, et le navigateur sert d'interface avec l'utilisateur, comme lors de l'utilisation d'un _notebook_ `Jupyter` par exemple.
 
 ![L'application `Flask` conteneurisée, accessible depuis un navigateur à l'adresse `http://localhost:8000/`.](/static/portability/navigateur-localhost.png){fig-align="center" fig-alt="Maquette d'une fenêtre de navigateur web : la barre d'adresse affiche localhost:8000 et la page affiche le message Hello, World! servi par l'application Flask qui tourne dans le conteneur."}
 
@@ -577,7 +576,6 @@ Par défaut, les instructions d'un `Dockerfile` s'exécutent avec l'utilisateur 
 Concrètement, les installations qui exigent des droits _root_ (par exemple `RUN apt-get install`) se placent en début de `Dockerfile`, puis l'instruction `USER` bascule sur un utilisateur non _root_ --- créé au préalable via `RUN useradd` --- pour les instructions restantes et le lancement du conteneur. Le `Dockerfile` ci-dessous reprend l'exemple `myflaskapp` en y ajoutant cette bascule :
 
 ```{.dockerfile filename="Dockerfile"}
-
 FROM astral/uv:python3.14-trixie-slim
 
 WORKDIR /app
@@ -610,7 +608,7 @@ Le `chown` associé à la création de l'utilisateur donne à `appuser` la propr
 Jusqu'à maintenant, toutes les commandes `Docker` que nous avons exécutées se sont passées en local. Ce mode de fonctionnement peut être intéressant pour la phase de développement et d'expérimentation. Mais comme on l'a vu, un des gros avantages de `Docker` est la facilité de redistribution des images construites, qui peuvent :
 
 - être **réutilisées par des utilisateurs finaux** qui s'intéressent à déployer notre application sur leur infrastructure ;
-- être utilisées pour **déployer l'application sur un infrastructure de production** (mise en production).
+- être utilisées pour **déployer l'application sur une infrastructure de production** (mise en production).
 
 Dans les deux cas, il nous faut _push_ notre image sur un **registre distant**, à partir duquel les utilisateurs pourront la télécharger. Plusieurs possibilités existent selon le contexte de travail : une entreprise peut avoir un dépôt interne, comme un registre `GitLab` par exemple. Si le projet est _open source_, on peut utiliser le [Docker Hub](https://hub.docker.com/).
 
@@ -635,7 +633,7 @@ c5ec52c98b31: Pushed
 v0.0.1: digest: sha256:b75fe53fd1990c3092ec41ab0966a9fbbb762f3047957d99327cc16e27c68cc9 size: 1574
 ```
 
-## Importer (_pull-) une image `Docker` {#sec-imp-docker}
+## Importer (_pull_) une image `Docker` {#sec-imp-docker}
 
 En supposant que le dépôt utilisé pour uploader l'image est public, la procédure que doit suivre un utilisateur pour la télécharger se résume à utiliser la commande `docker pull compte/projet:version`.
 

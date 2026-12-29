@@ -1,0 +1,23 @@
+# Audit du chapitre `portability`
+
+Chapitre `portability` — audit du 2026-12-29, révision `e6fe9a0` (modifications non commitées : corrections de typos appliquées pendant l'audit, voir message de l'agent).
+
+Légende : `- [ ]` à traiter · `- [x]` traité · les arbitrages utilisateur sont notés dans le texte · règle asymétrique pour les slides : constats **slides → chapitre** bienvenus · **aucun constat chapitre → slides** (passe `sync-chapter-slides` séparée) · **aucun constat FR ↔ EN** (passe `sync-translations` séparée).
+
+### Bloquant
+
+- [x] **BD-01** — `chapters/portability.qmd:355` : le `CMD` du `Dockerfile` principal est `CMD ["uv", "run", "flask", "run"]` sans `--host=0.0.0.0`. Or l'exemple enchaîne `docker run -d -p 8000:5000` (l. 533) puis annonce l'application accessible sur `http://localhost:8000/` (l. 568) : le serveur de dev Flask écoute par défaut sur `127.0.0.1` *dans le conteneur*, la connexion publiée échouerait donc pour un étudiant qui reproduce l'exemple. Le `docker ps` montré (l. 556, `"uv run flask run --…"`) et le `Dockerfile` de la note non-root (l. 602) incluent bien `--host=0.0.0.0`, ce qui confirme l'intention. **Solution** : passer le `CMD` principal à `["uv", "run", "flask", "run", "--host=0.0.0.0"]` et ajuster l'annotation 7 en conséquence. **Fait (2026-12-29)** : `CMD` corrigé avec `--host=0.0.0.0`, annotation 7 enrichie (rôle de l'option pour le *mapping* de ports) ; rendu de contrôle OK.
+
+### Majeur
+
+- [ ] **BD-02** — `chapters/portability.qmd:310-316` : la sortie montrée de `uv add flask` (« Resolved 107 packages », « Uninstalled 4 packages » avec des lignes en `-`) ne correspond pas à un premier `uv add flask` sur un projet vierge (attendu : une dizaine de paquets résolus, « Installed N packages » avec des `+`), et contredit le log de build plus bas (« Prepared 7 packages / Installed 7 packages », l. 445-455). **Solution** : remplacer par une sortie réaliste, par exemple `Resolved 12 packages in 27ms` puis `Installed 7 packages in 4ms` avec les `+ blinker==1.9.0`, `+ click==8.5.1`, etc. déjà présents dans le log de build.
+- [ ] **BD-03** — `chapters/portability.qmd:419-460` et `478-510` : les logs de build ne montrent que 5 étapes (`[1/5]`–`[5/5]`) alors que le `Dockerfile` (l. 341-355) en compte 8 (FROM, WORKDIR, COPY, RUN, COPY, ENV, EXPOSE, CMD) ; les étapes `ENV`/`EXPOSE`/`CMD` sont absentes alors que le texte affirme « chaque instruction du `Dockerfile` apparaît comme une étape numérotée » (l. 463). **Solution** : compléter les deux logs avec les étapes `ENV`/`EXPOSE`/`CMD` (renumérotation `[6/8]`…`[8/8]`) ou reformuler la phrase pour ne pas promettre l'exhaustivité.
+
+### Mineur
+
+- [ ] **BD-04** — `chapters/portability.qmd:320-327` : le `pyproject.toml` est présenté comme le fichier complet (« prend à ce stade la forme suivante ») mais sans bloc `[build-system]`, alors que l'arborescence est en src layout avec `__init__.py` (structure générée par `uv init`) ; sans `build-system`, `uv sync` n'installe pas le package lui-même. **Solution** : ajouter le bloc `[build-system]` (hatchling) ou préciser qu'il s'agit d'un extrait.
+- [ ] **BD-05** — `chapters/portability.qmd:105` et `205` : deux figures sont hotlinkées en externe (image `dataquest.io` en `.webp`, image `reddit` en `external-preview.redd.it` avec URL signée susceptible d'expirer), alors que toutes les autres figures du chapitre sont hébergées dans `/static/portability/`. **Solution** : télécharger ces deux images dans `static/portability/` et les référencer en local.
+- [ ] **BD-06** — `slides/sections/portability.qmd` (slide « `Docker` : installation ») : les slides FR présentent Play with Docker comme environnement bac à sable, absent du chapitre qui ne présente que GitHub Codespaces (l. 246). Constats slides → chapitre uniquement. **Solution** : mentionner Play with Docker dans le chapitre, ou arbitrer de le retirer des slides lors de la passe `sync-chapter-slides`.
+- [ ] **BD-07** — `PLAN.md` (PR `portability`, P0) : le plan mentionnait un « Dockerfile de production (multi-stage, utilisateur non root, healthcheck) » ; la note utilisateur non-root est en place (l. 572-606) mais ni multi-stage ni healthcheck n'apparaissent dans le chapitre. **Solution** : arbitrer — renvoyer ces notions au chapitre `deployment` (à écrire dans ce sens dans le chapitre) ou les ajouter ici.
+
+Contrôle de rendu effectué (`uv run quarto render chapters/portability.qmd`) : le crossref `@sec-imp-docker` et la note orpheline `[^cacheCI]` détectés pendant l'audit sont corrigés et ne produisent plus d'avertissement. Reste un avertissement de build venant du fichier anglais `chapters/en/portability.qmd` (note `2-en` définie mais non utilisée), hors périmètre de cet audit FR.
