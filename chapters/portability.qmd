@@ -705,12 +705,18 @@ Une seconde aide-mémoire pour les principales commandes `Docker` --- à lancer 
 | `docker images` | Lister les images disponibles sur la machine et quelques-unes de leurs propriétés (tags, taille, etc.) |
 | `docker system prune` | Supprimer les ressources inutilisées : conteneurs arrêtés, images orphelines, réseaux inutilisés et cache de _build_ (commande destructive, à utiliser avec précaution) |
 
-::: {.callout-tip title="À retenir"}
-- Un `Dockerfile` part d'une image de base (`FROM`) et y ajoute des couches : installation des dépendances (`RUN`), copie du code (`COPY`), commande de lancement (`CMD`).
-- Chaque instruction crée une couche que `Docker` met en cache : on place en fin de `Dockerfile` ce qui change le plus souvent. C'est pourquoi on copie et installe les dépendances (`pyproject.toml`, `uv.lock`) avant de copier le code.
-- `docker build` construit l'image, `docker run` lance un conteneur (avec `-p` pour rendre un port accessible depuis la machine hôte).
-- `docker push` publie l'image sur un dépôt, `docker pull` la récupère sur une autre machine.
-:::
+# Conclusion
+
+**Un projet qui fonctionne sur sa machine ne fonctionne pas forcément ailleurs** : le code contient de nombreuses adhérences à l'environnement de développement --- dépendances `Python`, dépendances dans d'autres langages, librairies système, chemins absolus, etc. --- qu'il est indispensable d'identifier et d'encapsuler pour rendre le projet **portable**. En effet, préparer une **mise en production** revient avant tout à **minimiser la friction** liée au passage du projet de son environnement de développement à son environnement de production.
+
+Différents outils permettent de favoriser la portabilité d'un projet :
+
+- **Les environnements virtuels constituent une première "boîte" d'isolation** : chaque projet dispose de sa propre version de `Python` et de ses propres _packages_, sans entrer en conflit avec les autres projets de la machine. Néanmoins, ils offrent une **reproductibilité limitée** : ils ne gèrent ni les librairies système ni les projets faisant intervenir plusieurs langages dans leur code source.
+- Les **conteneurs garantissent une reproductibilité beaucoup plus élevée**, empaquetant l'application (code source) et la totalité de l'environnement nécessaire à son exécution (interpréteur `Python`, librairies `Python` ou dans d'autres langages, librairies système).
+- **`Docker` est l'implémentation standard des conteneurs** : une **image** se construit (_build_) à partir d'un `Dockerfile`, qui spécifie les étapes à suivre pour construire l'environnement nécessaire à l'application. Une fois construite, une image se lance (_run_) pour devenir un **conteneur**, c'est-à-dire une instance vivante de l'image qui peut s'exécuter ou se déployer.
+- Plus légers qu'une machine virtuelle, **les conteneurs sont faciles à redistribuer**. De même qu'il existe des forges logicielles (`GitHub`, `GitLab`, etc.) pour le code, il existe des **registres de conteneurs** (`Docker Hub`, registre de conteneurs de `GitLab`, etc.) qui permettent à des utilisateurs finaux d'exécuter le projet sous forme d'**environnement reproductible**, et non seulement de code source.
+
+Ces outils constituent le socle de la mise en production d'un projet. Le chapitre [Déploiement](/chapters/deployment.qmd) montre comment automatiser la phase de _build_ des images ainsi que leur déploiement sur une infrastructure de production. L'[application fil rouge](/chapters/application.qmd#partie3) met en œuvre tous ces éléments sur un cas concret.
 
 ::::
 
