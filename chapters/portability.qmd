@@ -35,18 +35,17 @@ Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilit
 
 # Introduction : la notion de portabilité
 
-![Image empruntée à [devrant.com](https://devrant.com/rants/174386/when-i-say-but-it-works-on-my-machine)](/static/portability/IWOMM.jpg){fig-align="center"}
+![Image empruntée à [devrant.com](https://devrant.com/rants/174386/when-i-say-but-it-works-on-my-machine)](/static/portability/IWOMM.jpg){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
 Dans les chapitres précédents, nous avons vu un ensemble de bonnes pratiques qui permettent de considérablement améliorer la qualité d'un projet : rendre le code plus lisible, adopter une architecture de projet normalisée et évolutive et versionner proprement son code sur un dépôt `GitHub` {{< fa brands github >}}.
 
-Une fois ces bonnes pratiques appliquées à notre projet, ce dernier apparaît largement partageable. Du moins en théorie, car la pratique est souvent plus compliquée : il y a fort à parier que si vous essayez d'exécuter votre projet sur un autre environnement d'exécution (un autre ordinateur, un serveur, etc.), les choses ne se passent pas du tout comme attendu. Cela signifie que qu'**en l'état, le projet n'est pas portable : il n'est pas possible, sans modifications coûteuses, de l'exécuter dans un environnement différent de celui dans lequel il a été développé**.
+Une fois ces bonnes pratiques appliquées à notre projet, ce dernier apparaît largement partageable. Du moins en théorie, car la pratique est souvent plus compliquée : il y a fort à parier que si l'on essaie d'exécuter le projet sur un autre environnement d'exécution (un autre ordinateur, un serveur, etc.), les choses ne se passent pas du tout comme prévu. Cela signifie qu'**en l'état, le projet n'est pas portable : il n'est pas possible, sans modifications coûteuses, de l'exécuter dans un environnement différent de celui dans lequel il a été développé**.
 
 La raison principale est qu'un code ne vit pas dans une bulle isolée, il contient en général de nombreuses adhérences, plus ou moins visibles, au langage et à l'environnement dans lesquels il a été développé :
 
 - des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
-- des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `Pytorch` a quant à lui besoin de `C++` ;
-- des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_
-qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes (notamment `GDAL`) qui sont propres à chaque système d'exploitation ;
+- des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `PyTorch` a quant à lui besoin de `C++` ;
+- des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_ qui ne seront pas les mêmes selon le système d'exploitation utilisé et certains paramètres matériels (par exemple, selon que Windows utilise une version 32 ou 64 bits). Par exemple, les librairies de manipulation ou de visualisation de données spatiales (`GeoPandas`, `Folium`) reposent sur des librairies systèmes (notamment `GDAL`) qui sont propres à chaque système d'exploitation ;
 - des **chemins absolus en dur** dans le code, qui attachent le projet à l'arborescence de fichiers d'une machine particulière.
 
 ::: {.callout-warning}
@@ -158,9 +157,9 @@ Cette manipulation reste utile pour comprendre ce qu'`uv` fait sous le capot, ma
 
 ### Choisir la version de `Python` du projet
 
-Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées.  Si la version spécifiée dans `.python-version` n'est pas présent sur la machine, `uv` le télécharge automatiquement au prochain `uv sync` ou `uv run`.
+Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` le télécharge automatiquement au prochain `uv sync` ou `uv run`.
 
-Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte, ce qui résout une limite majeure de `venv` évoquée plus haut (voir @nte-conda-historique).
+Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte", ce qui résout une limite majeure de `venv` évoquée plus haut (voir @nte-conda-historique).
 
 ### Recréer l'environnement ailleurs : le `uv.lock` plutôt que le `requirements.txt`
 
@@ -200,8 +199,7 @@ La technologie des conteneurs permet de répondre à ces différents problèmes.
 
 # Les conteneurs 🐋 {#sec-conteneurs}
 
-![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)
-](https://external-preview.redd.it/aR6WdUcsrEgld5xUlglgKX_0sC_NlryCPTXIHk5qdu8.jpg?auto=webp&s=5fe64dd318eec71711d87805d43def2765dd83cd){fig-align="center"}
+![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)](https://external-preview.redd.it/aR6WdUcsrEgld5xUlglgKX_0sC_NlryCPTXIHk5qdu8.jpg?auto=webp&s=5fe64dd318eec71711d87805d43def2765dd83cd){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
 ## Introduction
 
@@ -211,7 +209,7 @@ Néanmoins, comme on l'a vu, cette approche ne garantit pas une reproductibilit�
 
 Changeons de perspective : _au lieu de distribuer une recette permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur une machine contenant l'environnement pré-configuré ?_
 
-Bien entendu, on ve pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre ordinateur. Il existe deux approches principales pour cela:
+Bien entendu, on ne va pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre ordinateur. Il existe deux approches principales pour cela :
 
 - Les **machines virtuelles**. Cette approche n'est pas nouvelle.  Elle consiste à recréer, sur un serveur, un environnement informatique complet (matériel et système d'exploitation) qui réplique le comportement d'un véritable ordinateur.
 - Les **conteneurs**, une solution plus légère pour empaqueter un environnement informatique afin de répliquer le comportement d'une machine réelle.
@@ -222,16 +220,16 @@ Les machines virtuelles ont l'inconvénient d'être lourdes et complexes à rép
 
 Comme les machines virtuelles, les conteneurs permettent d'**empaqueter l'environnement (librairies système, application, configuration) nécessaire à l'exécution de l'application**. Mais, à l'inverse d'une machine virtuelle, **un conteneur n'embarque pas de système d'exploitation propre : il partage le noyau de la machine hôte** qui l'exécute, et seules les couches logicielles situées au-dessus du noyau (librairies, binaires, application) lui sont propres. Les instructions du conteneur sont exécutées directement par le noyau de l'hôte.
 
-La technologie des conteneurs permet ainsi de garantir une très **forte reproductibilité** tout en restant suffisamment légère pour **permettre une distribution et un déploiement simple aux utilisateurs**. Elle permet par ailleurs de **passer plus facilement à l'échelle dans le cadre d'une infrastructure conteneurisée**. Avec des machines virtuelles, chaque instance supplémentaire implique de provisionner et de configurer un système d'exploitation complet, puis l'environnement applicatif. Avec les conteneurs, la montée en charge est plus simple : l'image est construire de sorte à contenir tout l'environnement applicatif nécessaire, il suffit donc de disposer d'un hôte compatible (même système d'exploitation, _runtime_ de conteneurs installé) pour y lancer une nouvelle instance.
+La technologie des conteneurs permet ainsi de garantir une très **forte reproductibilité** tout en restant suffisamment légère pour **permettre une distribution et un déploiement simple aux utilisateurs**. Elle permet par ailleurs de **passer plus facilement à l'échelle dans le cadre d'une infrastructure conteneurisée**. Avec des machines virtuelles, chaque instance supplémentaire implique de provisionner et de configurer un système d'exploitation complet, puis l'environnement applicatif. Avec les conteneurs, la montée en charge est plus simple : l'image est construite de sorte à contenir tout l'environnement applicatif nécessaire, il suffit donc de disposer d'un hôte compatible (même système d'exploitation, _runtime_ de conteneurs installé) pour y lancer une nouvelle instance.
 
-![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png)
+![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png){fig-alt="Schéma comparatif : à gauche, des conteneurs qui partagent le noyau de la machine hôte ; à droite, des machines virtuelles embarquant chacune un système d'exploitation complet."}
 
 :::: {#nte-os-conteneur-hote .callout-note}
 ## OS du conteneur vs. OS de l'hôte
 
-Par abus de langage, on parle souvent du "systéme d'exploitation (OS) du conteneur". En réalité, **un conteneur n'embarque pas d'OS : il partage celui de la machine hôte**, qui exécute directement ses instructions. Ce que l'image contient, c'est l'**espace utilisateur (_userland_) d'un OS** --- bibliothèques, binaires, outils, gestionnaire de paquets --- et non son noyau. C'est pourquoi un conteneur basé sur une distribution `Alpine` tourne sans problème sur un hôte `Debian` : les deux distributions reposent sur le même noyau `Linux` (celui de l'hôte), seuls leurs espaces utilisateur diffèrent.
+Par abus de langage, on parle souvent du "système d'exploitation (OS) du conteneur". En réalité, **un conteneur n'embarque pas d'OS : il partage celui de la machine hôte**, qui exécute directement ses instructions. Ce que l'image contient, c'est l'**espace utilisateur (_userland_) d'un OS** --- bibliothèques, binaires, outils, gestionnaire de paquets --- et non son noyau. C'est pourquoi un conteneur basé sur une distribution `Alpine` tourne sans problème sur un hôte `Debian` : les deux distributions reposent sur le même noyau `Linux` (celui de l'hôte), seuls leurs espaces utilisateur diffèrent.
 
-Si la distribution spécifique de l'OS n'importe pas, **la famile d'OS doit en revanche être concordante** : un conteneur basé sur une distribution `Linux` ne peut tourner que sur un hôte basé sur une distribution `Linux`, et un conteneur basé sur `Windows` nécessite un hôte basé sur `Windows`. Faire tourner des conteneurs `Linux` sur un poste `Windows` ou `macOS` reste possible, mais uniquement parce que `Docker` y exécute au préalable une machine virtuelle `Linux`.
+Si la distribution spécifique de l'OS n'importe pas, **la famille d'OS doit en revanche être concordante** : un conteneur basé sur une distribution `Linux` ne peut tourner que sur un hôte basé sur une distribution `Linux`, et un conteneur basé sur `Windows` nécessite un hôte basé sur `Windows`. Faire tourner des conteneurs `Linux` sur un poste `Windows` ou `macOS` reste possible, mais uniquement parce que `Docker` y exécute au préalable une machine virtuelle `Linux`.
 ::::
 
 ## `Docker` {{< fa brands docker >}}, l'implémentation standard
@@ -242,7 +240,7 @@ Comme pour les environnements virtuels, il existe différentes implémentations 
 
 ### Installation et environnements bacs à sable
 
-`Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents système d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
+`Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents systèmes d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateurs sur son poste pour pouvoir faire cette installation.
 
 ::: {.callout-warning collapse="false"}
 ## Besoins en espace disque
@@ -252,31 +250,29 @@ Il est également recommandé d'avoir de l'espace disque libre car certaines ima
 Ceci est néanmoins à comparer à l'espace disque monstrueux que peut prendre un système d'exploitation complet (autour de 15GB pour Ubuntu ou Mac OS, 20GB par exemple pour Windows...). La distribution Linux la plus minimaliste ([Alpine](https://hub.docker.com/_/alpine/tags)) ne fait que 3Mo compressée et 5Mo une fois décompressée.
 :::
 
-Il existe également des environnements en ligne gratuits pouvant servir de bacs à sable s'il n'est pas possible pour vous d'installer `Docker`. _[Play with Docker](https://labs.play-with-docker.com)_ permet de tester en ligne `Docker` comme on pourrait le faire sur une installation personnelle. Néanmoins, ces services sont limités: la taille maximale des images décompressées est limitée à 2Go, les services connaissent des coupures en cas d'utilisation massive...
+Il existe également des environnements en ligne gratuits pouvant servir de bacs à sable lorsque l'installation de `Docker` n'est pas possible. _[Play with Docker](https://labs.play-with-docker.com)_ permet de tester en ligne `Docker` comme on pourrait le faire sur une installation personnelle. Néanmoins, ces services sont limités : la taille maximale des images décompressées est limitée à 2Go, les services connaissent des coupures en cas d'utilisation massive...
 
-Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est pratique pour apprendre et expérimenter. Néanmoins, en pratique, on utilise principalement `Docker` par le biais de l'intégration continue via `Github Actions` ou `Gitlab CI`.
+Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est pratique pour apprendre et expérimenter. Néanmoins, en pratique, on utilise principalement `Docker` par le biais de l'intégration continue via `GitHub Actions` ou `GitLab CI`.
 
 ### Principes
 
-![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/portability/docker-workflow.png)
+![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/portability/docker-workflow.png){fig-alt="Schéma du workflow Docker : un Dockerfile permet de construire (build) une image, stockée dans un registry, puis instanciée (run) sous forme de conteneurs."}
 
-Un conteneur Docker est mis à disposition sous la forme d'une **image**, c'est à dire d'un fichier binaire qui contient l'environnement nécessaire à l'exécution de l'application. Celui-ci est mis à disposition de tous sous une forme compressée sur un dépôt d'images publiques (le plus connu est `Dockerhub`).
+Un conteneur Docker est mis à disposition sous la forme d'une **image**, c'est-à-dire un fichier binaire qui contient l'environnement nécessaire à l'exécution de l'application. Celui-ci est mis à disposition de tous sous une forme compressée sur un dépôt d'images publiques (le plus connu est `DockerHub`).
 
-Avant de mettre à disposition une image, il est nécessaire de la construire (*build*). Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette — sous forme de commandes Linux — de construction de l'environnement.
+Avant de mettre à disposition une image, il est nécessaire de la construire (*build*). Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette --- sous forme de commandes Linux --- de construction de l'environnement.
 
-Une fois l'image construite, il est possible de faire deux actions:
+Une fois l'image construite, il est possible de faire deux actions :
 
-- La lancer (*run*) en local. Cela permet de tester l'application, éventuellement de la corriger en cas de mauvais fonctionnement. Le lancement de l'application permet de faire tourner l'image dans un environnement isolé qu'on appelle le conteneur (*container*), une instance vivante de l'image en quelques sortes[^assimilation].
-- La mettre à disposition sur un dépôt public pour permettre à d'autres (ou à soi-même) de la tester.  
-L'image va être uploadée (*push*) sur un dépôt (*registry*), public ou privé, depuis lequel les utilisateurs vont pouvoir télécharger l'image (*pull*).
+- La lancer (*run*) en local. Cela permet de tester l'application, éventuellement de la corriger en cas de mauvais fonctionnement. Le lancement de l'application permet de faire tourner l'image dans un environnement isolé qu'on appelle le conteneur (*container*), une instance vivante de l'image en quelque sorte[^assimilation].
+- La mettre à disposition sur un dépôt public pour permettre à d'autres (ou à soi-même) de la tester. L'image va être uploadée (*push*) sur un dépôt (*registry*), public ou privé, depuis lequel les utilisateurs vont pouvoir télécharger l'image (*pull*).
 
-[^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches.  
-Le second correspond à la version vivante du premier.
+[^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches : le second correspond à la version vivante du premier.
 
 ::: {.callout-note collapse="false"}
 ## Mettre à disposition son image `Docker`
 
-Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `Github` ou `Gitlab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.qmd), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
+Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `GitHub` ou `GitLab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.qmd), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
 :::
 
 ::: {.callout-tip title="À retenir"}
@@ -287,8 +283,6 @@ Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.do
 :::
 
 # `Docker` en pratique: un exemple
-
-[L'application fil rouge](/chapters/application.qmd) présente des exemples similaires sur notre cas d'usage qu'est une application visant à rendre public les résultats de notre modèle de _machine learning_.
 
 ## Application
 
@@ -389,7 +383,7 @@ La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fich
 :::
 
 
-Nous n'avons ici vu que les commandes `Docker` les plus fréquentes, il en existe beaucoup d'autres en pratique. N'hésitez pas à consulter la [documentation officielle](https://docs.docker.com/engine/reference/builder/) pour comprendre leur utilisation.
+Nous n'avons ici vu que les commandes `Docker` les plus fréquentes, il en existe beaucoup d'autres en pratique. Il est recommandé de consulter la [documentation officielle](https://docs.docker.com/engine/reference/builder/) pour comprendre leur utilisation.
 
 ## Construction d'une image Docker {#sec-build}
 
@@ -398,12 +392,12 @@ Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la c
 - le ***build context***. Il faut indiquer à `Docker` le chemin de notre projet, qui doit contenir le `Dockerfile`. En pratique, il est plus simple de se mettre dans le dossier du projet via la commande `cd`, puis de passer `.` comme *build context* pour indiquer à `Docker` de *build* "d'ici" ;
 - le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite exporter (@sec-exp-docker) ou importer (@sec-imp-docker) une image `Docker` à partir d'un dépôt distant.
 
-[^windows]: Si vous êtes sur Windows, les lignes de commande disponibles par défaut (`cmd` ou `Powershell`) sont peu pratiques. Il est recommandé d'utiliser la ligne de commande de `Git Bash` (une émulation minimaliste d'une ligne de commande `Linux`) qui vous permettra de faire des opérations en ligne de commande.
+[^windows]: Sous `Windows`, les lignes de commande disponibles par défaut (`cmd` ou `PowerShell`) sont peu pratiques. Il est recommandé d'utiliser `Git Bash` (une émulation minimaliste d'une ligne de commande `Linux`), qui permet de faire des opérations en ligne de commande.
 
 Regardons ce qui se passe en pratique lorsque l'on essaie de construire notre image. Le tag de celle-ci est `myflaskapp`:
 
 ```{.bash filename="terminal"}
-docker build -t myflaskapp .
+$ docker build -t myflaskapp .
 ```
 
 ```{.bash}
@@ -464,7 +458,7 @@ Le moteur `Docker` essaie de construire notre image séquentiellement à partir 
 Si tout se passe bien, `Docker` nous indique que le *build* a réussi et l'image est prête à être utilisée. On peut vérifier que l'image est bien disponible à l'aide de la commande `docker images`.
 
 ```{.bash filename="terminal"}
-docker images
+$ docker images
 ```
 
 ```{.bash}
@@ -479,14 +473,14 @@ Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape n
 
 Cela peut ressembler à des détails techniques, mais c'est en fait extrêmement utile en pratique, car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il *cache* chacune des couches intermédiaires[^cacheCI].
 
-Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte à ce qui est le plus susceptible d'être souvent modifié soit à la fin du fichier, et inversement.
+Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte que ce qui est le plus susceptible d'être modifié soit placé à la fin du fichier, et inversement.
 
 [^cacheCI]: Le _cache_ est très pratique pour une construction expérimentale en local. Malheureusement, lorsqu'on passe par des services d'intégration continue, l'utilisation du _cache_ est moins évidente car chaque `run` se fait sur une machine indépendante de la précédente.
 
 Pour illustrer cela, regardons ce qui se passe si l'on modifie le code de l'application (`hello-world.py`) et que l'on relance le *build* : les étapes précédant la copie du code, en particulier l'installation des dépendances, doivent être réutilisées depuis le cache.
 
 ```{.bash filename="terminal"}
-docker build . -t myflaskapp
+$ docker build . -t myflaskapp
 ```
 
 ```{.bash}
@@ -537,7 +531,7 @@ L'étape de *build* a permis de créer une *image* `Docker`. Une image doit êtr
 
 En l'état, on a donc juste *construit*, mais rien *lancé* : notre application ne tourne pas encore. Pour cela, il faut créer un *conteneur*, i.e. une instance vivante de l'image qui permet d'accéder à l'application. Cela se fait via la commande `docker run`.
 
-```{.bash filename="terminal" no-prefix=true}
+```{.bash filename="terminal"}
 $ docker run -d -p 8000:5000 myflaskapp:latest
 c9908aab50a1aa38295c7883b7f92a96e9520018919897c1d89ec84f039e0c01
 ```
@@ -551,7 +545,7 @@ Détaillons la syntaxe de cette commande :
 Lorsque l'on exécute `docker run`, `Docker` nous répond simplement un *hash* qui identifie le conteneur que l'on a lancé. On peut vérifier qu'il tourne bien avec la commande `docker ps`, qui renvoie toutes les informations associées au conteneur.
 
 ```{.bash filename="terminal"}
-docker ps
+$ docker ps
 ```
 
 ```{.bash}
@@ -564,9 +558,9 @@ Les conteneurs peuvent être utilisés pour réaliser des tâches très différe
 - le conteneur effectue une tâche "one-shot", c'est-à-dire une opération qui a vocation à s'effectuer en un certain temps, suite à quoi le conteneur peut s'arrêter ;
 - le conteneur exécute une application. Dans ce cas, on souhaite que le conteneur reste en vie aussi longtemps que l'on souhaite utiliser l'application en question.
 
-Dans notre cas d'application, on se situe dans la seconde configuration puisque l'on veut exécuter une application web. Lorsque l'application tourne, elle expose sur le *localhost*, accessible depuis un navigateur web — en l'occurrence, à l'adresse [http://localhost:8000/](http://localhost:8000/). Les calculs sont effectués sur un serveur local, et le navigateur sert d'interface avec l'utilisateur — comme lorsque vous utilisez un _notebook_ `Jupyter` par exemple.
+Dans notre cas d'application, on se situe dans la seconde configuration puisque l'on veut exécuter une application web. Lorsque l'application tourne, elle expose sur le *localhost*, accessible depuis un navigateur web --- en l'occurrence, à l'adresse [http://localhost:8000/](http://localhost:8000/). Les calculs sont effectués sur un serveur local, et le navigateur sert d'interface avec l'utilisateur --- comme lors de l'utilisation d'un _notebook_ `Jupyter` par exemple.
 
-Finalement, on a pu développer et exécuter une application complète sur notre environnement local, sans avoir eu à installer quoi que ce soit sur notre machine personnelle, à part `Docker.`
+Finalement, on a pu développer et exécuter une application complète sur notre environnement local, sans avoir eu à installer quoi que ce soit sur notre machine personnelle, à part `Docker`.
 
 ## Exporter une image `Docker` {#sec-exp-docker}
 
@@ -583,7 +577,7 @@ Le *workflow* pour uploader une image est le suivant :
 - uploader l'image avec `docker push compte/projet:version`
 
 ```{.bash filename="terminal"}
-docker push avouacr/myflaskapp:1.0.0
+$ docker push avouacr/myflaskapp:1.0.0
 ```
 
 ```{.bash}
@@ -602,7 +596,7 @@ c5ec52c98b31: Pushed
 En supposant que le dépôt utilisé pour uploader l'image est public, la procédure que doit suivre un utilisateur pour la télécharger se résume à utiliser la commande `docker pull compte/projet:version`
 
 ```{.bash filename="terminal"}
-docker pull avouacr/myflaskapp:1.0.0
+$ docker pull avouacr/myflaskapp:1.0.0
 ```
 
 ```{.bash}
@@ -622,7 +616,7 @@ docker.io/avouacr/myflaskapp:1.0.0
 
 ## Aide-mémoire
 
-Voici un premier aide-mémoire sur les principales commandes à intégrer dans un `Dockerfile`:
+Voici un premier aide-mémoire sur les principales commandes à intégrer dans un `Dockerfile` :
 
 | Commande | Principe |
 |----------|----------|
@@ -673,14 +667,14 @@ CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"]
 Le `chown` associé à la création de l'utilisateur donne à `appuser` la propriété du répertoire de travail `/app` : sans elle, `uv sync`, exécuté avec `appuser`, ne pourrait pas y créer l'environnement virtuel `.venv` (l'instruction `USER` ne modifie pas le propriétaire des fichiers copiés par `COPY`, qui restent la propriété de _root_ par défaut, mais lisibles par tous).
 ::::
 
-Une seconde aide-mémoire pour les principales commandes `Linux` est disponible ci-dessous:
+Une seconde aide-mémoire pour les principales commandes `Linux` est disponible ci-dessous :
 
 | Commande | Principe |
 |----------|----------|
 | `docker build . -t <tag>` | Construire l'image `Docker` à partir des fichiers dans le répertoire courant (`.`) en l'identifiant avec le tag `<tag>`  |
 | `docker run -it <tag>` | Lancer l'instance docker identifiée par `<tag>`  |
 | `docker images` | Lister les images disponibles sur la machine et quelques-unes de leurs propriétés (tags, volume, etc.) |
-| `docker system prune` | Faire un peu de ménage dans ses images `Docker` (bien réfléchir avant de faire tourner cette commande) |
+| `docker system prune` | Faire un peu de ménage dans ses images `Docker` (commande destructive, à utiliser avec précaution) |
 
 ::: {.callout-tip title="À retenir"}
 - Un `Dockerfile` part d'une image de base (`FROM`) et y ajoute des couches : installation des dépendances (`RUN`), copie du code (`COPY`), commande de lancement (`CMD`).
