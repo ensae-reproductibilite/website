@@ -65,7 +65,7 @@ Réfléchir à la portabilité d'un projet est une étape indispensable lorsque 
 
 # Les environnements virtuels {{< fa brands python >}} {#sec-virtualenv}
 
-## Introduction
+## Motivation
 
 Pour illustrer l'importance de travailler avec des environnements virtuels, imaginons un.e aspirant.e *data scientist* qui débuterait ses premiers projets.
 
@@ -90,13 +90,13 @@ Le concept d'environnement virtuel est techniquement très simple. On peut lui d
 
 On peut donc voir les environnements virtuels comme des **"boîtes" relativement isolées les unes des autres** : chaque projet dispose de sa propre installation de `Python` et de sa propre liste de _packages_ installés, sans interférer avec les autres projets de la machine. Développer dans un environnement virtuel vierge à chaque début de projet est une très bonne pratique pour accroître la reproductibilité des résultats.
 
-![Illustration du principe (Source: [dataquest](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/))](https://www.dataquest.io/wp-content/uploads/2022/01/python-virtual-envs1-1024x576.webp){fig-alt="Schéma illustrant le principe des environnements virtuels : plusieurs environnements isolés côte à côte sur une même machine, chacun contenant son propre interpréteur Python et ses propres packages."}
+![Illustration du principe (Source : [dataquest](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/))](https://www.dataquest.io/wp-content/uploads/2022/01/python-virtual-envs1-1024x576.webp){fig-alt="Schéma illustrant le principe des environnements virtuels : plusieurs environnements isolés côte à côte sur une même machine, chacun contenant son propre interpréteur Python et ses propres packages."}
 
 ## De `venv` à `uv` : l'implémentation retenue dans ce cours
 
-Le moteur natif des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un.
+Le moteur natif des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un. Des outils tiers ont cherché à simplifier cette gestion manuelle, comme [`virtualenv`](https://virtualenv.pypa.io/) --- l'ancêtre de `venv` --- ou [`pipenv`](https://pipenv.pypa.io/), qui combinait création d'environnement virtuel et installation des dépendances.
 
-Le [chapitre précédent](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute les commandes.
+Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute les commandes.
 
 Cette unification change aussi la donne sur la **version de `Python`**. Un environnement `venv` créé manuellement reste lié à la version de `Python` ayant servi à sa création : pour faire cohabiter des projets en `Python` 3.9 et 3.14 sur une même machine, il faut installer et gérer soi-même les interpréteurs. Avec `uv`, chaque projet peut au contraire embarquer **sa propre version de `Python`** : l'outil télécharge et gère lui-même les interpréteurs nécessaires, guidé par le fichier `.python-version` à la racine du projet et par la contrainte `requires-python` du `pyproject.toml`. C'était une grosse limite de `venv` pur, que `conda` résolvait également auparavant (voir @nte-conda-historique).
 
@@ -117,7 +117,7 @@ Désormais, [`uv`](https://docs.astral.sh/uv/) s'est imposé comme le standard _
 
 ### Rappel : la déclaration des dépendances
 
-Le [chapitre précédent](/chapters/architecture.qmd#sec-gerer-dependances-uv) a déjà présenté le volet "dépendances" d'`uv` : les dépendances directes se déclarent dans le `pyproject.toml` (commande `uv add`), les versions exactes de toutes les dépendances, y compris transitives, sont figées dans le `uv.lock`, et `uv sync` installe l'ensemble. Ce point n'est pas réexpliqué ici ; ce qui suit détaille le **mécanisme d'environnement virtuel** sur lequel ces commandes reposent, que le chapitre précédent n'a fait qu'évoquer.
+Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a déjà présenté le volet "dépendances" d'`uv` : les dépendances directes se déclarent dans le `pyproject.toml` (commande `uv add`), les versions exactes de toutes les dépendances, y compris transitives, sont figées dans le `uv.lock`, et `uv sync` installe l'ensemble. Ce point n'est pas réexpliqué ici ; ce qui suit détaille le **mécanisme d'environnement virtuel** sur lequel ces commandes reposent, que ce chapitre n'a fait qu'évoquer.
 
 ### Ce que contient l'environnement virtuel
 
@@ -163,9 +163,9 @@ Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Pyth
 
 ### Recréer l'environnement ailleurs : le `uv.lock` plutôt que le `requirements.txt`
 
-Inutile d'exporter quoi que ce soit à la main : le `uv.lock`, versionné avec le code, fait foi. Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` recrée l'environnement à l'identique --- mêmes versions, mêmes _hashes_ --- comme présenté dans le [chapitre précédent](/chapters/architecture.qmd#sec-uv-sync).
+Inutile d'exporter quoi que ce soit à la main : le `uv.lock`, versionné avec le code, fait foi. Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` recrée l'environnement à l'identique --- mêmes versions, mêmes _hashes_ --- comme présenté dans le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-uv-sync).
 
-On rencontre encore fréquemment des projets qui figent leurs dépendances dans un `requirements.txt`, souvent généré par `pip freeze > requirements.txt` : c'est un **format hérité** qu'il est utile de savoir lire, avec ses limites (dépendances transitives non résolues lorsqu'il est écrit à la main, résolution plus lente), détaillées dans le [chapitre précédent](/chapters/architecture.qmd#sec-gerer-dependances-uv). Pour un nouveau projet, la méthode `uv` (`pyproject.toml` + `uv.lock`) prime.
+On rencontre encore fréquemment des projets qui figent leurs dépendances dans un `requirements.txt`, souvent généré par `pip freeze > requirements.txt` : c'est un **format hérité** qu'il est utile de savoir lire, avec ses limites (dépendances transitives non résolues lorsqu'il est écrit à la main, résolution plus lente), détaillées dans le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv). Pour un nouveau projet, la méthode `uv` (`pyproject.toml` + `uv.lock`) prime.
 
 L'[application fil rouge](/chapters/application.qmd) met en pratique cette approche `uv` ; une variante manuelle avec `venv` y est également proposée pour comparaison.
 
@@ -201,17 +201,13 @@ La technologie des conteneurs permet de répondre à ces différents problèmes.
 
 ![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)](https://external-preview.redd.it/aR6WdUcsrEgld5xUlglgKX_0sC_NlryCPTXIHk5qdu8.jpg?auto=webp&s=5fe64dd318eec71711d87805d43def2765dd83cd){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
-## Introduction
+## Mieux encapsuler l'environnement du projet
 
-Avec les environnements virtuels, l'idée était de permettre à chaque utilisateur potentiel de notre projet d'installer sur son environnement d'exécution les packages nécessaires à la bonne exécution du projet.
+Avec les environnements virtuels, l'idée était de permettre à chaque utilisateur potentiel de notre projet d'installer sur son environnement d'exécution les packages nécessaires à la bonne exécution du projet. Néanmoins, cette approche ne garantit pas une reproductibilité parfaite et a l'inconvénient de demander beaucoup de gestion manuelle.
 
-Néanmoins, comme on l'a vu, cette approche ne garantit pas une reproductibilité parfaite et a l'inconvénient de demander beaucoup de gestion manuelle.
+Changeons de perspective : _au lieu de distribuer une recette permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur une machine contenant l'environnement pré-configuré ?_ Bien entendu, on ne va pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre machine. Il existe deux approches principales pour cela :
 
-Changeons de perspective : _au lieu de distribuer une recette permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur une machine contenant l'environnement pré-configuré ?_
-
-Bien entendu, on ne va pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre ordinateur. Il existe deux approches principales pour cela :
-
-- Les **machines virtuelles**. Cette approche n'est pas nouvelle.  Elle consiste à recréer, sur un serveur, un environnement informatique complet (matériel et système d'exploitation) qui réplique le comportement d'un véritable ordinateur.
+- Les **machines virtuelles**. Cette approche n'est pas nouvelle. Elle consiste à recréer, sur un serveur, un environnement informatique complet (matériel et système d'exploitation) qui réplique le comportement d'un véritable ordinateur.
 - Les **conteneurs**, une solution plus légère pour empaqueter un environnement informatique afin de répliquer le comportement d'une machine réelle.
 
 ## Fonctionnement
@@ -232,11 +228,11 @@ Par abus de langage, on parle souvent du "système d'exploitation (OS) du conten
 Si la distribution spécifique de l'OS n'importe pas, **la famille d'OS doit en revanche être concordante** : un conteneur basé sur une distribution `Linux` ne peut tourner que sur un hôte basé sur une distribution `Linux`, et un conteneur basé sur `Windows` nécessite un hôte basé sur `Windows`. Faire tourner des conteneurs `Linux` sur un poste `Windows` ou `macOS` reste possible, mais uniquement parce que `Docker` y exécute au préalable une machine virtuelle `Linux`.
 ::::
 
-## `Docker` {{< fa brands docker >}}, l'implémentation standard
+## `Docker`, l'implémentation standard {#sec-docker}
 
-Comme nous l'avons évoqué, le logiciel de conteneurisation (`Docker`) sert d'intermédiaire entre les applications conteneurisées et le noyau du système d'exploitation de la machine hôte.
+Le logiciel de conteneurisation (`Docker`) sert d'intermédiaire entre les applications conteneurisées et le noyau du système d'exploitation de la machine hôte.
 
-Comme pour les environnements virtuels, il existe différentes implémentations de la technologie des conteneurs. En pratique, l'implémentation offerte par `Docker` est devenue largement prédominante, au point qu'il est devenu courant d'utiliser de manière interchangeable les termes _"conteneuriser"_ et _"Dockeriser"_ une application. C'est donc cette implémentation que nous allons étudier et utiliser dans ce cours.
+Comme pour les environnements virtuels, il existe différentes implémentations de la technologie des conteneurs, comme [`Docker`](https://www.docker.com/) ou encore [`Podman`](https://podman.io/). En pratique, l'implémentation offerte par `Docker` est devenue largement prédominante, au point qu'il est devenu courant d'utiliser de manière interchangeable les termes _"conteneuriser"_ et _"Dockeriser"_ une application. C'est donc cette implémentation que nous allons étudier et utiliser dans ce cours.
 
 ### Installation et environnements bacs à sable
 
@@ -250,7 +246,7 @@ Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif e
 
 ![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/portability/docker-workflow.png){fig-alt="Schéma du workflow Docker : un Dockerfile permet de construire (build) une image, stockée dans un registry, puis instanciée (run) sous forme de conteneurs."}
 
-Un conteneur Docker est mis à disposition sous la forme d'une **image**, c'est-à-dire un fichier binaire qui contient l'environnement nécessaire à l'exécution de l'application. Celui-ci est mis à disposition de tous sous une forme compressée sur un dépôt d'images publiques (le plus connu est `DockerHub`).
+Une application conteneurisée est mise à disposition sous la forme d'une **image** : un empilement de couches en lecture seule (_layers_) qui contient l'environnement nécessaire à son exécution. L'image se distribue sous la forme d'une archive compressée sur un dépôt d'images publiques, le plus connu étant `Docker Hub`.
 
 Avant de mettre à disposition une image, il est nécessaire de la construire (*build*). Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette --- sous forme de commandes Linux --- de construction de l'environnement.
 
@@ -264,17 +260,17 @@ Une fois l'image construite, il est possible de faire deux actions :
 ::: {.callout-note collapse="false"}
 ## Mettre à disposition son image `Docker`
 
-Le répertoire d'images publiques le plus connu est [`DockerHub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `GitHub` ou `GitLab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.qmd), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `DockerHub` et un dépôt `GitHub`.
+Le répertoire d'images publiques le plus connu est [`Docker Hub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `GitHub` ou `GitLab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.qmd), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `Docker Hub` et un dépôt `GitHub`.
 :::
 
 ::: {.callout-tip title="À retenir"}
 - Un conteneur empaquette l'application et tout son environnement (librairies système, _packages_, configuration) mais s'appuie sur le système d'exploitation de la machine hôte : il est bien plus léger qu'une machine virtuelle.
 - `Docker` est l'implémentation standard des conteneurs.
-- Une **image** se construit (_build_) à partir d'un `Dockerfile`, se lance (_run_) sous forme de **conteneur**, et se partage (_push_ / _pull_) via un dépôt d'images comme `DockerHub`.
+- Une **image** se construit (_build_) à partir d'un `Dockerfile`, se lance (_run_) sous forme de **conteneur**, et se partage (_push_ / _pull_) via un dépôt d'images comme `Docker Hub`.
 - L'image est la recette figée, le conteneur en est une instance qui tourne.
 :::
 
-# `Docker` en pratique: un exemple
+# `Docker` en pratique : un exemple
 
 ## Application
 
@@ -344,7 +340,7 @@ EXPOSE 5000 #<6>
 
 CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"] #<7>
 ```
-1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image [`astral/uv:python3.14-trixie-slim`](https://hub.docker.com/r/astral/uv), publiée par Astral, l'éditeur d'`uv` : elle embarque `uv` et un interpréteur `Python` 3.14 sur une base `Debian` allégée (`trixie-slim`). Le conteneur héritera de l'espace utilisateur de cette image (bibliothèques, outils), mais pas de son noyau, qui reste celui de la machine hôte (voir @nte-os-conteneur-hote). Le choix de cette image plutôt que d'une image `python` nue est expliqué dans @nte-image-uv {{< fa brands linux >}} ;
+1. `FROM` : spécifie l'image de base. Une image `Docker` hérite toujours d'une image de base. Ici, on choisit l'image [`astral/uv:python3.14-trixie-slim`](https://hub.docker.com/r/astral/uv), publiée par Astral, l'éditeur d'`uv` : elle embarque `uv` et un interpréteur `Python` 3.14 sur une base `Debian` allégée (`trixie-slim`). Le conteneur héritera de l'espace utilisateur de cette image (bibliothèques, outils), mais pas de son noyau, qui reste celui de la machine hôte (voir @nte-os-conteneur-hote). Le choix de cette image plutôt que d'une image `python` nue est expliqué dans @nte-image-uv ;
 2. `WORKDIR` : spécifie le répertoire de travail de l'image. Ainsi, toutes les commandes suivantes seront exécutées depuis ce répertoire. C'est l'équivalent `Docker` de la commande `cd` (voir [Linux 101](/chapters/linux101.qmd)) ;
 3. `COPY` puis `RUN` : on copie d'abord les fichiers qui déclarent les dépendances (`pyproject.toml` et `uv.lock`), puis on recrée l'environnement virtuel du projet avec `uv sync` (voir @sec-virtualenv). Placer cette étape avant la copie du code permet à `Docker` de réutiliser le cache lorsque seul le code change (voir @sec-build) ;
 4. `COPY` : copie un fichier local sur l'image `Docker`. Par défaut, une image ne contient aucun fichier du projet : il faut explicitement indiquer à `Docker` les fichiers nécessaires à la construction et à l'exécution. On copie le code après les dépendances, car c'est la partie qui change le plus souvent (voir @sec-build) ;
@@ -360,7 +356,7 @@ CMD ["uv", "run", "flask", "run", "--host=0.0.0.0"] #<7>
 - partir d'une **image de base aussi légère que possible** pour limiter la taille de l'image finale : il n'est pas nécessaire d'utiliser une image disposant de {{< fa brands r-project >}} si on n'utilise que du {{< fa brands python >}} ;
 - partir de l'**image la plus "avancée" qui couvre nativement le plus de besoins de l'application**, tout en restant sur des images **publiées par des éditeurs fiables**.
 
-Ici, l'image `astral/uv:python3.14-trixie-slim` coche ces deux cases : base `Debian` allégée, interpréteur `Python` 3.14 et `uv` préinstallés, le tout publié par Astral, l'éditeur d'`uv`. Alternativement, on aurait pu partir d'une distribution `Linux` nue, mais il aurait alors fallu installer `Python` puis `uv` à chaque construction de l'image, ce qui rajoute pas mal de temps de calcul inutile, en plus de faire grossir l'image inutilement.
+Ici, l'image `astral/uv:python3.14-trixie-slim` coche ces deux cases : base `Debian` allégée {{< fa brands linux >}}, interpréteur `Python` 3.14 et `uv` préinstallés, le tout publié par Astral, l'éditeur d'`uv`. Alternativement, on aurait pu partir d'une distribution `Linux` nue, mais il aurait alors fallu installer `Python` puis `uv` à chaque construction de l'image, ce qui rajoute pas mal de temps de calcul inutile, en plus de faire grossir l'image inutilement.
 
 Reste la question de partir d'une image `uv` plutôt que d'une image `python` nue. Dans un conteneur, on pourrait se passer d'environnement virtuel sans trop de problème : le conteneur n'héberge qu'un seul projet, il n'y a donc que très peu de risque de conflits de dépendances entre projets. Partir d'une image `uv` reste néanmoins préférable pour deux raisons. D'abord, `uv` simplifie largement l'installation et la résolution des dépendances : une seule commande (`uv sync`) recrée l'environnement à l'identique à partir du `uv.lock`, là où il faudrait sinon enchaîner les `pip install` et gérer soi-même les versions. Ensuite, choisir directement l'image `uv` limite les installations à faire dans le `Dockerfile`, comme expliqué précédemment.
 ::::
@@ -372,7 +368,7 @@ Par essai et erreur. Lors de l'étape de *build* (@sec-build) que l'on verra jus
 
 ::: {.callout-note collapse="false"}
 ## L'instruction `COPY`
-La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine: pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
+La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fichiers appartenant au dossier de travail. Pour que `Docker` les trouve dans son contexte, il est nécessaire d'introduire une commande `COPY`. C'est un petit peu comme pour la cuisine : pour utiliser un produit dans une recette, il faut le sortir du frigo (fichier local) et le mettre sur la table.
 :::
 
 
@@ -475,11 +471,11 @@ astral/uv      python3.14-trixie-slim   e4ac6d31587b   11 days ago              
 
 Intéressons-nous un peu plus en détail aux *logs* de l'étape de *build* 👆️.
 
-Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/5] FROM ...`, `#6 [2/5] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Il faut voir une image `Docker` comme un empilement de couches (*layers*), qui sont elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche. À la fin du *build*, `Docker` écrit l'image et lui attribue un *hash* (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
+Dans les *logs*, chaque instruction du `Dockerfile` apparaît comme une étape numérotée (`#5 [1/5] FROM ...`, `#6 [2/5] WORKDIR ...`, etc.), suivie de sa durée d'exécution. Comme défini plus haut, une image `Docker` est un empilement de couches (_layers_) en lecture seule, elles-mêmes des images `Docker` : quand on hérite d'une image avec l'instruction `FROM`, on spécifie donc à `Docker` la couche initiale, sur laquelle il va construire le reste de notre environnement, et chaque instruction qui modifie le système de fichiers ajoute une nouvelle couche. À la fin du *build*, `Docker` écrit l'image et lui attribue un *hash* (la ligne `writing image sha256:...`), un identifiant unique fait de lettres et de chiffres.
 
 Cela peut ressembler à des détails techniques, mais c'est en fait extrêmement utile en pratique, car cela permet à `Docker` de faire du *caching*. Lorsqu'on développe un `Dockerfile`, il est fréquent de devoir modifier ce dernier de nombreuses fois avant de trouver la bonne recette, et on aimerait bien ne pas avoir à *rebuild* l'environnement complet à chaque fois. `Docker` gère cela très bien : il *cache* chacune des couches intermédiaires[^cacheCI].
 
-Par exemple, si l'on modifie la 5ème commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte que ce qui est le plus susceptible d'être modifié soit placé à la fin du fichier, et inversement.
+Par exemple, si l'on modifie la cinquième commande du `Dockerfile`, `Docker` va utiliser le cache pour ne pas avoir à recalculer les étapes précédentes, qui n'ont pas changé. Cela s'appelle l'_"invalidation du cache"_ : dès lors qu'une étape du `Dockerfile` est modifiée, `Docker` va recalculer toutes les étapes suivantes, mais seulement celles-ci. Conséquence directe de cette observation : il faut toujours ordonner les étapes d'un `Dockerfile` de sorte que ce qui est le plus susceptible d'être modifié soit placé à la fin du fichier, et inversement.
 
 [^cacheCI]: Le _cache_ est très pratique pour une construction expérimentale en local. Malheureusement, lorsqu'on passe par des services d'intégration continue, l'utilisation du _cache_ est moins évidente car chaque `run` se fait sur une machine indépendante de la précédente.
 
@@ -572,13 +568,13 @@ Finalement, on a pu développer et exécuter une application complète sur notre
 
 Jusqu'à maintenant, toutes les commandes `Docker` que nous avons exécutées se sont passées en local. Ce mode de fonctionnement peut être intéressant pour la phase de développement et d'expérimentation. Mais comme on l'a vu, un des gros avantages de `Docker` est la facilité de redistribution des images construites, qui peuvent ensuite être utilisées par de nombreux utilisateurs pour faire tourner notre application. Pour cela, il nous faut _uploader_ notre image sur un dépôt distant, à partir duquel les utilisateurs pourront la télécharger.
 
-Plusieurs possibilités existent selon le contexte de travail : une entreprise peut avoir un dépôt interne par exemple. Si le projet est _open source_, on peut utiliser le [DockerHub](https://hub.docker.com/).
+Plusieurs possibilités existent selon le contexte de travail : une entreprise peut avoir un dépôt interne par exemple. Si le projet est _open source_, on peut utiliser le [Docker Hub](https://hub.docker.com/).
 
 Le *workflow* pour uploader une image est le suivant :
 
-- créer un compte sur `DockerHub` ;
-- créer un projet (public) sur `DockerHub`, qui va héberger les images `Docker` du projet ;
-- sur un terminal, utiliser `docker login` pour s'authentifier au `DockerHub` ;
+- créer un compte sur `Docker Hub` ;
+- créer un projet (public) sur `Docker Hub`, qui va héberger les images `Docker` du projet ;
+- sur un terminal, utiliser `docker login` pour s'authentifier au `Docker Hub` ;
 - on va modifier le *tag* que l'on fournit lors du *build* pour spécifier le chemin attendu. Dans notre cas : `docker build -t compte/projet:version .` ;
 - uploader l'image avec `docker push compte/projet:version`
 
@@ -599,7 +595,7 @@ c5ec52c98b31: Pushed
 
 ## Importer une image `Docker` {#sec-imp-docker}
 
-En supposant que le dépôt utilisé pour uploader l'image est public, la procédure que doit suivre un utilisateur pour la télécharger se résume à utiliser la commande `docker pull compte/projet:version`
+En supposant que le dépôt utilisé pour uploader l'image est public, la procédure que doit suivre un utilisateur pour la télécharger se résume à utiliser la commande `docker pull compte/projet:version`.
 
 ```{.bash filename="terminal"}
 $ docker pull avouacr/myflaskapp:1.0.0

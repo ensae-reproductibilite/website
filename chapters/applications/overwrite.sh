@@ -102,7 +102,7 @@ REPLACED=0
 legend() {
   case $1 in
     GITHUB_USERNAME) echo "votre compte GitHub" ;;
-    DOCKERHUB_USERNAME) echo "votre compte DockerHub" ;;
+    DOCKERHUB_USERNAME) echo "votre compte Docker Hub" ;;
     SSPCLOUD_USERNAME) echo "votre identifiant SSP Cloud, sans le préfixe user- (ex. prenom-nom)" ;;
     APP_NAME) echo "un nom unique pour l'URL de votre API, ex. dvf-<prenom>" ;;
   esac
