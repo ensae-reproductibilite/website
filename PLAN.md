@@ -63,10 +63,11 @@ Objectif : mettre à jour le contenu du cours pour atteindre l'état de l'art ac
 
 ## PR `portability` — à faire (structurante, avant les autres chapitres techniques)
 
-- [ ] **[P0]** Réécrire le chapitre autour de `pyproject.toml` + `uv` : il n'enseigne encore que venv, conda et `pip freeze`, en contradiction avec les slides et le fil rouge.
-- [ ] **[P0]** Moderniser la partie Docker : images de base à jour, Dockerfile de production (multi-stage, utilisateur non root, healthcheck), sorties de build réelles.
-- [ ] **[P1]** Corriger les incohérences du chapitre et des slides (ports, instruction `USER`, `ADD` vs `COPY`, exemples datés, `pyproject.yaml`, versions d'actions).
-- [ ] **[P2]** Finitions : typos, alt-texts.
+- Partie environnements virtuels recentrée sur `uv` (guide pratique uv run / uv sync, rôle du uv.lock comme contrat de reproductibilité, choix de la version de Python), tandis que venv et conda sont relégués à une comparaison conceptuelle.
+- Amélioration de la partie conteneurs : différence conteneurs / machines virtuelles sont corrigées (partage du noyau de l'hôte, section dédiée OS du conteneur vs OS de l'hôte), et nouvelles sections : choix de l'image de base, fichier .dockerignore et la gestion des secrets, l'évitement du tag latest, le cache de build et l'exécution avec un utilisateur non root.
+- Amélioration de l'application : utilisation de `uv`, fix une erreur de port, met à jour et clarifie les explications. Les environnements bac à sable en ligne (GitHub Codespaces) présentés pour tester Docker sans installation.
+- La convention des blocs de code terminal est généralisée dans tout le site : le prompt $ est désormais écrit manuellement dans les sources (l'ajout automatique par CSS est supprimé), et le style « fenêtre de terminal » (pastilles + label) est réservé aux blocs filename="terminal", 
+- Figures externes internalisées dans le dossier `static/`.
 
 Les encarts « Dans ce chapitre » et « À retenir » sont déjà en place (PR #66).
 
