@@ -121,6 +121,16 @@ Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-depe
 
 Les sections qui suivent détaillent donc plutôt le **mécanisme d'environnement virtuel** sur lequel ces commandes reposent.
 
+### Choisir la version de `Python` du projet
+
+Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` la télécharge automatiquement au prochain `uv sync` ou `uv run`. Il est également possible de télécharger une version manuellement : 
+
+```{.bash filename="terminal"}
+$ uv python install 3.14
+```
+
+Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte", sans risquer de créer de conflits de dépendances avec l'autre.
+
 ### Ce que contient l'environnement virtuel
 
 À la racine d'un projet `uv`, la commande `uv sync` crée un dossier `.venv/` : c'est l'environnement virtuel du projet, un dossier `venv` standard dont le contenu ressemble à ceci :
@@ -155,23 +165,11 @@ $ source .venv/bin/activate
 /home/onyxia/work/mon-projet/.venv/bin/python
 ```
 
-### Choisir la version de `Python` du projet
+### Recréer l'environnement à l'identique
 
-Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` la télécharge automatiquement au prochain `uv sync` ou `uv run`. Il est également possible de télécharger une version manuellement : 
+Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` suffisent à recréer l'environnement à l'identique : mêmes _packages_, mêmes versions. `uv` utilise les informations contenues dans le `uv.lock` comme un **"contrat" de ce que doit contenir l'environnement**.
 
-```{.bash filename="terminal"}
-$ uv python install 3.14
-```
-
-Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte", sans risquer de créer de conflits de dépendances avec l'autre.
-
-### Recréer l'environnement : le `uv.lock` plutôt que le `requirements.txt`
-
-Inutile d'exporter quoi que ce soit à la main : le `uv.lock`, versionné avec le code, fait foi. Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` recrée l'environnement à l'identique --- mêmes versions, mêmes _hashes_ --- comme présenté dans le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-uv-sync).
-
-On rencontre encore fréquemment des projets qui figent leurs dépendances dans un `requirements.txt`, souvent généré par `pip freeze > requirements.txt` : c'est un **format hérité** qu'il est utile de savoir lire, avec ses limites (dépendances transitives non résolues lorsqu'il est écrit à la main, résolution plus lente), détaillées dans le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv). Pour un nouveau projet, la méthode `uv` (`pyproject.toml` + `uv.lock`) prime.
-
-L'[application fil rouge](/chapters/application.qmd) met en pratique cette approche `uv` ; une variante manuelle avec `venv` y est également proposée pour comparaison.
+Si la version de `Python` n'est pas disponible sur la machine, `uv` cherche automatiquement à l'installer. En revanche, si cette version de `Python` n'est pas proposée par `uv` dans la liste des versions maintenues, `uv` ne pourra par définition pas recréer l'environnement exactement à l'identique. Dans ce cas, `uv` **échoue et ne cherche pas à substituer silencieusement une autre version de `Python`** : aucun environnement n'est créé. Si la version demandée est trop récente, une mise à jour de `uv` peut suffire, car la liste des interpréteurs téléchargeables est embarquée dans le binaire. Si elle est trop ancienne, `uv` ne pourra jamais la fournir : il faut alors installer l'interpréteur `Python` manuellement ou, plus généralement, encapsuler l'environnement dans un conteneur `Docker`, comme vu dans la suite de ce chapitre.
 
 ### Aide-mémoire
 
@@ -186,13 +184,14 @@ L'[application fil rouge](/chapters/application.qmd) met en pratique cette appro
 
 ## Limites
 
-Développer dans des environnements virtuels est une bonne pratique, car cela accroît la portabilité d'une application. Néanmoins, il y a plusieurs limites à leur utilisation :
+Développer dans des environnements virtuels est une bonne pratique, car elle accroît la portabilité d'une application. Là où elle nécessitait auparavant des étapes supplémentaires de construction de l'environnement avec `venv`, **l'application de cette bonne pratique est devenue essentiellement gratuite grâce à `uv`**.
 
-- les librairies système nécessaires à l'installation de certains _packages_ ne sont pas gérées, même si la diffusion de _wheels_ précompilées a considérablement réduit ce problème ;
-- les environnements virtuels ne permettent pas de gérer des projets faisant intervenir différents langages de programmation ;
-- dans un environnement de production, gérer des environnements virtuels différents pour chaque projet peut s'avérer rapidement complexe pour les administrateurs système.
+La reproductibilité offerte par les environnements virtuels n'est cependant pas parfaite :
 
-La technologie des conteneurs permet de répondre à ces différents problèmes.
+- les **librairies système** nécessaires à l'installation de certains _packages_ ne sont pas complètement gérées ;
+- les environnements virtuels ne permettent pas de gérer des **projets multi-langages** ;
+
+La technologie des **conteneurs** permet de répondre à ces différents problèmes.
 
 
 # Les conteneurs 🐋 {#sec-conteneurs}
