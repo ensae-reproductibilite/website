@@ -59,9 +59,9 @@ Pour cette raison, il est essentiel de toujours utiliser des **chemins relatifs*
 ![Un projet développé sous Windows avec des chemins absolus (C:\\Users\\alice\\...) fonctionne sur le poste de l'utilisateur, mais casse immédiatement sur un serveur Linux.](/static/portability/chemins_absolus.png){fig-alt="Deux terminaux côte à côte : à gauche, un terminal Windows où python main.py fonctionne avec le chemin C:\\Users\\alice\\projet\\data\\dvf.csv ; à droite, un terminal Linux de production où la même commande échoue avec FileNotFoundError car le chemin Windows n'existe pas sous Linux."}
 :::
 
-Ce chapitre a pour objectif de montrer progressivement en reproductibilité afin de **viser un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé**. Nous allons avoir besoin pour cela de nouveaux outils : les [environnements virtuels](#sec-virtualenv) et les [conteneurs](#sec-conteneurs). Ces deux outils ont en commun de constituer des "boîtes" permettant d'**encapsuler l'environnement nécessaire à l'exécution du projet**. Selon la complexité du projet et en particulier celle des dépendances externes, des boîtes plus ou moins complexes sont nécessaires pour l'encapsuler complètement.
+Ce chapitre a pour objectif de montrer progressivement dans l'échelle de la reproductibilité afin de **viser un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé**. Nous allons avoir besoin pour cela de nouveaux outils : les environnements virtuels (@sec-virtualenv) et les conteneurs (@sec-conteneurs). Ces deux outils ont en commun de constituer des "boîtes" permettant d'**encapsuler l'environnement nécessaire à l'exécution du projet**. Selon la complexité du projet, et en particulier des dépendances externes, des boîtes plus ou moins complexes sont nécessaires pour l'encapsuler complètement.
 
-Réfléchir à la portabilité d'un projet est une étape indispensable lorsque l'on se préoccupe de sa **mise en production**, qui en première instance peut se définir par la **phase du transition d'une application entre son environnement de développement et un environnement de production**. En travaillant à rendre son projet exécutable à l'identique sur n'importe quel infrastructure, on réduit fortement le coût de cette transition.
+Réfléchir à la portabilité d'un projet est une étape indispensable lorsque l'on se préoccupe de sa **mise en production**, qui en première instance peut se définir par la **phase de transition d'une application entre son environnement de développement et un environnement de production**. En travaillant à rendre son projet exécutable à l'identique sur n'importe quel environnement, on réduit fortement le coût de cette transition.
 
 
 # Les environnements virtuels {{< fa brands python >}} {#sec-virtualenv}
@@ -338,9 +338,9 @@ Si la version de `Python` utilisée par notre application importe peu, un enviro
 Flask==2.1.1
 ```
 
-Ces installations en deux temps (`Python` et packages nécessaires)  doivent être spécifiées dans le `Dockerfile` (cf. [section suivante](#dockerfile)).
+Ces installations en deux temps (`Python` et packages nécessaires)  doivent être spécifiées dans le `Dockerfile`.
 
-## Le `Dockerfile` {#dockerfile}
+## Le `Dockerfile` {#sec-dockerfile}
 
 Pour faire un plat, il faut une recette. Pour faire une image image `Docker`, il faut un `Dockerfile`.
 
@@ -390,7 +390,7 @@ En général, les différents langages proposent des images de petite taille dan
 
 Avec la première commande `RUN` du `Dockerfile`, nous installons `Python` mais aussi des librairies système nécessaires au bon fonctionnement de l'application. Mais comment les avons-nous trouvées ?
 
-Par essai et erreur. Lors de l'étape de [build](#build) que l'on verra juste après, le moteur `Docker` va essayer de construire l'image selon les spécifications du `Dockerfile`, comme s'il partait d'un ordinateur vide contenant simplement `Ubuntu 20.04`. Si des librairies manquent, le processus de *build* devrait renvoyer une erreur, qui s'affichera dans les *logs* de l'application, affichés par défaut dans la console. Quand on a de la chance, les _logs_ décrivent explicitement les librairies système manquantes. Mais souvent, les messages d'erreur ne sont pas très explicites, et il faut alors les copier dans un moteur de recherche bien connu pour trouver la réponse, souvent sur [StackOverflow](https://stackoverflow.com/).
+Par essai et erreur. Lors de l'étape de *build* (@sec-build) que l'on verra juste après, le moteur `Docker` va essayer de construire l'image selon les spécifications du `Dockerfile`, comme s'il partait d'un ordinateur vide contenant simplement `Ubuntu 20.04`. Si des librairies manquent, le processus de *build* devrait renvoyer une erreur, qui s'affichera dans les *logs* de l'application, affichés par défaut dans la console. Quand on a de la chance, les _logs_ décrivent explicitement les librairies système manquantes. Mais souvent, les messages d'erreur ne sont pas très explicites, et il faut alors les copier dans un moteur de recherche bien connu pour trouver la réponse, souvent sur [StackOverflow](https://stackoverflow.com/).
 
 Il est recommandé, avant d'essayer de créer une image `Docker`, de passer par l'étape intermédiaire dans la démarche de reproductibilité qu'est la création d'un script shell (`.sh`). Cette approche graduelle est illustrée dans [l'application fil rouge](/chapters/application.qmd).
 
@@ -403,12 +403,12 @@ La recette présente dans le `Dockerfile` peut nécessiter l'utilisation de fich
 
 Nous n'avons ici vu que les commandes `Docker` les plus fréquentes, il en existe beaucoup d'autres en pratique. N'hésitez pas à consulter la [documentation officielle](https://docs.docker.com/engine/reference/builder/) pour comprendre leur utilisation.
 
-## Construction d'une image Docker {#build}
+## Construction d'une image Docker {#sec-build}
 
 Pour construire une image à partir d'un `Dockerfile`, il suffit d'utiliser la commande `docker build` depuis la ligne de commande[^windows]. Il faut ensuite spécifier deux éléments importants :
 
 - le ***build context***. Il faut indiquer à `Docker` le chemin de notre projet, qui doit contenir le `Dockerfile`. En pratique, il est plus simple de se mettre dans le dossier du projet via la commande `cd`, puis de passer `.` comme *build context* pour indiquer à `Docker` de *build* "d'ici" ;
-- le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite [exporter](#imp-docker) ou [importer](#exp-docker) une image `Docker` à partir d'un dépôt distant.
+- le ***tag***, c'est-à-dire le nom de l'image. Tant que l'on utilise `Docker` en local, le *tag* importe peu. On verra par la suite que la structure du *tag* a de l'importance lorsque l'on souhaite exporter (@sec-exp-docker) ou importer (@sec-imp-docker) une image `Docker` à partir d'un dépôt distant.
 
 [^windows]: Si vous êtes sur Windows, les lignes de commande disponibles par défaut (`cmd` ou `Powershell`) sont peu pratiques. Il est recommandé d'utiliser la ligne de commande de `Git Bash` (une émulation minimaliste d'une ligne de commande `Linux`) qui vous permettra de faire des opérations en ligne de commande.
 
@@ -508,7 +508,7 @@ Successfully tagged myflaskapp:latest
 
 L'étape de *build* a pris quelques secondes au lieu de plusieurs minutes, et les *logs* montrent bien l'utilisation du cache faite par `Docker` : les étapes précédant le changement réutilisent les couches cachées, mais celle d'après sont recalculées.
 
-## Exécuter (_run_) une image `Docker` {#execution}
+## Exécuter (_run_) une image `Docker` {#sec-execution}
 
 L'étape de *build* a permis de créer une *image* `Docker`. Une image doit être vue comme un *template* : elle permet d'exécuter l'application sur n'importe quel environnement d'exécution sur lequel un moteur `Docker` est installé.
 
@@ -545,7 +545,7 @@ Dans notre cas d'application, on se situe dans la seconde configuration puisque 
 
 Finalement, on a pu développer et exécuter une application complète sur notre environnement local, sans avoir eu à installer quoi que ce soit sur notre machine personnelle, à part `Docker.`
 
-## Exporter une image `Docker` {#exp-docker}
+## Exporter une image `Docker` {#sec-exp-docker}
 
 Jusqu'à maintenant, toutes les commandes `Docker` que nous avons exécutées se sont passées en local. Ce mode de fonctionnement peut être intéressant pour la phase de développement et d'expérimentation. Mais comme on l'a vu, un des gros avantages de `Docker` est la facilité de redistribution des images construites, qui peuvent ensuite être utilisées par de nombreux utilisateurs pour faire tourner notre application. Pour cela, il nous faut _uploader_ notre image sur un dépôt distant, à partir duquel les utilisateurs pourront la télécharger.
 
@@ -574,7 +574,7 @@ c5ec52c98b31: Pushed
 1.0.0: digest: sha256:b75fe53fd1990c3092ec41ab0966a9fbbb762f3047957d99327cc16e27c68cc9 size: 1574
 ```
 
-## Importer une image `Docker` {#imp-docker}
+## Importer une image `Docker` {#sec-imp-docker}
 
 En supposant que le dépôt utilisé pour uploader l'image est public, la procédure que doit suivre un utilisateur pour la télécharger se résume à utiliser la commande `docker pull compte/projet:version`
 
