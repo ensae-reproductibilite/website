@@ -101,7 +101,7 @@ spec:
 - Créer un secret pour votre jeton d'API. Le script `train.py` attend que la variable d'environnement `JETON_API` soit définie : sans elle, il s'arrête avec l'erreur `KeyError: 'JETON_API'`. Il faut donc transmettre le jeton au conteneur, sans l'écrire dans les fichiers de configuration : ceux-ci sont versionnés dans Git et seraient visibles de toutes les personnes ayant accès au dépôt. Nous allons plutôt stocker le jeton dans un `Secret` Kubernetes, que Kubernetes injecte dans le conteneur sous forme de variable d'environnement. Vous pouvez utiliser votre jeton personnel de l'API Melodi de l'Insee (l'API fonctionne aussi avec un jeton vide, mais avec un nombre de requêtes limité). Il y a plusieurs manières de faire. En l'occurrence, vous pouvez utiliser cette commande
 
 ```{.bash filename="terminal"}
-kubectl create secret generic api-jeton --from-literal=JETON_API='mon_super_jeton'
+$ kubectl create secret generic api-jeton --from-literal=JETON_API='mon_super_jeton'
 ```
 
 - Mettre à jour votre _deployment_ pour indiquer à Kubernetes (le seul avec vous à connaître la valeur derrière le jeton):

@@ -52,7 +52,7 @@ Décrivons d'abord les différentes inscriptions qui arrivent à l'initialisatio
 Pour éviter la lourdeur des images et permettre de copier/coller facilement les commandes, on représentera dans la suite du tutoriel (et du cours) le terminal du service VSCode par des bandes de texte sur fond noir, comme dans l'exemple suivant. Les lignes commençant par un `$` sont celles avec lesquelles une commande est lancée, et les lignes sans `$` représentent le résultat d'une commande. **Attention à ne pas inclure le `$`** lorsqu'on lance les commandes, il sert simplement à différencier celles-ci des résultats.
 
 ```{.bash filename="terminal"}
-echo "une première illustration"
+$ echo "une première illustration"
 ```
 
 ```{.bash}
@@ -163,8 +163,8 @@ Dans les exemples de commandes précédents, les paramètres étaient passés en
 Comme tout langage de programmation, le langage `shell` permet d'assigner et d'utiliser des variables dans des commandes. Pour afficher le contenu d'une variable, on utilise la commande `echo`, qui est l'équivalent de la fonction `print` en `Python` ou en `R`.
 
 ```{.bash filename="terminal"}
-MY_VAR="toto"
-echo $MY_VAR
+$ MY_VAR="toto"
+$ echo $MY_VAR
 ```
 
 ```{.bash}
@@ -182,7 +182,7 @@ Notre objectif avec ce tutoriel n'est pas de savoir coder en `shell`, on ne va d
 La liste des variables d'environnement peut être affichée à l'aide de la commande `env`. Il y a généralement un grand nombre de variables d'environnement préexistantes ; en voici un échantillon obtenu à partir du terminal du service VSCode.
 
 ```{.bash filename="terminal"}
-env
+$ env
 ```
 
 ```{.bash}
@@ -202,7 +202,7 @@ Cette liste illustre la variété des utilisations des variables d'environnement
 Une variable d'environnement **essentielle**, et que l'on est fréquemment amené à modifier dans les applications de data science, est la variable **`$PATH`**. Elle consiste en une concaténation de chemins absolus, séparés par `:`, qui spécifie les dossiers dans lesquels Linux va chercher les exécutables lorsque l'on lance une commande, ainsi que l'ordre de la recherche. Regardons la valeur du `$PATH` sur le terminal du service VSCode.
 
 ```{.bash filename="terminal"}
-echo $PATH
+$ echo $PATH
 ```
 
 ```{.bash}
@@ -220,7 +220,7 @@ La sécurité est un enjeu central en Linux, qui permet une gestion très fine d
 Une différence majeure par rapport à d'autres systèmes d'exploitation, notamment Windows, est qu'**aucun utilisateur** n'a par défaut les droits complets d'administrateur (***root***). Il n'est donc pas possible nativement d'accéder aux parties sensibles du système, ou bien de lancer certains types de programme. Par exemple, si l'on essaie de lister les fichiers du dossier `/root`, on obtient une erreur.
 
 ```{.bash filename="terminal"}
-ls /root
+$ ls /root
 ```
 
 ```{.bash}
@@ -229,7 +229,7 @@ ls: cannot open directory '/root': Permission denied
 Dans la pratique du quotidien, certaines opérations telles que l'installation de binaires ou de packages nécessitent cependant des droits administrateurs. Dans ce cas, il est d'usage d'utiliser la commande **`sudo`** (Substitute User DO), qui permet de prendre les droits *root* le temps de l'exécution de la commande.
 
 ```{.bash filename="terminal"}
-sudo ls /root
+$ sudo ls /root
 ```
 
 La commande s'exécute cette fois sans erreur de permission : `sudo` a bien élevé nos droits le temps de l'exécution. Notons qu'une **bonne pratique de sécurité**, en particulier dans les scripts `shell` que l'on peut être amenés à écrire ou exécuter, est de **limiter l'utilisation de `sudo`** aux cas où elle s'avère nécessaire.
@@ -237,8 +237,8 @@ La commande s'exécute cette fois sans erreur de permission : `sudo` a bien éle
 Une autre subtilité concerne justement l'exécution de scripts `shell`. Par défaut, qu'il soit créé par l'utilisateur ou téléchargé d'internet, un script n'est pas exécutable.
 
 ```{.bash filename="terminal"}
-touch test.sh #<1>
-./test.sh #<2>
+$ touch test.sh #<1>
+$ ./test.sh #<2>
 ```
 1. Créer le script test.sh (vide)
 2. Exécuter le script test.sh
@@ -250,8 +250,8 @@ bash: line 1: ./test.sh: Permission denied
 C'est bien entendu une mesure de sécurité pour éviter l'exécution automatique de scripts potentiellement malveillants. Pour pouvoir exécuter un tel script, il faut attribuer des droits d'exécution au fichier avec la commande `chmod`. Il devient alors possible d'exécuter le script classiquement.
 
 ```{.bash filename="terminal"}
-chmod +x test.sh #<1>
-./test.sh #<2>
+$ chmod +x test.sh #<1>
+$ ./test.sh #<2>
 
 # Le script étant vide, il ne se passe rien
 ```
@@ -264,7 +264,7 @@ Maintenant que nous avons vu les variables et les permissions, revenons sur les 
 
 Illustrons leur structure ainsi que leur fonctionnement à l'aide d'un script simple. Considérons les commandes suivantes, que l'on met dans un fichier `monscript.sh` dans le répertoire courant.
 
-```{.bash filename="terminal"}
+```{.bash filename="monscript.sh"}
 #!/bin/bash
 SECTION=$1
 CHAPTER=$2
@@ -284,9 +284,9 @@ Analysons la structure de ce script :
 Exécutons maintenant ce script, en prenant soin de lui donner les permissions adéquates au préalable.
 
 ```{.bash filename="terminal"}
-chmod +x monscript.sh
-bash monscript.sh section2 chapitre3
-ls formation/section2/chapitre3/
+$ chmod +x monscript.sh
+$ bash monscript.sh section2 chapitre3
+$ ls formation/section2/chapitre3/
 ```
 
 ```{.bash}
@@ -306,7 +306,7 @@ Pourquoi cette différence ? Une raison importante est que, contrairement à Win
 L'utilisation d'`apt` est très simple. La seule difficulté est de savoir le nom du paquet que l'on souhaite installer, ce qui nécessite en général d'utiliser un moteur de recherche. L'installation de paquets est également un cas où il faut utiliser `sudo`, puisque cela implique souvent l'accès à des répertoires protégés.
 
 ```{.bash filename="terminal"}
-sudo apt install -y tree
+$ sudo apt install -y tree
 ```
 
 ```{.bash}
@@ -329,7 +329,7 @@ Setting up tree (2.1.1-2ubuntu3.24.04.2) ...
 Désinstaller un package est également simple : c'est l'opération inverse. Par sécurité, le terminal demande confirmation en invitant à taper la lettre y (yes) ou la lettre n. On peut passer automatiquement cette étape en ajoutant le paramètre `-y`.
 
 ```{.bash filename="terminal"}
-sudo apt remove -y tree
+$ sudo apt remove -y tree
 ```
 
 ```{.bash}
@@ -346,7 +346,7 @@ Removing tree (2.1.1-2ubuntu3.24.04.2) ...
 Avant d'installer un package, il est **toujours préférable de mettre à jour la base des packages**, pour s'assurer qu'on obtiendra bien la dernière version.
 
 ```{.bash filename="terminal"}
-sudo apt update
+$ sudo apt update
 ```
 
 ```{.bash}

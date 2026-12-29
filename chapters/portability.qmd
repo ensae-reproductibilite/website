@@ -1,37 +1,35 @@
 ---
 title: "Portabilité"
 description: |
-  Présentation des principes et des techniques permettant de rendre un projet exécutable sur différents environnements.
+  Principes et outils permettant de rendre un projet exécutable à l'identique  sur différents environnements.
 image: /static/common/box_compressed.jpg
 order: 7
 href: chapters/portability.html
 ---
-
-<details>
-<summary>
-Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/portabilité) pour afficher les slides en plein écran.
-</summary>
-
-
-
-{{< slides portabilité >}}
-
-</details>
 
 :::: {.content-visible when-profile="fr"}
 
 ::: {.callout-note title="Dans ce chapitre"}
 **Objectifs**
 
-- comprendre pourquoi un projet qui marche sur sa machine ne marche pas forcément ailleurs ;
-- isoler les dépendances `Python` d'un projet dans un environnement virtuel, créé et géré par `uv` ;
-- comprendre ce qu'est un conteneur et en quoi il diffère d'une machine virtuelle ;
-- construire, lancer et partager une image `Docker` à partir d'un `Dockerfile`.
+- Comprendre pourquoi un projet qui marche sur sa machine ne marche pas forcément ailleurs ;
+- Isoler les dépendances `Python` d'un projet dans un environnement virtuel, créé et géré par `uv` ;
+- Comprendre ce qu'est un conteneur et en quoi il diffère d'une machine virtuelle ;
+- Construire, lancer et partager une image `Docker` à partir d'un `Dockerfile`.
 
 **Prérequis** : savoir utiliser un terminal ([Linux 101](/chapters/linux101.qmd)) et avoir défini l'architecture de son projet avec ses fichiers de dépendances `pyproject.toml` et `uv.lock` ([Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv)).
 
 **Mise en pratique** : la [partie 3 de l'application](/chapters/application.qmd#partie3) (environnement virtuel, script d'initialisation, conteneurisation avec `Docker`).
 :::
+
+<details>
+<summary>
+Dérouler les _slides_ ci-dessous ou [cliquer ici](https://ensae-reproductibilite.github.io/website/slides/#/portabilité) pour afficher les slides en plein écran.
+</summary>
+
+{{< slides portabilité >}}
+
+</details>
 
 # Introduction : la notion de portabilité
 
@@ -45,13 +43,13 @@ La raison principale est qu'un code ne vit pas dans une bulle isolée, il contie
 
 - des **dépendances `Python`** propres au langage du projet. C'est l'environnement des _packages_ nécessaires à exécuter le code ;
 - des **dépendances dans d'autres langages** nécessaires au fonctionnement de certaines librairies `Python`. En effet, `Python` est un langage de haut niveau et certains _packages_ nécessitent des librairies bas-niveau pour être efficaces. Par exemple, `NumPy` est écrit en `C` et nécessite donc un compilateur `C` et `PyTorch` a quant à lui besoin de `C++` ;
-- des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_, qui varient selon le système d'exploitation utilisé. Par exemple, [`lightgbm`](https://lightgbm.readthedocs.io/) requiert la librairie système `libgomp1` (voir @nte-image-uv) ;
+- des **dépendances à des librairies systèmes** nécessaires pour installer certains _packages_, qui varient selon le système d'exploitation utilisé. Par exemple, [`lightgbm`](https://lightgbm.readthedocs.io/) requiert la librairie système `libgomp1` ;
 - des **chemins absolus en dur** dans le code, qui attachent le projet à l'arborescence de fichiers d'une machine particulière.
 
 ::: {.callout-warning}
-## Pas de chemins absolus dans les scripts
+## Bannier les chemins absolus dans les scripts
 
-Les **chemins absolus** sont par nature **non portables** : ils remontent jusqu'à la racine de la machine, dont la dénomination n'est pas homogène selon les systèmes d'exploitation (`/` sur `Linux`, `C:` sur `Windows`, etc.).
+Les **chemins absolus** sont **non portables** par définition : ils remontent jusqu'à la racine de la machine, dont la dénomination n'est pas homogène selon les systèmes d'exploitation (`/` sur `Linux`, `C:` sur `Windows`, etc.). Ils encodent également des éléments de l'environnement du développeur, comme le nom d'utilisateur sur la machine.
 
 Pour cette raison, il est essentiel de toujours utiliser des **chemins relatifs** dans son code, en référence au **positionnement dans l'arborescence du projet** et non celle de la machine qui l'exécute.
 
@@ -74,9 +72,9 @@ Selon toute vraisemblance, le point de départ serait une installation de `Pytho
 Dans cette approche, les différents _packages_ s'installent au même endroit, dans l'installation `Python` centrale de la machine. Cela peut apparaître secondaire --- après tout `Python` est réputé pour sa simplicité d'usage --- mais cela finit par poser plusieurs problèmes :
 
 - **conflits de version** : une application A peut dépendre de la version 1 d'un _package_ là où une application B dépend de la version 2 de ce même _package_. Or ces versions peuvent avoir des incompatibilités[^release]. Une seule des deux applications peut donc fonctionner dans cette configuration ;
-- **version de `Python` fixe** : une seule installation de `Python` par système, là où on voudrait pouvoir avoir des versions différentes selon le projet ;
+- **version de `Python` fixe** : une seule installation de `Python` par système, là où certains projets pourraient nécessiter des versions de `Python` différentes ;
 - **reproductibilité limitée** : difficile de dire quel projet repose sur tel _package_, dans la mesure où ceux-ci s'accumulent au même endroit au fil des projets ;
-- **portabilité limitée** : conséquence du point précédent, il est difficile de fixer dans un fichier les dépendances spécifiques à un projet, et exclusivement celles-ci.
+- **portabilité limitée** : conséquence du point précédent, il est difficile de fixer dans un fichier les dépendances spécifiques à un projet, et donc de reproduire l'environnement à l'identique sur une autre machine.
 
 Les environnements virtuels constituent une solution à ces différents problèmes.
 
@@ -86,38 +84,42 @@ Les environnements virtuels constituent une solution à ces différents problèm
 
 Le concept d'environnement virtuel est techniquement très simple. On peut lui donner la définition suivante pour `Python` :
 
-> _"dossier auto-suffisant qui contient une installation de `Python` pour une version particulière de `Python` ainsi que des _packages_ additionnels et qui est isolé des autres environnements existants."_
+> _"Dossier auto-suffisant qui contient une installation de `Python` pour une version particulière de `Python` ainsi que des _packages_ additionnels et qui est isolé des autres environnements existants."_
 
-On peut donc voir les environnements virtuels comme des **"boîtes" relativement isolées les unes des autres** : chaque projet dispose de sa propre installation de `Python` et de sa propre liste de _packages_ installés, sans interférer avec les autres projets de la machine. Développer dans un environnement virtuel vierge à chaque début de projet est une très bonne pratique pour accroître la reproductibilité des résultats.
+On peut donc voir les environnements virtuels comme des **"boîtes" relativement isolées les unes des autres** : chaque projet dispose de sa propre installation de `Python` et de sa propre liste de _packages_ installés, sans interférer avec les autres projets de la machine. Développer dans un environnement virtuel vierge à chaque début de projet est une très bonne pratique pour favoriser la reproductibilité des résultats.
 
 ![Illustration du principe (Source : [dataquest](https://www.dataquest.io/blog/a-complete-guide-to-python-virtual-environments/))](https://www.dataquest.io/wp-content/uploads/2022/01/python-virtual-envs1-1024x576.webp){fig-alt="Schéma illustrant le principe des environnements virtuels : plusieurs environnements isolés côte à côte sur une même machine, chacun contenant son propre interpréteur Python et ses propres packages."}
 
-## De `venv` à `uv` : l'implémentation retenue dans ce cours
+## Implémentations
 
-Le moteur natif des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un. Des outils tiers ont cherché à simplifier cette gestion manuelle, comme [`virtualenv`](https://virtualenv.pypa.io/) --- l'ancêtre de `venv` --- ou [`pipenv`](https://pipenv.pypa.io/), qui combinait création d'environnement virtuel et installation des dépendances.
+Le **moteur natif** des environnements virtuels en `Python` est le module [`venv`](https://docs.python.org/fr/3/library/venv.html), inclus dans la bibliothèque standard : c'est lui qui construit le dossier auto-suffisant décrit ci-dessus. Longtemps, son usage s'est fait manuellement, en combinaison avec `pip` : création de l'environnement à la main, activation dans le terminal, installation des _packages_ un par un. Des outils tiers ont cherché à simplifier cette gestion manuelle, comme [`virtualenv`](https://virtualenv.pypa.io/) ou encore [`pipenv`](https://pipenv.pypa.io/), qui combinait création d'environnement virtuel et installation des dépendances. Aujourd'hui, l'outil de référence est progressivement devenu [`uv`](https://docs.astral.sh/uv/).
 
-Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute les commandes.
+Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute automatiquement les commandes.
 
-Cette unification change aussi la donne sur la **version de `Python`**. Un environnement `venv` créé manuellement reste lié à la version de `Python` ayant servi à sa création : pour faire cohabiter des projets en `Python` 3.9 et 3.14 sur une même machine, il faut installer et gérer soi-même les interpréteurs. Avec `uv`, chaque projet peut au contraire embarquer **sa propre version de `Python`** : l'outil télécharge et gère lui-même les interpréteurs nécessaires, guidé par le fichier `.python-version` à la racine du projet et par la contrainte `requires-python` du `pyproject.toml`. C'était une grosse limite de `venv` pur, que `conda` résolvait également auparavant (voir @nte-conda-historique).
+Cette unification change aussi la donne sur la **version de `Python`**. Un environnement `venv` créé manuellement restait lié à la version de `Python` ayant servi à sa création. Pour faire cohabiter des projets en `Python` 3.9 et 3.14 sur une même machine, il fallait donc installer et gérer soi-même les interpréteurs. Avec `uv`, chaque projet peut au contraire embarquer **sa propre version de `Python`** : l'outil télécharge et gère lui-même les interpréteurs nécessaires, guidé par le fichier `.python-version` à la racine du projet.
 
 :::: {#nte-conda-historique .callout-note}
-## Et `conda` dans tout cela ?
+## Et `conda` dans tout ça ?
 
-[`conda`](https://conda.org/) a longtemps été l'alternative dominante à `pip` + `venv`, notamment en _data science_, et il reste rencontré dans de nombreux projets existants. Il résolvait deux problèmes que l'écosystème `Python` standard gérait alors mal :
+[`conda`](https://conda.org/) a longtemps été l'alternative dominante à `pip` + `venv` --- particulièrement en _data science_ --- et il reste encore fréquent de rencontrer un `environment.yml` généré par `conda` dans de nombreux projets existants. `conda` résolvait deux problèmes que l'écosystème `Python` standard gérait alors mal :
 
-- la **gestion de dépendances hors `Python`** : les librairies de _data science_ reposent souvent sur du code compilé (`C`, `C++`, `Fortran` --- `NumPy`, `PyTorch`...), dont l'installation pouvait être complexe selon le système d'exploitation ; `conda` les gérait nativement, au même titre que les _packages_ `Python` ;
+- la **gestion de dépendances hors `Python`** : les librairies de _data science_ reposent souvent sur du code compilé (`C`, `C++`, `Fortran`), dont l'installation pouvait être complexe selon le système d'exploitation. `conda` les gérait nativement, au même titre que les _packages_ `Python` ;
 - la **gestion des versions de `Python`** : un environnement `conda` pouvait embarquer n'importe quelle version de `Python`, là où un environnement `venv` reste lié à l'interpréteur ayant servi à sa création.
 
-Progressivement, `pip` + `venv` ont rattrapé ce retard : la diffusion de [_wheels_](https://pythonwheels.com/) précompilées a rendu l'installation des librairies compilées triviale dans la plupart des cas, et le solveur de dépendances de `pip` s'est nettement amélioré.
-
-Désormais, [`uv`](https://docs.astral.sh/uv/) s'est imposé comme le standard _de facto_ en **unifiant la gestion des dépendances et celle des environnements virtuels** --- y compris le choix de la version de `Python` --- de manière très efficiente : résolution écrite en `Rust`, installations quasi instantanées.
+Progressivement, `pip` + `venv` ont rattrapé ce retard : la diffusion de [_wheels_](https://pythonwheels.com/) précompilées a rendu l'installation des librairies compilées largement plus simple dans la plupart des cas. Aujourd'hui, **`venv` résout tous ces problèmes à la fois avec des performances sans commune mesure avec celles de `conda`**, au point qu'il s'est imposé comme quasi-standard en pratique.
 ::::
 
 ## Guide pratique : l'environnement virtuel d'un projet `uv`
 
-### Rappel : la déclaration des dépendances
+### Rappel : déclaration des dépendances avec `uv`
 
-Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a déjà présenté le volet "dépendances" d'`uv` : les dépendances directes se déclarent dans le `pyproject.toml` (commande `uv add`), les versions exactes de toutes les dépendances, y compris transitives, sont figées dans le `uv.lock`, et `uv sync` installe l'ensemble. Ce point n'est pas réexpliqué ici ; ce qui suit détaille le **mécanisme d'environnement virtuel** sur lequel ces commandes reposent, que ce chapitre n'a fait qu'évoquer.
+Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-dependances-uv) a déjà présenté la gestion des dépendances avec `uv` :
+
+- les **dépendances directes** se déclarent dans le `pyproject.toml` (commande `uv add`) ;
+- les **versions exactes** de toutes les dépendances, y compris transitives, sont **figées** dans le `uv.lock` ;
+- `uv sync` installe l'ensemble dans le dossier `.venv`.
+
+Les sections qui suivent détaillent donc plutôt le **mécanisme d'environnement virtuel** sur lequel ces commandes reposent.
 
 ### Ce que contient l'environnement virtuel
 
@@ -134,34 +136,36 @@ Le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-gerer-depe
       - `site-packages` # _Packages_ du projet (`pandas`, `scikit-learn`...) }
 :::
 
-Tout le mécanisme d'isolation tient dans ce dossier : les _packages_ du projet y sont installés et n'entrent pas en conflit avec ceux des autres projets. Ce dossier ne se versionne pas (il figure dans le `.gitignore`) : il se recrée à l'identique ailleurs à partir du `uv.lock`, comme expliqué plus bas.
+Tout le mécanisme d'isolation tient dans ce dossier : les _packages_ du projet y sont installés et n'entrent pas en conflit avec ceux des autres projets. Ce dossier ne se versionne pas (il figure dans le `.gitignore`) car il se recrée à l'identique ailleurs à partir du `uv.lock`.
 
-### Exécuter dans l'environnement : `uv run` plutôt que l'activation manuelle
+### Exécuter dans l'environnement : `uv run`
 
-Avec `uv`, il n'y a rien à activer : la commande `uv run` synchronise d'abord l'environnement si nécessaire (comme `uv sync`), puis exécute la commande demandée avec l'interpréteur et les _packages_ du `.venv` :
+Avec `uv`, il suffit de **préfixer une commande par `uv run` pour l'exécuter _via_ l'environnement virtuel du projet**. Par exemple, pour exécuter une commande `Python` _via_ l'environnement virtuel du projet et non _via_ l'installation centrale, on exécutera `uv run python main.py` au lieu de `python main.py`.
 
-```{.bash filename="terminal"}
-$ uv run python main.py
-```
+Ce préfixage a deux effets : `uv` synchronise automatiquement l'environnement si nécessaire (`uv sync`), puis exécute la commande demandée avec l'interpréteur et les _packages_ du dossier `.venv` du projet.
 
-L'activation manuelle reste possible, car `.venv` est un environnement `venv` standard : le script `activate` place le dossier `.venv/bin` en tête de la variable `$PATH` --- notion présentée dans le chapitre [Linux 101](/chapters/linux101.qmd) --- de sorte que la commande `python` désigne désormais l'interpréteur de l'environnement et non celui du système :
+Avec `venv` --- et `conda` en son temps --- il était nécessaire d'**activer manuellement l'environnement virtuel** pour pouvoir exécuter des commandes _dans_ cet environnement. L'activation manuelle est toujours possible avec `uv` dans la mesure où `.venv` reste un environnement `venv` standard. L'exécution du script `activate` place le dossier `.venv/bin` en tête de la variable `$PATH` (cf. chapitre [Linux 101](/chapters/linux101.qmd)) de sorte que la commande `python` désigne désormais l'interpréteur de cet environnement et non celui du système.
 
 ```{.bash filename="terminal"}
-$ source .venv/bin/activate
 $ which python
-/home/onyxia/work/mon-projet/.venv/bin/python
-$ deactivate
-```
+/opt/python/bin/python
 
-Cette manipulation reste utile pour comprendre ce qu'`uv` fait sous le capot, mais elle est superflue au quotidien : `uv run` s'en charge automatiquement.
+$ source .venv/bin/activate
+(mon-projet) $ which python
+/home/onyxia/work/mon-projet/.venv/bin/python
+```
 
 ### Choisir la version de `Python` du projet
 
-Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` le télécharge automatiquement au prochain `uv sync` ou `uv run`.
+Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si la version spécifiée dans `.python-version` n'est pas présente sur la machine, `uv` la télécharge automatiquement au prochain `uv sync` ou `uv run`. Il est également possible de télécharger une version manuellement : 
 
-Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte", ce qui résout une limite majeure de `venv` évoquée plus haut (voir @nte-conda-historique).
+```{.bash filename="terminal"}
+$ uv python install 3.14
+```
 
-### Recréer l'environnement ailleurs : le `uv.lock` plutôt que le `requirements.txt`
+Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte", sans risquer de créer de conflits de dépendances avec l'autre.
+
+### Recréer l'environnement : le `uv.lock` plutôt que le `requirements.txt`
 
 Inutile d'exporter quoi que ce soit à la main : le `uv.lock`, versionné avec le code, fait foi. Sur une nouvelle machine, un `git clone` suivi d'un `uv sync` recrée l'environnement à l'identique --- mêmes versions, mêmes _hashes_ --- comme présenté dans le chapitre [Architecture des projets](/chapters/architecture.qmd#sec-uv-sync).
 
@@ -190,12 +194,6 @@ Développer dans des environnements virtuels est une bonne pratique, car cela ac
 
 La technologie des conteneurs permet de répondre à ces différents problèmes.
 
-::: {.callout-tip title="À retenir"}
-- Un environnement virtuel isole, pour chaque projet, une version de `Python` et ses _packages_ dans un dossier dédié (`.venv/`) : les projets n'entrent plus en conflit entre eux.
-- `venv` est le moteur natif de `Python` ; `uv` s'appuie dessus et unifie la gestion des dépendances (`pyproject.toml`, `uv.lock`) et des environnements virtuels (`uv sync`, `uv run`), y compris le choix de la version de `Python` (`.python-version`).
-- L'environnement se recrée à l'identique sur une autre machine via le `uv.lock` versionné et la commande `uv sync`, sans export manuel.
-- Un environnement virtuel ne gère ni les librairies système ni les autres langages : c'est le rôle des conteneurs.
-:::
 
 # Les conteneurs 🐋 {#sec-conteneurs}
 
@@ -323,8 +321,7 @@ Pour cela, on va spécifier une **recette de construction reproductible** de l'e
 
 L'idée générale est de partir d'une couche de base -- elle même une image `Docker` fournie par un éditeur -- et y ajouter des couches en fonction des besoins de notre application. Pour illustrer cela, analysons ligne à ligne le `Dockerfile` nécessaire pour construire une image `Docker` de notre application `Flask`.
 
-```{.dockerfile}
-#| filename: Dockerfile
+```{.dockerfile filename="Dockerfile"}
 
 FROM astral/uv:python3.14-trixie-slim #<1>
 
@@ -373,7 +370,7 @@ Nous n'avons ici vu que les commandes `Docker` les plus fréquentes, il en exist
 
 Lors d'un `docker build`, l'intégralité du dossier passé comme *build context* est transmise au moteur `Docker`, y compris les données, secrets et fichiers inutiles à la construction de l'image. Sur le modèle du `.gitignore`, un fichier `.dockerignore` placé à la racine du projet permet de les exclure du contexte de _build_ : ils ne sont alors ni transmis au moteur `Docker` ni copiables par un `COPY`.
 
-```{.bash filename=".dockerignore" no-prefix=true}
+```{.bash filename=".dockerignore"}
 .venv/
 .git/
 .env
@@ -636,8 +633,7 @@ Voici un premier aide-mémoire sur les principales commandes à intégrer dans u
 
 `ENTRYPOINT` définit la commande lancée au démarrage du conteneur, `CMD` des arguments par défaut qui s'y ajoutent. Les arguments passés à `docker run` remplacent le `CMD`, jamais l'`ENTRYPOINT` :
 
-```{.dockerfile}
-#| filename: Dockerfile
+```{.dockerfile filename="Dockerfile"}
 
 ENTRYPOINT ["uv", "run", "flask", "run"]
 CMD ["--host=0.0.0.0"]
@@ -648,8 +644,7 @@ CMD ["--host=0.0.0.0"]
 
 Dans la pratique, `ENTRYPOINT` est généralement utilisé pour lancer un script `shell` (cf. [Linux 101](/chapters/linux101.qmd)), qui prépare le conteneur avant de démarrer l'application :
 
-```{.dockerfile}
-#| filename: Dockerfile
+```{.dockerfile filename="Dockerfile"}
 
 ENTRYPOINT ["./entrypoint.sh"]
 CMD ["--host=0.0.0.0"]
@@ -665,8 +660,7 @@ Par défaut, les instructions d'un `Dockerfile` s'exécutent avec l'utilisateur 
 
 Concrètement, les installations qui exigent des droits _root_ (par exemple `RUN apt-get install`) se placent en début de `Dockerfile`, puis l'instruction `USER` bascule sur un utilisateur non _root_ --- créé au préalable via `RUN useradd` --- pour les instructions restantes et le lancement du conteneur. Le `Dockerfile` ci-dessous reprend l'exemple `myflaskapp` en y ajoutant cette bascule :
 
-```{.dockerfile}
-#| filename: Dockerfile
+```{.dockerfile filename="Dockerfile"}
 
 FROM astral/uv:python3.14-trixie-slim
 
@@ -703,6 +697,7 @@ Une seconde aide-mémoire pour les principales commandes `Docker` --- à lancer 
 | `docker run -it <tag>` | Lancer l'instance docker identifiée par `<tag>`  |
 | `docker images` | Lister les images disponibles sur la machine et quelques-unes de leurs propriétés (tags, taille, etc.) |
 | `docker system prune` | Supprimer les ressources inutilisées : conteneurs arrêtés, images orphelines, réseaux inutilisés et cache de _build_ (commande destructive, à utiliser avec précaution) |
+
 
 # Conclusion
 
