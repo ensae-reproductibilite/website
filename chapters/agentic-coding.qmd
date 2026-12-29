@@ -2,7 +2,7 @@
 title: "Introduction au codage agentique"
 description: |
   Utiliser des agents IA pour faciliter l'application des bonnes pratiques de développement.
-order: 12
+order: 7.25
 href: chapters/agentic-coding.html
 ---
 
@@ -26,13 +26,13 @@ Deux objectifs sont poursuivis :
 
 L'application s'appuie sur [`opencode`](https://opencode.ai/), un agent de codage _open source_ utilisable dans un terminal, et sur le service de LLM à la demande du `SSP Cloud`, qui donne accès à des modèles ouverts auto-hébergés sur l'infrastructure de la plateforme.
 
-Le chapitre commence par poser les concepts (@sec-concepts), discute ensuite la synergie entre bonnes pratiques et codage agentique (@sec-synergie), et se termine par une mise en pratique sur le `SSP Cloud` (@sec-mise-en-pratique).
+Le chapitre commence par poser les concepts (@sec-concepts), discute ensuite la synergie entre bonnes pratiques et codage agentique (@sec-synergie), présente la mise en pratique sur le `SSP Cloud` (@sec-mise-en-pratique), et se termine par une application guidée pas à pas pour construire sa configuration d'agent (@sec-construire-config).
 
 # Des modèles de langage aux agents de codage {#sec-concepts}
 
 ## Un LLM prédit du texte, il n'agit pas
 
-Un grand modèle de langage (LLM) est un modèle d'apprentissage profond entraîné à prédire le token suivant dans un texte. À force d'échelle --- données d'entraînement, nombre de paramètres, temps de calcul --- des capacités dites émergentes sont apparues : suivre des instructions en langage naturel, générer du code, décomposer un problème en étapes. Mais au fond, un LLM ne fait qu'une chose : étant donné un texte en entrée (le _contexte_), prédire la suite la plus plausible.
+Un grand modèle de langage (LLM) est un modèle d'apprentissage profond entraîné à prédire le token suivant dans un texte. À mesure que l'échelle augmente --- données d'entraînement, nombre de paramètres, temps de calcul --- des capacités dites émergentes sont apparues : suivre des instructions en langage naturel, générer du code, décomposer un problème en étapes. Mais au fond, un LLM ne fait qu'une chose : étant donné un texte en entrée (le _contexte_), prédire la suite la plus plausible.
 
 Cette nature profonde a trois conséquences directes pour le codage :
 
@@ -44,7 +44,9 @@ Cette nature profonde a trois conséquences directes pour le codage :
 
 Utilisé dans une interface de chat, un LLM est un simple assistant : il propose du texte, et c'est à l'humain de copier-coller le code, de l'exécuter, de rapporter l'erreur éventuelle. Ce va-et-vient manuel est fastidieux et introduit des erreurs de transmission.
 
-Un agent de codage place le LLM dans une boucle d'exécution. Le modèle peut appeler des outils (_tools_) --- lire un fichier, écrire un fichier, exécuter une commande dans un terminal, rechercher un motif dans le code --- puis observer le résultat de l'appel et décider de la suite. La boucle "appeler un outil, observer le résultat, réitérer" se répète jusqu'à ce que la tâche soit accomplie ou que l'agent demande de l'aide.
+Un agent de codage place le LLM dans une boucle d'exécution. Le modèle peut appeler des outils (_tools_) --- lire un fichier, écrire un fichier, exécuter une commande dans un terminal, rechercher un motif dans le code --- puis observer le résultat de l'appel et décider de la suite. La boucle "appeler un outil, observer le résultat, réitérer" se répète jusqu'à ce que la tâche soit accomplie ou que l'agent demande de l'aide. La @fig-boucle-agent schématise cette boucle : l'humain fixe la consigne et reçoit un résultat à relire, l'agent enchaînant de son côté les allers-retours avec les outils.
+
+![La boucle agentique : l'agent appelle un outil, observe le résultat et décide de la suite jusqu'à ce que la tâche soit accomplie ; l'humain fixe la consigne et relit le code produit avant de le committer.](/static/agentic-coding/agent-loop.excalidraw.json){#fig-boucle-agent height=300px fig-alt="Diagramme de la boucle agentique : le développeur fixe une consigne à l'agent, piloté par un LLM ; l'agent appelle des outils (lire ou écrire des fichiers, exécuter des commandes, chercher dans le code) et en observe les résultats, la boucle se répétant jusqu'à ce que la tâche soit accomplie ; l'agent rend enfin au développeur un code à relire avant le commit."}
 
 ::: {.callout-note}
 ## Vocabulaire
@@ -64,7 +66,7 @@ Les outils de codage agentique proposent aussi plusieurs modes de travail pour l
 
 ## Le contexte : la ressource critique {#sec-contexte-agent}
 
-Tout ce que l'agent "sait" du projet à un instant donné tient dans sa fenêtre de contexte : les instructions de l'outil, les fichiers qu'il a lus, l'historique de la session, les résultats des commandes exécutées. Rien d'autre. La qualité du travail produit est donc d'abord fonction de la qualité du contexte fourni : une consigne précise, les bons fichiers sous les yeux, des conventions écrites noir sur blanc orientent l'agent ; un contexte pauvre produit du code générique, hors sujet ou sur-ingénieré.
+Tout ce que l'agent "sait" du projet à un instant donné tient dans sa fenêtre de contexte : les instructions de l'outil, les fichiers qu'il a lus, l'historique de la session, les résultats des commandes exécutées. Rien d'autre. Cette fenêtre se chiffre en tokens : les modèles récents en acceptent de quelques centaines de milliers à environ un million, soit quelques milliers de pages de texte. La qualité du travail produit est donc d'abord fonction de la qualité du contexte fourni : une consigne précise, les bons fichiers sous les yeux, des conventions écrites noir sur blanc orientent l'agent ; un contexte pauvre produit du code générique, hors sujet ou sur-ingénieré.
 
 Le contexte est en outre une ressource finie qui se dégrade au fil de la session : lorsque la fenêtre se remplit, les premiers échanges sont compressés ou oubliés et l'agent "perd le fil". D'où trois conséquences pratiques : des sessions courtes, des tâches atomiques, et un contexte externalisé dans des fichiers du projet plutôt que dans l'historique de la conversation (voir @sec-agents-md).
 
@@ -77,8 +79,9 @@ Par défaut, un agent ne possède pas de mémoire persistante : une nouvelle ses
 Plusieurs limites doivent être connues pour utiliser un agent sans se faire surprendre :
 
 - **hallucinations** : du code plausible mais faux --- fonction inexistante, paramètre inventé, librairie inconnue --- présenté avec assurance ;
-- **sur-ingénierie et code défensif excessif** : gestions d'erreur systématiques (`try`/`except` partout), validations en cascade, abstractions prématurées. Ce travers est souvent le symptôme d'une consigne trop vague, à laquelle l'agent répond en se protégeant contre tous les cas imaginables plutôt qu'en comprenant le problème réel ;
-- **respect approximatif des conventions implicites** : ce qui n'est pas écrit dans le projet n'existe pas pour l'agent. Une convention simplement "connue de l'équipe" sera ignorée.
+- **sur-ingénierie et code défensif excessif** : des gestions d'erreur systématiques (`try`/`except` partout), validations en cascade, abstractions prématurées. Ce travers est souvent le symptôme d'une consigne trop vague, à laquelle l'agent répond en se protégeant contre tous les cas imaginables plutôt qu'en comprenant le problème réel ;
+- **respect approximatif des conventions implicites** : ce qui n'est pas écrit dans le projet n'existe pas pour l'agent. Une convention simplement "connue de l'équipe" sera ignorée ;
+- **instructions injectées** (_prompt injection_) : des consignes malveillantes peuvent se cacher dans les contenus que l'agent lit --- fichiers, documentation, pages web --- et être suivies comme des ordres ; ce risque impose de ne donner à lire à l'agent que des contenus de confiance, et de relire chaque modification avant de l'intégrer.
 
 La règle d'or qui découle de ces limites est simple : **ne jamais intégrer du code que l'on ne sait pas expliquer et justifier**, y compris --- et surtout --- lorsque ce code semble fonctionner.
 
@@ -90,10 +93,10 @@ Les chapitres précédents ont présenté les bonnes pratiques comme un socle qu
 
 Chaque bonne pratique des chapitres précédents a un effet direct sur le travail d'un agent :
 
-- **Architecture modulaire et séparation des couches** ([chapitre Architecture](/chapters/architecture.qmd)) : l'agent localise rapidement les fichiers pertinents au lieu de charger des pans entiers du projet dans son contexte ; une structure standard (`src/`, `tests/`, `notebooks/`) lui évite de deviner où écrire le code ;
-- **Dépendances déclarées et environnement reproductible** (`pyproject.toml`, `uv.lock`, `uv sync`, `uv run` --- chapitres [Architecture](/chapters/architecture.qmd) et [Portabilité](/chapters/portability.qmd)) : l'agent sait comment installer et exécuter le projet sans deviner, et les erreurs d'environnement du type "ça marche sur ma machine" disparaissent, pour l'agent comme pour l'humain ;
+- **Architecture modulaire et séparation des couches** ([chapitre Architecture des projets](/chapters/architecture.qmd)) : l'agent localise rapidement les fichiers pertinents au lieu de charger des pans entiers du projet dans son contexte ; une structure standard (`src/`, `tests/`, `notebooks/`) lui évite de deviner où écrire le code ;
+- **Dépendances déclarées et environnement reproductible** (`pyproject.toml`, `uv.lock`, `uv sync`, `uv run` --- chapitres [Architecture des projets](/chapters/architecture.qmd) et [Portabilité](/chapters/portability.qmd)) : l'agent sait comment installer et exécuter le projet sans deviner, et les erreurs d'environnement du type "ça marche sur ma machine" disparaissent, pour l'agent comme pour l'humain ;
 - **Qualité du code outillée** ([`Ruff`](https://docs.astral.sh/ruff/), [`pytest`](https://docs.pytest.org/) --- chapitre [Qualité du code](/chapters/code-quality.qmd)) : l'agent peut vérifier lui-même son travail en boucle --- lancer le linter et les tests, lire les erreurs, corriger. Les tests jouent alors un double rôle : filet de sécurité pour l'humain, spécification exécutable pour l'agent ;
-- **`Git`** ([chapitre Git](/chapters/git.qmd)) : des petits commits atomiques sur une branche rendent le travail de l'agent relisible (un diff court se relit) et réversible (un retour arrière est immédiat) ; à l'inverse, laisser l'agent accumuler des modifications non commitées aboutit à un diff impossible à relire ;
+- **`Git`** ([chapitre `Git`](/chapters/git.qmd)) : des petits commits atomiques sur une branche rendent le travail de l'agent relisible (un diff court se relit) et réversible (un retour arrière est immédiat) ; à l'inverse, laisser l'agent accumuler des modifications non commitées aboutit à un diff impossible à relire ;
 - **Portabilité** (environnements virtuels, conteneurs --- chapitre [Portabilité](/chapters/portability.qmd)) : l'agent opère dans un environnement maîtrisé, identique à celui dans lequel le projet devra tourner ;
 - **Traitement des données volumineuses** (chapitre [Traitement des données volumineuses](/chapters/big-data.qmd)) : des conventions explicites (formats `Parquet`, moteurs [`DuckDB`](https://duckdb.org/) ou [`Polars`](https://pola.rs/), pas de gros fichiers dans `Git`) évitent que l'agent réinvente des traitements coûteux ou committe des données.
 
@@ -138,7 +141,7 @@ Trois conseils pour bien utiliser ce fichier : le rédiger comme du code (relect
 Déléguer la génération de code ne dispense pas de le comprendre. Le rôle d'interface du _data scientist_, présenté en introduction, s'étend à l'agent : savoir exprimer un besoin technique précis et savoir évaluer les propositions reçues. Quelques règles pratiques en découlent :
 
 - relire le diff avant chaque commit, comme on relirait le code d'un collègue, et exiger des modifications petites et localisées ;
-- ne jamais intégrer du code que l'on ne sait pas expliquer ; se méfier particulièrement du code "trop défensif" (gestions d'erreur systématiques, validations en cascade), souvent symptomatique d'une consigne floue plutôt que d'un besoin réel ;
+- ne jamais intégrer du code que l'on ne sait pas expliquer ; se méfier particulièrement du code "trop défensif" (des gestions d'erreur systématiques, des validations en cascade), souvent symptomatique d'une consigne floue plutôt que d'un besoin réel ;
 - donner des tâches atomiques assorties d'un critère de succès vérifiable, typiquement une commande de test qui doit passer ;
 - demander à l'agent de justifier ses choix et de lancer lui-même les vérifications ; utiliser ses explications comme support d'apprentissage plutôt que comme substitut à la compréhension ;
 - travailler sur une branche et committer régulièrement, en petits commits atomiques.
@@ -146,14 +149,23 @@ Déléguer la génération de code ne dispense pas de le comprendre. Le rôle d'
 :::: {.callout-warning}
 ## Hygiène avant la première session
 
-Avant de lancer un agent sur un projet, quelques précautions s'imposent : aucun secret dans les fichiers que l'agent peut lire ni dans la conversation (le fichier `.env` est hors `Git` dès la création du dépôt, cf. chapitre [Git](/chapters/git.qmd)) ; les permissions de l'agent sont configurées pour demander une confirmation humaine avant les actions destructrices ou irréversibles (`rm`, `git push`, suppression de ressources distantes) ; sur une instance partagée comme le `SSP Cloud`, seules des données publiques ou non sensibles sont traitées.
+Avant de lancer un agent sur un projet, quelques précautions s'imposent : aucun secret dans les fichiers que l'agent peut lire ni dans la conversation (le fichier `.env` est hors `Git` dès la création du dépôt, cf. chapitre [`Git`](/chapters/git.qmd)) ; les permissions de l'agent sont configurées pour demander une confirmation humaine avant les actions destructrices ou irréversibles (`rm`, `git push`, suppression de ressources distantes) ; sur une instance partagée comme le `SSP Cloud`, seules des données publiques ou non sensibles sont traitées ; seuls des contenus de confiance sont enfin donnés à lire à l'agent, des consignes pouvant s'y dissimuler (@sec-limites-agent).
 ::::
 
 :::: {.callout-important}
 ## Usage de l'IA dans le cadre de ce cours
 
-Comme annoncé dans les slides d'introduction, l'usage du codage agentique est encouragé dans ce cours, **à condition de pouvoir justifier l'ensemble des choix méthodologiques et architecturaux du projet** --- y compris ceux proposés par l'agent.
+Comme annoncé dans l'[introduction](/chapters/introduction.qmd) de ce cours, l'usage du codage agentique y est encouragé, **à condition de pouvoir justifier l'ensemble des choix méthodologiques et architecturaux du projet** --- y compris ceux proposés par l'agent.
 ::::
+
+## Apprendre avec l'agent {#sec-apprendre-agent}
+
+Rester en contrôle ne se réduit pas à se méfier : bien conduit, le travail avec un agent est aussi un accélérateur d'apprentissage. La relecture d'un diff devient une leçon de code quand l'agent en justifie chaque choix ; une base de code inconnue devient accessible quand l'agent `plan` en a décrit l'architecture. Quelques usages formateurs :
+
+- **explorer avant de modifier** : demander à l'agent `plan` de décrire l'architecture d'un projet inconnu --- modules, flux de données, points d'entrée --- puis confronter cette description à la lecture directe des fichiers ;
+- **se faire expliquer un diff** : demander la justification de chaque modification proposée (pourquoi cette fonction, pourquoi ce test) et creuser tant que chaque choix n'est pas compris ;
+- **faire relire son propre code** : inverser les rôles et soumettre son code à la relecture de l'agent --- le sous-agent `reviewer` de la mise en pratique (@sec-configurer-opencode) s'y prête --- qui signale des défauts que son auteur ne voit plus ;
+- **se faire enseigner un concept** : demander une explication, des exemples et un exercice sur une notion mal maîtrisée (un _design pattern_, une subtilité de `Git`...), puis vérifier indépendamment ce qui vient d'être appris : les explications d'un LLM sont un point d'entrée, jamais une source d'autorité.
 
 # Mise en pratique : un agent de codage ouvert sur le SSP Cloud {#sec-mise-en-pratique}
 
@@ -163,11 +175,11 @@ La mise en pratique s'appuie sur deux briques disponibles sur le `SSP Cloud` : l
 
 Le service [`llm.lab.sspcloud.fr`](https://llm.lab.sspcloud.fr) est une instance `Open WebUI` qui donne accès à des grands modèles de langage auto-hébergés sur l'infrastructure du `SSP Cloud`, à la fois via une interface de chat et via une API compatible `OpenAI` exposée sur le chemin `/api`. Une clé API se crée depuis les paramètres du compte dans l'interface, et permet ensuite d'appeler les modèles par programme, depuis n'importe quel outil compatible.
 
-Le catalogue de modèles est composé de modèles ouverts (_open weights_) déployés sur la plateforme ; il évolue au fil des déploiements. La liste à jour est publiée dans le dépôt [`InseeFrLab/sspcloud-llm`](https://github.com/InseeFrLab/sspcloud-llm) et l'état des modèles sur la [page de status](https://status.lab.sspcloud.fr) de la plateforme. Le catalogue inclut des modèles récents de petite taille capables d'appeler des outils --- condition indispensable pour le codage agentique (voir @sec-boucle-agent) --- comme `mistral-5-nano`.
+Le catalogue de modèles est composé de modèles ouverts (_open weights_) déployés sur la plateforme ; il évolue au fil des déploiements. La liste à jour est publiée dans le dépôt [`InseeFrLab/sspcloud-llm`](https://github.com/InseeFrLab/sspcloud-llm), dont le `README` pointe vers la page de statut des modèles déployés. Le catalogue inclut des modèles récents de petite taille capables d'appeler des outils --- condition indispensable pour le codage agentique (voir @sec-boucle-agent) --- comme `mistral-5-nano`.
 
 Ce choix de modèles ouverts auto-hébergés présente trois intérêts :
 
-- **aucune licence commerciale** de type ChatGPT ou Claude n'est nécessaire : un compte sur la plateforme suffit ;
+- **aucune licence commerciale** de type `ChatGPT` ou `Claude` n'est nécessaire : un compte sur la plateforme suffit ;
 - **les données et les prompts restent dans le périmètre du `SSP Cloud`**, les modèles étant auto-hébergés sur son infrastructure ;
 - **les modèles ouverts progressent vite** : un petit modèle récent suffit pour l'essentiel des tâches de codage courantes.
 
@@ -188,7 +200,7 @@ $ opencode --version
 opencode v2.5.1
 ```
 
-La configuration tient en trois étapes. Première étape : créer une clé API sur `llm.lab.sspcloud.fr` et la rendre disponible par variables d'environnement, jamais en dur dans un fichier versionné :
+La configuration tient en trois étapes. Première étape : créer une clé API sur `llm.lab.sspcloud.fr` et la rendre disponible via des variables d'environnement, jamais en dur dans un fichier versionné :
 
 ```{.bash filename="terminal"}
 $ export OPENAI_BASE_URL="https://llm.lab.sspcloud.fr/api"
@@ -228,17 +240,18 @@ L'identifiant `modelID` est le nom sous lequel le modèle est servi par la _gate
 $ curl -s "$OPENAI_BASE_URL/models" -H "Authorization: Bearer $OPENAI_API_KEY"
 ```
 
-Les deux fichiers de configuration se placent à la racine du projet, aux côtés des fichiers des chapitres précédents :
+Les deux fichiers de configuration se placent à la racine du projet, aux côtés des fichiers générés par `uv init` :
 
 ::: {.filetree}
 - `mon-projet`
   - `AGENTS.md` # Instructions lues automatiquement par l'agent
   - `opencode.json` # Déclaration du fournisseur de modèles (aucun secret)
-  - `pyproject.toml` # Dépendances du projet
+  - `pyproject.toml` # Déclaration du projet et de ses dépendances
+  - `uv.lock` # Versions exactes des dépendances (généré par `uv`)
   - `src`
-    - `clean.py`
-  - `tests`
-    - `test_clean.py`
+    - `mon_projet`
+      - `__init__.py` # Point d'entrée du package
+  - `tests/` # Tests `pytest` (à créer)
 :::
 
 Troisième étape : lancer `opencode` à la racine du projet et vérifier, via la commande `/models` de l'interface, que le modèle `sspcloud/mistral-5-nano` est bien disponible :
@@ -251,6 +264,12 @@ $ opencode
 ## Rester sur la _gateway_ auto-hébergée
 
 Le même nom de modèle existe dans le catalogue commercial de `Mistral AI`. La configuration ci-dessus utilise volontairement la _gateway_ auto-hébergée du `SSP Cloud` : les prompts et le code envoyés à l'agent restent ainsi sur l'infrastructure de la plateforme, sans clé API tierce.
+:::
+
+::: {.callout-tip}
+## Une configuration prête à l'emploi pour le `SSP Cloud`
+
+La configuration ci-dessus est volontairement minimale : elle sert à comprendre le mécanisme --- déclarer un fournisseur, un modèle, des variables d'environnement. Le dépôt [`InseeFrLab/opencode-onyxia`](https://github.com/InseeFrLab/opencode-onyxia) propose une configuration `opencode` complète et prête à l'emploi pour le `SSP Cloud` (agents spécialisés, _skills_, règles de permissions, script d'installation), qui reprend exactement les mêmes conventions : même _gateway_, mêmes variables d'environnement.
 :::
 
 Les agents par défaut (`build` et `plan`) se contrôlent depuis l'interface (touche `Tab` pour changer d'agent principal). Des agents personnalisés se déclarent dans le même fichier `opencode.json`, sous la clé `agents` --- ou dans des fichiers `Markdown` dédiés du dossier `.opencode/agents/`. L'exemple ci-dessous, à ajouter au fichier précédent aux côtés de la clé `providers`, définit un sous-agent `reviewer` en lecture seule, chargé de relire le diff courant sans pouvoir modifier de fichiers :
@@ -272,19 +291,201 @@ Les agents par défaut (`build` et `plan`) se contrôlent depuis l'interface (to
 
 Le sous-agent s'invoque en le mentionnant dans la conversation (`@reviewer`) ou en demandant à l'agent principal de lui déléguer la relecture ; il travaille dans une session fille au contexte neuf et rend un rapport. Ce mécanisme illustre concrètement le principe de séparation des rôles présenté dans les concepts (@sec-sous-agents-modes) : faire relire du code par un agent qui ne peut pas le modifier.
 
-## Conduire une première session {#sec-premiere-session}
+## Construire pas à pas sa configuration d'agent {#sec-construire-config}
 
-Un déroulé progressif pour une première session, qui met en œuvre les principes des sections précédentes :
+La mise en pratique part d'un projet vierge créé avec `uv init`, pour que chaque lecteur puisse rejouer les exemples sur sa propre machine :
 
-1. Partir d'un petit projet `Python` géré avec `uv` (chapitre [Architecture](/chapters/architecture.qmd)), versionné avec `Git`, en créant une branche de travail ;
-2. Rédiger un `AGENTS.md` minimal --- commandes `uv sync`, `uv run pytest`, `uv run ruff check`, conventions, interdits --- et le committer (@sec-agents-md) ;
-3. Lancer `opencode` à la racine du projet ;
-4. Confier une première tâche atomique et vérifiable, par exemple en demandant d'"ajouter un test `pytest` pour la fonction `clean_data` de `src/clean.py`, de lancer `uv run pytest` et de corriger jusqu'à ce que les tests passent" ;
-5. Observer la boucle outils (@sec-boucle-agent) : l'agent lit les fichiers, écrit le test, exécute la commande, lit le résultat et itère ;
-6. Relire le diff (`git diff`), demander à l'agent de justifier ses choix, faire corriger si nécessaire ;
-7. Committer le résultat sur la branche, en petit commit atomique, une fois le code compris et validé (@sec-rester-en-controle).
+```{.bash filename="terminal"}
+$ uv init --package mon-projet
+$ cd mon-projet
+$ uv add pandas
+$ uv add --dev pytest ruff
+```
 
-Quelques réflexes pour garder des sessions productives : des sessions courtes et une tâche à la fois ; un critère de succès explicite à chaque demande ; la vérification exécutée par l'agent lui-même ; la relecture humaine avant tout commit. Alterner les modes `plan` (exploration et planification, sans modification de fichiers) et `build` (modification) plutôt que de laisser l'agent modifier du code dès la première question (@sec-sous-agents-modes). En cas de dérive --- l'agent part dans une direction non souhaitée ---, il est préférable d'interrompre, de reformuler la consigne ou de réduire le périmètre plutôt que de laisser la session dériver.
+Le projet obtenu contient un `pyproject.toml`, un package `src/mon_projet/`, un `README.md`, un `.gitignore` et un `uv.lock` --- une base minimale sur laquelle construire la configuration d'agent.
+
+L'objectif de cette section est de construire, avec l'aide d'`opencode` lui-même, la configuration d'agent du projet personnel --- le fichier `AGENTS.md` et des _skills_ --- en s'appuyant sur les chapitres du cours. Chaque étape présente un prompt réel, un extrait du `AGENTS.md` produit lors d'une session effective avec `opencode` v2.5.1 et le modèle `mistral-5-nano`, et les enseignements de _prompt engineering_ qui en découlent. Les extraits sont volontairement tronqués pour ne garder que l'essentiel ; l'évolution du fichier entre les étapes (38, 125 puis 15 lignes) illustre concrètement le gain de qualité.
+
+Le fil directeur est le suivant : une consigne vague produit un résultat générique ; une consigne qui fournit le contexte pertinent (les chapitres du cours, les conventions attendues, le format souhaité) produit un résultat aligné ; l'itération et la capitalisation dans des fichiers versionnés transforment un essai ponctuel en un actif durable du projet.
+
+### Étape 1 : Constater les limites d'une consigne vague
+
+La première tentative est volontairement minimaliste. Le prompt suivant est saisi dans l'interface `opencode` :
+
+```
+Crée un AGENTS.md pour ce projet
+```
+
+L'agent explore le projet (lecture de `pyproject.toml`, du package `src/mon_projet/`, du `README.md`...) puis génère un `AGENTS.md` de 38 lignes. Extrait de la section commandes :
+
+```{.markdown filename="AGENTS.md"}
+## Commandes courantes
+
+- `uv sync` : installer les dépendances
+- `uv run mon-projet` : exécuter l'application
+- `uv run pytest` : exécuter les tests
+- `uv run ruff check .` : vérifier le code
+- `uv run ruff format .` : formater le code
+```
+
+Le résultat est utilisable mais générique : les commandes s'écartent des conventions du cours (`ruff check .` avec un point, `ruff format .` qui formate au lieu de vérifier), les conventions `Git` (commits atomiques, messages conventionnels) sont absentes, et rien ne relie le fichier aux bonnes pratiques enseignées dans les chapitres précédents. L'agent a fait de son mieux avec le peu de contexte fourni --- c'est précisément le problème : le contexte était pauvre.
+
+**Enseignement** : sans contexte explicite, l'agent comble les vides par des valeurs par défaut génériques. La qualité du résultat est plafonnée par la qualité de la consigne (@sec-contexte-agent).
+
+### Étape 2 : Fournir le contexte en référençant les chapitres du cours
+
+La deuxième tentative fournit le contexte qui manquait : les sources de vérité (les chapitres du cours) et les conventions attendues :
+
+```
+Lis les chapitres du cours sur l'architecture des projets
+(https://ensae-reproductibilite.github.io/website/chapters/architecture.html),
+la qualité du code
+(https://ensae-reproductibilite.github.io/website/chapters/code-quality.html)
+et Git (https://ensae-reproductibilite.github.io/website/chapters/git.html).
+À partir de ces chapitres, rédige un AGENTS.md pour mon projet de
+data science Python qui suit les bonnes pratiques enseignées :
+utilisation d'uv pour les dépendances, structure src/ avec package,
+tests avec pytest, lint avec Ruff, commits atomiques.
+Inclus les commandes exactes (uv sync, uv run pytest, uv run ruff check).
+```
+
+Cette fois, l'agent commence par lire les chapitres référencés, puis génère un `AGENTS.md` de 125 lignes, nettement plus aligné. Extraits :
+
+```{.markdown filename="AGENTS.md"}
+## 2. Dépendances et environnement avec `uv`
+
+- Conserver et versionner `uv.lock`, qui fige les versions exactes et les
+  dépendances transitives. Ne pas le modifier manuellement et ne pas l'ignorer.
+- Ne pas installer de paquets avec `pip` ni dans les scripts. Utiliser `uv`
+  pour tout le cycle de vie de l'environnement.
+
+## 4. Git et commits atomiques
+
+- Faire des commits atomiques : un commit regroupe uniquement un changement
+  logique et cohérent, résumable par un message simple.
+- Rédiger un sujet court (idéalement moins de 72 caractères), compréhensible
+  hors contexte et décrivant le pourquoi plutôt que le détail du diff.
+  Convention : Conventional Commits (`feat: ...`, `fix: ...`, `test: ...`).
+- Ne jamais versionner les données volumineuses, les sorties binaires, les
+  fichiers `.env`, les mots de passe, jetons ou autres secrets.
+```
+
+Les commandes suivent désormais les conventions du cours, la structure en package `src/mon_projet/` est documentée, les conventions `Git` sont incluses, une section sur les données et les secrets apparaît, et le fichier référence explicitement les chapitres du cours en introduction --- autant d'éléments qui étaient absents de la première tentative.
+
+**Enseignement** : référencer des sources précises (des fichiers, des URLs, des chapitres) ancre la réponse dans un référentiel explicite plutôt que dans les valeurs par défaut du modèle. C'est le levier de _prompt engineering_ le plus puissant : fournir le contexte pertinent pour la tâche.
+
+### Étape 3 : Itérer en affinant par la critique
+
+Le `AGENTS.md` obtenu à l'étape 2 est complet mais très long (125 lignes) --- trop pour un point de départ. Une troisième interaction demande une condensation explicite :
+
+```
+Le fichier AGENTS.md actuel fait 125 lignes, c'est trop long.
+Réécris-le complètement (écrase le fichier) en une version condensée
+d'environ 30 lignes maximum. Garde uniquement : les commandes exactes
+(uv sync, uv run pytest, uv run ruff check), la structure du package
+(src/mon_projet/), et les interdits (pas de secrets, pas de
+données dans Git, commits atomiques).
+```
+
+L'agent produit une version condensée de 15 lignes qui conserve l'essentiel :
+
+```{.markdown filename="AGENTS.md"}
+# AGENTS.md
+
+- Exécuter les commandes depuis la racine du dépôt.
+- Structure du package Python : `src/mon_projet/`.
+- Utiliser `uv` pour l'environnement et les dépendances.
+- Commandes : `uv sync`, `uv run pytest`, `uv run ruff check`.
+- Ne jamais versionner de secrets : mots de passe, jetons ou fichiers `.env`.
+- Ne pas versionner de données dans Git.
+- Garder `.env` dans `.gitignore` ; `.env.example` ne doit contenir que des
+  valeurs fictives.
+- Faire des commits atomiques et sélectionner intentionnellement les fichiers.
+```
+
+Cette itération illustre un principe clé : la première réponse n'est presque jamais la bonne, et la critique explicite ("trop long", "il manque X", "reformule en Y") est un moteur d'amélioration plus efficace que de tout spécifier du premier coup.
+
+**Enseignement** : traiter la première réponse comme un brouillon et itérer par la critique. Spécifier ce qui ne convient pas ("trop long", "trop défensif") est souvent plus efficace que de tenter de tout anticiper.
+
+### Étape 4 : Capitaliser en transformant une consigne en skill réutilisable
+
+Les conventions sont maintenant dans `AGENTS.md`, mais elles ne seront appliquées que si l'agent les lit et les suit à chaque session. Pour aller plus loin, une consigne récurrente ("avant de committer, vérifie que les tests passent") peut être transformée en _skill_ --- une procédure réutilisable que l'agent peut invoquer à la demande :
+
+```
+Crée un skill opencode dans .opencode/skills/pre-commit-check/SKILL.md
+qui automatise les vérifications avant un commit : lancer
+uv run ruff check, uv run ruff format --check et uv run pytest,
+et refuser le commit si l'une de ces commandes échoue.
+Le skill doit s'appuyer sur les conventions du projet définies dans AGENTS.md.
+```
+
+L'agent crée le fichier `.opencode/skills/pre-commit-check/SKILL.md`. Extrait du fichier produit :
+
+```{.markdown filename=".opencode/skills/pre-commit-check/SKILL.md"}
+---
+name: Pre-commit Check
+description: Vérifie Ruff et les tests avant un commit et bloque celui-ci si un contrôle échoue.
+---
+
+# Contrôle avant commit
+
+## Workflow
+
+1. Vérifier l'état du dépôt avec `git status`.
+2. Exécuter successivement : `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`.
+3. Contrôler le code de sortie de chaque commande.
+4. Si une commande échoue, **refuser le commit** : présenter la commande en échec et ses erreurs, puis demander une correction.
+5. Ne jamais contourner ce contrôle avec une option telle que `--no-verify`.
+```
+
+**Enseignement** : les _skills_ transforment des consignes ponctuelles en actifs réutilisables et versionnés. Ils encapsulent un savoir-faire (une procédure de vérification, une convention de commit) que l'agent peut appliquer de manière fiable à la demande, sans qu'il soit nécessaire de le rappeler à chaque session.
+
+### Étape 5 : Valider en confrontant la configuration à une tâche réelle
+
+La configuration (`AGENTS.md` + _skill_) n'a de valeur que si elle est effectivement suivie. Une dernière étape consiste à confier une tâche réelle et à observer :
+
+```
+Ajoute une fonction `greet(name: str) -> str` dans le package
+src/mon_projet/ qui renvoie "Bonjour, <name> !", puis ajoute un test
+pytest pour cette fonction dans tests/. Avant de terminer, lance les
+vérifications définies dans le skill pre-commit-check.
+```
+
+L'observation porte sur trois points : l'agent lit-il `AGENTS.md` au démarrage ? Utilise-t-il les commandes conventionnelles (`uv run pytest` et non `python -m pytest`) ? Invoque-t-il le _skill_ de vérification avant de conclure ? Si l'un de ces points échoue, la configuration doit être ajustée --- un `AGENTS.md` plus explicite, un _skill_ mieux décrit --- puis testée à nouveau.
+
+**Enseignement** : une configuration d'agent se valide par l'usage, pas par la relecture. Le critère de succès est comportemental : l'agent applique-t-il les conventions sans qu'il soit nécessaire de les rappeler ?
+
+::: {.callout-tip}
+## Les principes de _prompt engineering_ illustrés
+
+Les cinq étapes ci-dessus illustrent quatre leviers de _prompt engineering_ directement réutilisables :
+
+- **fournir le contexte pertinent** : référencer les sources de vérité (fichiers, chapitres, URLs) plutôt que laisser l'agent improviser ;
+- **spécifier le format et le périmètre** : commandes exactes attendues, sections souhaitées, longueur cible ;
+- **itérer par la critique** : traiter la première réponse comme un brouillon et spécifier ce qui ne convient pas ;
+- **capitaliser dans des fichiers versionnés** : transformer les consignes récurrentes en `AGENTS.md` et en _skills_ plutôt que de les répéter dans chaque session.
+:::
+
+::: {.callout-tip}
+## Pérenniser la configuration : une banque d'évaluations
+
+Les étapes précédentes ont construit la configuration itérativement, et la comparaison entre l'étape 1 et l'étape 2 a montré empiriquement le gain de qualité apporté par le contexte. Mais une observation ponctuelle ne suffit pas : les modèles évoluent, les projets grandissent, les conventions dérivent.
+
+Pour s'assurer que la configuration tient l'épreuve du temps, une bonne pratique consiste à se constituer une petite banque d'évaluations standardisées (_benchmarks_) : un ensemble de tâches de référence, chacune assortie d'un critère de succès explicite (une commande de test qui doit passer, une convention qui doit être respectée), rejouables périodiquement --- après une mise à jour de modèle ou un changement majeur du projet --- pour suivre l'évolution de la qualité dans le temps. De même que les tests sont la spécification exécutable du code (chapitre [Qualité du code](/chapters/code-quality.qmd)), les _benchmarks_ sont la spécification exécutable de la configuration de l'agent : en rejouant la même banque après chaque changement significatif (`AGENTS.md`, _skills_, modèle), les régressions deviennent détectables et l'impact des changements objectivable, plutôt que laissé à l'impression.
+:::
+
+::: {.application}
+## Appliquer le chapitre à son propre projet
+
+La démarche ci-dessus se rejoue en autonomie, en partant d'un projet vierge ou du projet personnel visé par l'[évaluation du cours](/chapters/evaluation.qmd) :
+
+1. créer le projet avec `uv init --package mon-projet`, ajouter les dépendances (`uv add pandas`, `uv add --dev pytest ruff`) et lancer `opencode` à la racine ;
+2. reproduire les cinq étapes --- consigne vague, consigne contextualisée par les chapitres du cours, itération par la critique, création d'un _skill_, validation sur une tâche réelle --- en adaptant les prompts au contexte du projet ;
+3. committer `AGENTS.md` et les _skills_ dans des commits dédiés, après relecture ;
+4. utiliser cette configuration sur une première tâche de codage et vérifier que les conventions sont bien appliquées.
+
+Critère de réussite : `uv run pytest` et `uv run ruff check` passent, l'agent utilise les commandes conventionnelles sans qu'il soit nécessaire de les rappeler, et chaque ligne du diff peut être expliquée sans l'aide de l'agent.
+:::
 
 # Conclusion
 
@@ -295,7 +496,9 @@ Le codage agentique ne dispense pas des bonnes pratiques de développement : il 
 - les bonnes pratiques des chapitres précédents --- architecture modulaire, dépendances déclarées avec `uv`, qualité outillée (`Ruff`, `pytest`), `Git`, portabilité --- rendent un projet "agent-ready" et rendent les erreurs de l'agent détectables ;
 - `AGENTS.md` constitue la mémoire durable et versionnée de l'agent sur un projet ;
 - l'usage d'un agent reste sous contrôle humain : relecture du diff, petits commits atomiques, code toujours explicable et justifiable ;
+- l'agent est aussi un outil d'apprentissage : explorer avec l'agent `plan`, faire expliquer et justifier chaque proposition, faire relire son code --- puis vérifier indépendamment ce qui a été appris ;
 - les modes de travail (`plan` / `build`) et les sous-agents spécialisés (par exemple un relecteur en lecture seule) sont des leviers concrets pour garder ce contrôle ;
+- le _prompt engineering_ repose sur quatre leviers : fournir le contexte pertinent (références explicites), spécifier le format attendu, itérer par la critique, et capitaliser les consignes récurrentes dans des fichiers versionnés (`AGENTS.md`, _skills_) --- ces leviers se pratiquent en construisant pas à pas la configuration d'agent de son projet (@sec-construire-config) ;
 - des modèles ouverts auto-hébergés, comme ceux du service LLM du `SSP Cloud`, suffisent pour l'essentiel des usages sans licence commerciale --- et imposent de soigner le contexte, ce qui constitue un entraînement direct aux bonnes pratiques.
 
 :::: {.callout-note}

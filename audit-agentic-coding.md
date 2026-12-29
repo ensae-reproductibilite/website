@@ -1,0 +1,41 @@
+# Audit du chapitre `agentic-coding`
+
+Chapitre : `chapters/agentic-coding.qmd` (premier jet, non traduit) — audit du 2026-12-29 — révision `464ab2b` (« premier jet ») ; corrections de l'audit appliquées le jour même en local (non commitées). Premier audit du chapitre ; cadrage suivi : `PLAN.md`, PR `agentic-coding` (P0 couvert par ce premier jet ; P1 slides et articulation « évaluation » non traités).
+
+Légende : `- [ ]` à traiter · `- [x]` traité (note « Fait : … » courte ajoutée à la suite) · les arbitrages utilisateur sont notés dans le texte · constats slides → chapitre bienvenus · aucun constat chapitre → slides ni FR ↔ EN.
+
+### Bloquant
+
+- [x] **AC-01** — `chapters/agentic-coding.qmd:166` : le lien « [page de status](https://status.lab.sspcloud.fr) » était cassé : l'URL répondait 404 (vérifié le 2026-12-29), comme l'URL `/status/sspcloud` indiquée par le `README` de `InseeFrLab/sspcloud-llm` (re-testée le jour du traitement : toujours 404). Fait (2026-12-29) : lien direct retiré ; la phrase renvoie désormais vers le dépôt `InseeFrLab/sspcloud-llm`, « dont le `README` pointe vers la page de statut des modèles déployés » ; « page de status » corrigé en « page de statut ». Reste : si la page de statut redevient joignable, un lien direct vers `https://status.lab.sspcloud.fr/status/sspcloud` peut être rétabli.
+
+### Majeur
+
+- [x] **AC-02** — `chapters/agentic-coding.qmd:5` : `order: 12` plaçait la carte du chapitre en 13e position de la grille de la page d'accueil (tri `sort: "order"` de `index.qmd`), après `application` (10) et `evaluation` (11), alors que la navbar et `PLAN.md` placent le chapitre en fin de partie « Bonnes pratiques », juste après `portability` (7) et avant `yaml101` (7.5). Fait (2026-12-29) : `order: 7.25` ; vérifié sur le rendu, la carte apparaît désormais entre `portability` et `yaml101`.
+
+- [x] **AC-03** — `chapters/agentic-coding.qmd` (chapitre entier) : aucune figure, alors que tous les autres chapitres s'appuient sur des schémas et que la boucle outils se prête naturellement à une illustration. Fait (2026-12-29) : schéma excalidraw de la boucle agent créé dans `static/agentic-coding/agent-loop.excalidraw.json` (même format que `architecture.qmd:132`), intégré dans la @sec-boucle-agent avec `{#fig-boucle-agent height=300px}` et un `fig-alt`, renvoyé depuis la prose ; rendu vérifié (figure numérotée, légende et ancre présentes dans le HTML). Reste : pas de PNG de _fallback_ (seulement utile pour un futur format non-HTML) ; validation visuelle du schéma par l'utilisateur.
+
+- [x] **AC-04** — `chapters/agentic-coding.qmd:25` : l'objectif annoncé en introduction, « se servir de l'agent pour apprendre et comprendre au fur et à mesure », n'était développé dans le corps que par une seule puce (`:143`). Fait (2026-12-29) : nouvelle sous-section « Apprendre avec l'agent » (`{#sec-apprendre-agent}`, entre « Rester en contrôle » et la mise en pratique) développant quatre usages formateurs (explorer avec l'agent `plan`, se faire expliquer un diff, faire relire son code, se faire enseigner un concept en vérifiant indépendamment), avec renvoi vers le sous-agent `reviewer` ; puce correspondante ajoutée à la conclusion.
+
+- [x] **AC-05** — `chapters/agentic-coding.qmd:77-82` (limites) et `:145-150` (hygiène) : aucune mention de l'injection de _prompt_, le risque de sécurité spécifique aux agents. Fait (2026-12-29) : limite « **instructions injectées** (_prompt injection_) » ajoutée à la liste de la @sec-limites-agent (contenus de confiance, relecture de chaque modification), et clause ajoutée au callout d'hygiène avec renvoi `@sec-limites-agent`.
+
+- [x] **AC-06** — `chapters/agentic-coding.qmd:306` : [`InseeFrLab/opencode-onyxia`](https://github.com/InseeFrLab/opencode-onyxia) n'apparaissait qu'en « Pour aller plus loin ». Arbitrage appliqué (config manuelle conservée comme chemin pédagogique, chemin officiel signalé). Fait (2026-12-29) : callout-tip « Une configuration prête à l'emploi pour le `SSP Cloud` » ajouté dans la @sec-configurer-opencode (dépôt, agents spécialisés, _skills_, permissions, script d'installation, mêmes conventions) ; lien détaillé conservé en « Pour aller plus loin ».
+
+- [x] **AC-07** — `chapters/agentic-coding.qmd:275-300` : aucune application ni exercice, alors que le cours annonce des applications clôturant chaque chapitre. Fait (2026-12-29) : branche (a) retenue --- encadré `{.application}` « Appliquer le chapitre à son propre projet » ajouté en fin de « Conduire une première session » (cinq étapes + critère de réussite vérifiable, renvoi vers `evaluation.qmd` pour le projet personnel). Reste : coordination avec la décision « évaluation » (politique d'usage de l'IA, PR `parcours-evaluation`) une fois tranchée ; l'option (b) d'une étape fil rouge (« robustesse à l'IA du fil rouge ») reste ouverte.
+
+### Mineur
+
+- [x] **AC-08** — `chapters/agentic-coding.qmd:155` : « Comme annoncé dans les slides d'introduction » — renvoi fragile vers les _slides_. Fait (2026-12-29) : reformulé en « Comme annoncé dans l'[introduction](/chapters/introduction.qmd) de ce cours ».
+
+- [x] **AC-09** — `chapters/agentic-coding.qmd:93` vs `:71` : libellés de liens hétérogènes pour un même chapitre. Fait (2026-12-29) : harmonisés --- « [Architecture des projets] » partout (l. 71, 93, 94, 279), « [chapitre `Git`] » (l. 96, 149) sur le modèle d'`architecture.qmd`, « [Qualité du code] » inchangé (conforme au titre).
+
+- [x] **AC-10** — `chapters/agentic-coding.qmd:233-243` : le _filetree_ montrait `src/clean.py` à plat, incohérent avec le package `src/nom_du_projet/` enseigné dans `architecture.qmd:380-390` et avec son exemple `src/preprocess.py` / `clean_data`. Fait (2026-12-29) : _filetree_ aligné (`src/preprocess.py` contenant `clean_data`, `tests/test_preprocess.py`, commentaire de `pyproject.toml` aligné sur le chapitre Architecture) ; étape 4 de la première session mise en cohérence (`clean_data` de `src/preprocess.py`).
+
+- [ ] **AC-11** — `chapters/agentic-coding.qmd:1-7` : `image` absente du frontmatter --- seul chapitre du site dans ce cas ; la carte de la grille d'accueil reste sans illustration (`image-height: 300px`). Décision visuelle à prendre : choisir ou créer une image dans `static/` au moment de la finalisation (cf. `static/common/*_compressed.jpg`).
+
+- [x] **AC-12** — langue, corrections ponctuelles. Fait (2026-12-29) : toutes appliquées --- « des gestions d'erreur systématiques » (l. 80 et 141), « via des variables d'environnement » (l. 191), « aux côtés des fichiers vus dans les chapitres précédents » (l. 231), guillemets imbriqués de l'étape 4 reformulés sans guillemets, `ChatGPT` et `Claude` en backticks (l. 170), « À mesure que l'échelle augmente » (l. 35).
+
+- [x] **AC-13** — `chapters/agentic-coding.qmd:39-40` : la fenêtre de contexte était définie sans ordre de grandeur. Fait (2026-12-29) : phrase ajoutée dans la @sec-contexte-agent (« de quelques centaines de milliers à environ un million [de tokens], soit quelques milliers de pages de texte »), en cohérence avec le `--max-model-len` du contrat `mistral-5-nano`.
+
+---
+
+Slides : `slides/sections/agentic-coding.qmd` n'existe pas encore (P1 du `PLAN.md`, TODO déjà présent dans le chapitre) ; la passe `sync-chapter-slides` restera à lancer une fois les slides créées. Rendus de contrôle `quarto render chapters/agentic-coding.qmd` : OK avant et après application des corrections (renvois `@sec-…` et `@fig-…` résolus, figure excalidraw inlinée, encadré `application` et icône 🧠 présents, carte de l'accueil en bonne position, aucun avertissement). Faits vérifiés le 2026-12-29 : `opencode v2.5.1` pré-installé dans l'image `vscode-python` (sortie exacte du bloc `:206` reproduite dans le service), schéma `opencode.json` conforme à la doc v2 et à la config de référence `InseeFrLab/opencode-onyxia` (même fournisseur, mêmes variables d'environnement), `mode: subagent` / `permissions` en tableau / `.opencode/agents/` / invocation `@agent` conformes aux docs, `mistral-5-nano` réel (contrat KubeAI du dépôt `sspcloud-llm`, _tool calling_ activé, `metadata.name` = l'identifiant du chapitre), `llm.lab.sspcloud.fr` = `Open WebUI` avec API sur `/api`. Seule vérification impossible sans clé API : la liste exacte des modèles exposés par la _gateway_ (`/api/models` protégé).
