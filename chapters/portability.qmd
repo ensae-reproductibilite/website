@@ -204,24 +204,26 @@ La technologie des **conteneurs** permet de répondre à ces différents problè
 
 ![Image trouvée sur [reddit](https://www.reddit.com/r/ProgrammerHumor/comments/cw58z7/it_works_on_my_machine/)](https://external-preview.redd.it/aR6WdUcsrEgld5xUlglgKX_0sC_NlryCPTXIHk5qdu8.jpg?auto=webp&s=5fe64dd318eec71711d87805d43def2765dd83cd){fig-align="center" fig-alt="Image humoristique illustrant le problème de portabilité : un développeur affirme que son code fonctionne sur sa machine, sans garantie qu'il fonctionne ailleurs."}
 
-## Mieux encapsuler l'environnement du projet
+## Encapsuler complètement l'environnement du projet
 
-Avec les environnements virtuels, l'idée était de permettre à chaque utilisateur potentiel de notre projet d'installer sur son environnement d'exécution les packages nécessaires à la bonne exécution du projet. Néanmoins, cette approche ne garantit pas une reproductibilité parfaite et a l'inconvénient de demander beaucoup de gestion manuelle.
+Les environnements virtuels permettent de reconstituer facilement l'environnement `Python` d'un projet : versions de l'interpréteur, versions des _packages_. Ils offrent déjà un gage considérable de reproductibilité du projet, mais qui reste limité aux composantes du projet liées à `Python`, là où l'on souhaiterait **encapsuler l'environnement complet permettant au projet de s'exécuter**.
 
-Changeons de perspective : _au lieu de distribuer une recette permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur une machine contenant l'environnement pré-configuré ?_ Bien entendu, on ne va pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre machine. Il existe deux approches principales pour cela :
+Pour dépasser cette limite, un changement de perspective est nécessaire : **au lieu de distribuer une _recette_ permettant à l'utilisateur de recréer l'environnement nécessaire sur sa machine, ne pourrait-on pas directement distribuer à l'utilisateur la _machine_ contenant l'environnement pré-configuré ?** Bien entendu, on ne va pas configurer et envoyer des ordinateurs portables à tous les utilisateurs potentiels d'un projet. On va donc essayer de livrer une version virtuelle de notre machine. Il existe deux approches principales pour cela : les **machines virtuelles** (VM) et les **conteneurs**.
 
-- Les **machines virtuelles**. Cette approche n'est pas nouvelle. Elle consiste à recréer, sur un serveur, un environnement informatique complet (matériel et système d'exploitation) qui réplique le comportement d'un véritable ordinateur.
-- Les **conteneurs**, une solution plus légère pour empaqueter un environnement informatique afin de répliquer le comportement d'une machine réelle.
+- les **machines virtuelles** : des ordinateurs complets obtenus en "segmentant" virtuellement un serveur informatique physique en une multitude de machines ;
+- les **conteneurs**, une solution plus légère qui permet d'encapsuler l'essentiel de l'environnement nécessaire, à l'exception du système d'exploitation.
 
 ## Fonctionnement
 
-Les machines virtuelles ont l'inconvénient d'être lourdes et complexes à répliquer et à distribuer, puisque chacune embarque un système d'exploitation complet. Pour pallier ces limites, les conteneurs se sont imposés au cours de la dernière décennie comme une **solution légère et portable**. Les infrastructures _cloud_ n'ont pas pour autant abandonné les machines virtuelles : les serveurs _cloud_ restent généralement des machines virtuelles, et c'est sur ces machines que tournent les conteneurs.
+Les machines virtuelles sont de **véritables ordinateurs**, obtenus en "découpant" virtuellement un serveur informatique physique en une multitude de machines de taille plus ou moins importante. Elles possèdent les mêmes caractéristiques qu'une machine physique, et en particulier intègrent un **système d'exploitation** --- en général, une distribution `Linux`. Les infrastructures _cloud_ reposent en grande partie sur les VM : les _cloud providers_ louent des portions de leurs serveurs physiques sous forme de VM. 
 
-Comme les machines virtuelles, les conteneurs permettent d'**empaqueter l'environnement (librairies système, application, configuration) nécessaire à l'exécution de l'application**. Mais, à l'inverse d'une machine virtuelle, **un conteneur n'embarque pas de système d'exploitation propre : il partage le noyau de la machine hôte** qui l'exécute, et seules les couches logicielles situées au-dessus du noyau (librairies, binaires, application) lui sont propres. Les instructions du conteneur sont exécutées directement par le noyau de l'hôte.
+Les machines virtuelles ont des avantages indéniables. Elles permettent notamment aux _cloud providers_ de louer à leurs clients des portions de leurs serveurs physiques selon différentes configurations (CPU, RAM, GPU, stockage, etc.), ce qui permet de **maximiser leur utilisation**. Les VM d'un même _serveur_ offrant une **isolation complète** les unes des autres, elles constituent une offre très **sécurisée**. Elles ont néanmoins le gros inconvénient d'être assez **lourdes et complexes à répliquer et à distribuer**. Elles sont donc **reproductibles** --- il est possible de spécifier finement leur configuration via des _scripts_ -- mais **difficilement portables** : elles ne sont pas une solution qui se prête facilement à la redistribution à des utilisateurs.
 
-La technologie des conteneurs permet ainsi de garantir une très **forte reproductibilité** tout en restant suffisamment légère pour **permettre une distribution et un déploiement simple aux utilisateurs**. Elle permet par ailleurs de **passer plus facilement à l'échelle dans le cadre d'une infrastructure conteneurisée**. Avec des machines virtuelles, chaque instance supplémentaire implique de provisionner et de configurer un système d'exploitation complet, puis l'environnement applicatif. Avec les conteneurs, la montée en charge est plus simple : l'image est construite de sorte à contenir tout l'environnement applicatif nécessaire, il suffit donc de disposer d'un hôte compatible (même système d'exploitation, _runtime_ de conteneurs installé) pour y lancer une nouvelle instance.
+Comme les machines virtuelles, les conteneurs permettent d'**encapsuler l'environnement (librairies système, application, configuration) nécessaire à l'exécution de l'application**. Mais, à l'inverse d'une machine virtuelle, **un conteneur n'embarque pas de système d'exploitation propre : il partage le noyau de la machine hôte** qui l'exécute, et seules les couches logicielles situées au-dessus du noyau (librairies, binaires, application) lui sont propres (@fig-vm-container). Les instructions lancées par le conteneur sont exécutées directement par le noyau de l'hôte. Ainsi, les conteneurs sont une **solution beaucoup plus légère que les VM**.
 
-![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png){fig-alt="Schéma comparatif : à gauche, des conteneurs qui partagent le noyau de la machine hôte ; à droite, des machines virtuelles embarquant chacune un système d'exploitation complet."}
+La technologie des conteneurs permet ainsi de garantir une très **forte reproductibilité** tout en restant suffisamment flexible pour permettre une **distribution et un déploiement simple aux utilisateurs**. Elle permet par ailleurs de **passer plus facilement à l'échelle dans le cadre d'une infrastructure conteneurisée**. Avec des machines virtuelles, chaque instance supplémentaire implique de provisionner et de configurer un système d'exploitation complet, puis l'environnement applicatif. Avec les conteneurs, la montée en charge est plus simple : l'image est construite de sorte à contenir tout l'environnement applicatif nécessaire, il suffit donc de disposer d'un hôte compatible (même système d'exploitation, _runtime_ de conteneurs installé) pour y lancer une nouvelle instance.
+
+![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png){#fig-vm-container fig-alt="Schéma comparatif : à gauche, des conteneurs qui partagent le noyau de la machine hôte ; à droite, des machines virtuelles embarquant chacune un système d'exploitation complet."}
 
 :::: {#nte-os-conteneur-hote .callout-note}
 ## OS du conteneur vs. OS de l'hôte
@@ -233,51 +235,43 @@ Si la distribution spécifique de l'OS n'importe pas, **la famille d'OS doit en 
 
 ## `Docker`, l'implémentation standard {#sec-docker}
 
-Le logiciel de conteneurisation (`Docker`) sert d'intermédiaire entre les applications conteneurisées et le noyau du système d'exploitation de la machine hôte.
+Le **moteur de conteneurisation** sert d'intermédiaire entre les applications conteneurisées et le noyau du système d'exploitation de la machine hôte.
 
-Comme pour les environnements virtuels, il existe différentes implémentations de la technologie des conteneurs, comme [`Docker`](https://www.docker.com/) ou encore [`Podman`](https://podman.io/). En pratique, l'implémentation offerte par `Docker` est devenue largement prédominante, au point qu'il est devenu courant d'utiliser de manière interchangeable les termes _"conteneuriser"_ et _"Dockeriser"_ une application. C'est donc cette implémentation que nous allons étudier et utiliser dans ce cours.
+Comme pour les environnements virtuels, il existe différentes implémentations de la technologie des conteneurs, comme [`Docker`](https://www.docker.com/) ou encore [`Podman`](https://podman.io/). En pratique, **l'implémentation offerte par `Docker` est devenue largement prédominante**, au point qu'il est courant d'utiliser de manière interchangeable les termes _"conteneuriser"_ et _"dockeriser"_ une application. C'est donc cette implémentation que nous allons étudier et utiliser tout au long de ce cours.
 
 ### Installation et environnements bacs à sable
 
 `Docker` {{< fa brands docker >}} est un logiciel qui peut s'installer sur différents systèmes d'exploitation. Les instructions sont détaillées dans la [documentation officielle](https://docs.docker.com/get-docker/). Il est nécessaire d'avoir des droits administrateur sur son poste pour pouvoir faire cette installation.
 
-Il existe également des environnements en ligne pouvant servir de bacs à sable lorsque l'installation de `Docker` n'est pas possible. [GitHub Codespaces](https://github.com/features/codespaces), déjà présenté dans le chapitre sur le [terminal `Linux`](/chapters/linux101.qmd), est un environnement de développement cloud avec un terminal `Linux` complet, accessible depuis un dépôt `GitHub`, dans lequel `Docker` est disponible. Il permet ainsi de tester `Docker` en ligne comme sur une installation personnelle, avec la possibilité de _cloner_ le dépôt de travail directement à l'initialisation du service. L'usage gratuit est néanmoins soumis à un quota mensuel d'heures d'utilisation.
+Il existe également des environnements en ligne pouvant servir de bacs à sable lorsque l'installation de `Docker` n'est pas possible. [GitHub Codespaces](https://github.com/features/codespaces), déjà présenté dans le chapitre sur le [terminal `Linux`](/chapters/linux101.qmd), est un environnement de développement _cloud_ avec un terminal `Linux` complet, accessible depuis un dépôt `GitHub`, dans lequel `Docker` est disponible. Il permet ainsi de tester `Docker` en ligne comme sur une installation personnelle, avec la possibilité de _cloner_ le dépôt de travail directement à l'initialisation du service. L'usage gratuit est néanmoins soumis à un quota mensuel d'heures d'utilisation.
 
-Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est pratique pour la phase de développement. Au fur et à mesure que l'on se rapproche de la mise en production, il devient pertinent d'évoluer vers une utilisation plus automatisée de `Docker` par le biais de **_batchs_ d'intégration continue**.
+Comme nous le verrons ultérieurement, l'utilisation de `Docker` en interactif est particulièrement adaptée à la phase de développement. Au fur et à mesure que l'on se rapproche de la mise en production, il devient pertinent d'évoluer vers une utilisation plus automatisée de `Docker` par le biais de **_batchs_ d'intégration continue**.
 
 ### Principes
 
 ![Source : [k21academy.com](https://k21academy.com/docker-kubernetes/docker-and-kubernetes/)](/static/portability/docker-workflow.png){fig-alt="Schéma du workflow Docker : un Dockerfile permet de construire (build) une image, stockée dans un registry, puis instanciée (run) sous forme de conteneurs."}
 
-Une application conteneurisée est mise à disposition sous la forme d'une **image** : un empilement de couches en lecture seule (_layers_) qui contient l'environnement nécessaire à son exécution. L'image se distribue sous la forme d'une archive compressée sur un dépôt d'images publiques, le plus connu étant `Docker Hub`.
-
-Avant de mettre à disposition une image, il est nécessaire de la construire (*build*). Pour cela on utilise un `Dockerfile`, un fichier texte qui contient la recette --- sous forme de commandes Linux --- de construction de l'environnement.
+Une application conteneurisée est mise à disposition sous la forme d'une **image** : un **empilement de couches (_layers_)** en lecture seule qui contient l'environnement nécessaire à son exécution. L'image se distribue sous la forme d'une **archive compressée** sur un dépôt d'images publiques, le plus connu étant `Docker Hub`. Avant de pouvoir mettre à disposition une image, il est nécessaire de la **construire (*build*)**. Pour cela on utilise un **`Dockerfile`**, un fichier texte qui contient la **recette de construction de l'environnement**.
 
 Une fois l'image construite, il est possible de faire deux actions :
 
-- La lancer (*run*) en local. Cela permet de tester l'application, éventuellement de la corriger en cas de mauvais fonctionnement. Le lancement de l'application permet de faire tourner l'image dans un environnement isolé qu'on appelle le conteneur (*container*), une instance vivante de l'image en quelque sorte[^assimilation].
-- La mettre à disposition sur un dépôt public pour permettre à d'autres (ou à soi-même) de la tester. L'image va être uploadée (*push*) sur un dépôt (*registry*), public ou privé, depuis lequel les utilisateurs vont pouvoir télécharger l'image (*pull*).
+- La **lancer (*run*)** en local. Cela permet de tester l'application, éventuellement de la corriger en cas de mauvais fonctionnement. Le lancement de l'application permet de faire tourner l'image dans un environnement isolé qu'on appelle le **conteneur (*container*)**, une **instance vivante** de l'image en quelque sorte[^assimilation].
+- La **mettre à disposition** pour permettre à d'autres (ou à soi-même) de la tester. L'image est uploadée (*push*) sur un dépôt (*registry*), public ou privé (cf. @nte-container-registry), depuis lequel les utilisateurs peuvent télécharger l'image (*pull*) et l'exécuter sous forme de conteneur (*run*).
 
-[^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches : le second correspond à la version vivante du premier.
+[^assimilation]: Par abus de langage, on mélange souvent les termes _"image"_ et _"conteneur"_. En pratique ces deux concepts sont très proches : le second correspond à l'instance vivante du premier.
 
-::: {.callout-note collapse="false"}
+:::: {#nte-container-registry .callout-note}
 ## Mettre à disposition son image `Docker`
 
 Le répertoire d'images publiques le plus connu est [`Docker Hub`](https://hub.docker.com/). Il s'agit d'un répertoire où n'importe qui peut proposer une image `Docker`, associée ou non à un projet disponible sur `GitHub` ou `GitLab`. Il est possible de mettre à disposition de manière manuelle des images mais, comme nous le montrerons dans le chapitre sur la [mise en production](/chapters/deployment.qmd), il est beaucoup plus pratique d'utiliser des fonctionnalités d'interaction automatique entre `Docker Hub` et un dépôt `GitHub`.
-:::
+::::
 
-::: {.callout-tip title="À retenir"}
-- Un conteneur empaquette l'application et tout son environnement (librairies système, _packages_, configuration) mais s'appuie sur le système d'exploitation de la machine hôte : il est bien plus léger qu'une machine virtuelle.
-- `Docker` est l'implémentation standard des conteneurs.
-- Une **image** se construit (_build_) à partir d'un `Dockerfile`, se lance (_run_) sous forme de **conteneur**, et se partage (_push_ / _pull_) via un dépôt d'images comme `Docker Hub`.
-- L'image est la recette figée, le conteneur en est une instance qui tourne.
-:::
 
-# `Docker` en pratique : un exemple
+# Mise en pratique
 
 ## Application
 
-Afin de présenter l'utilisation de `Docker` en pratique, nous allons détailler les différentes étapes permettant de _"dockeriser"_ une application web minimaliste construite avec le _framework_ `Python` [`Flask`](https://flask.palletsprojects.com/en/stable/), qui permet de déployer des applications interactives de manière assez simple en `Python`.
+Afin d'illustrer l'utilisation des environnements virtuels et de `Docker` en pratique, nous allons détailler les différentes étapes permettant de **rendre complètement reproductible le déploiement en local une application web** minimaliste construite avec le _framework_ `Python` [`Flask`](https://flask.palletsprojects.com/en/stable/).
 
 L'architecture de notre projet est la suivante.
 
@@ -564,6 +558,8 @@ Les conteneurs peuvent être utilisés pour réaliser des tâches très différe
 - le conteneur exécute une application. Dans ce cas, on souhaite que le conteneur reste en vie aussi longtemps que l'on souhaite utiliser l'application en question.
 
 Dans notre cas d'application, on se situe dans la seconde configuration puisque l'on veut exécuter une application web. Lorsque l'application tourne, elle expose sur le *localhost*, accessible depuis un navigateur web --- en l'occurrence, à l'adresse [http://localhost:8000/](http://localhost:8000/). Les calculs sont effectués sur un serveur local, et le navigateur sert d'interface avec l'utilisateur --- comme lors de l'utilisation d'un _notebook_ `Jupyter` par exemple.
+
+![L'application `Flask` conteneurisée, accessible depuis un navigateur à l'adresse `http://localhost:8000/`.](/static/portability/navigateur-localhost.png){fig-align="center" fig-alt="Maquette d'une fenêtre de navigateur web : la barre d'adresse affiche localhost:8000 et la page affiche le message Hello, World! servi par l'application Flask qui tourne dans le conteneur."}
 
 Finalement, on a pu développer et exécuter une application complète sur notre environnement local, sans avoir eu à installer quoi que ce soit sur notre machine personnelle, à part `Docker`.
 
