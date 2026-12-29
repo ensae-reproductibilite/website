@@ -99,7 +99,7 @@ Le moteur natif des environnements virtuels en `Python` est le module [`venv`](h
 
 Le [chapitre précédent](/chapters/architecture.qmd#sec-gerer-dependances-uv) a présenté [`uv`](https://docs.astral.sh/uv/) sous l'angle de la **gestion des dépendances** : déclaration dans le `pyproject.toml`, versions figées dans le `uv.lock`, installation en une commande avec `uv sync`. Or `uv` ne se contente pas de simplifier la spécification de l'environnement et la résolution des dépendances : il **gère nativement les environnements virtuels**. Utiliser `uv`, c'est donc nativement développer dans des "boîtes" relativement isolées les unes des autres, chacune ayant son propre environnement `Python` : à la racine de chaque projet, un dossier `.venv/` --- construit sur le moteur `venv` --- contient l'interpréteur et les _packages_ du projet, que `uv sync` crée et met à jour, et dans lequel `uv run` exécute les commandes.
 
-Cette unification change aussi la donne sur la **version de `Python`**. Un environnement `venv` créé manuellement reste lié à la version de `Python` ayant servi à sa création : pour faire cohabiter des projets en `Python` 3.9 et 3.13 sur une même machine, il faut installer et gérer soi-même les interpréteurs. Avec `uv`, chaque projet peut au contraire embarquer **sa propre version de `Python`** : l'outil télécharge et gère lui-même les interpréteurs nécessaires, guidé par le fichier `.python-version` à la racine du projet et par la contrainte `requires-python` du `pyproject.toml`. C'était une grosse limite de `venv` pur, que `conda` résolvait également auparavant (voir @nte-conda-historique).
+Cette unification change aussi la donne sur la **version de `Python`**. Un environnement `venv` créé manuellement reste lié à la version de `Python` ayant servi à sa création : pour faire cohabiter des projets en `Python` 3.9 et 3.14 sur une même machine, il faut installer et gérer soi-même les interpréteurs. Avec `uv`, chaque projet peut au contraire embarquer **sa propre version de `Python`** : l'outil télécharge et gère lui-même les interpréteurs nécessaires, guidé par le fichier `.python-version` à la racine du projet et par la contrainte `requires-python` du `pyproject.toml`. C'était une grosse limite de `venv` pur, que `conda` résolvait également auparavant (voir @nte-conda-historique).
 
 :::: {#nte-conda-historique .callout-note}
 ## Et `conda` dans tout cela ?
@@ -131,7 +131,7 @@ Le [chapitre précédent](/chapters/architecture.qmd#sec-gerer-dependances-uv) a
     - `python` # Interpréteur `Python` de l'environnement
     - `activate` # Script d'activation manuelle
   - `lib`
-    - `python3.13`
+    - `python3.14`
       - `site-packages` # _Packages_ du projet (`pandas`, `scikit-learn`...) }
 :::
 
@@ -158,16 +158,9 @@ Cette manipulation reste utile pour comprendre ce qu'`uv` fait sous le capot, ma
 
 ### Choisir la version de `Python` du projet
 
-Contrairement à `venv` pur, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées. Si l'interpréteur demandé n'est pas présent sur la machine, `uv` le télécharge automatiquement :
+Contrairement à `venv`, `uv` gère également les **interpréteurs `Python`** eux-mêmes. Le fichier `.python-version`, généré par `uv init` à la racine du projet, indique la version de `Python` du projet ; la contrainte `requires-python` du `pyproject.toml` borne les versions acceptées.  Si la version spécifiée dans `.python-version` n'est pas présent sur la machine, `uv` le télécharge automatiquement au prochain `uv sync` ou `uv run`.
 
-```{.bash filename="terminal"}
-$ uv python install 3.13
-$ uv python pin 3.13
-$ cat .python-version
-3.13
-```
-
-Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte" --- ce qui lève la limite historique de `venv` pur évoquée plus haut (voir @nte-conda-historique).
+Ainsi, deux projets sur une même machine peuvent utiliser des versions de `Python` différentes, chacun dans sa propre "boîte, ce qui résout une limite majeure de `venv` évoquée plus haut (voir @nte-conda-historique).
 
 ### Recréer l'environnement ailleurs : le `uv.lock` plutôt que le `requirements.txt`
 
@@ -413,7 +406,6 @@ Regardons ce qui se passe en pratique lorsque l'on essaie de construire notre im
 docker build -t myflaskapp .
 ```
 
-<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
 ```{.bash}
 #0 building with "default" instance using docker driver
 
@@ -421,7 +413,7 @@ docker build -t myflaskapp .
 #1 transferring dockerfile: 274B done
 #1 DONE 0.0s
 
-#2 [internal] load metadata for docker.io/astral/uv:python3.13-trixie-slim
+#2 [internal] load metadata for docker.io/astral/uv:python3.14-trixie-slim
 #2 DONE 0.0s
 
 #3 [internal] load .dockerignore
@@ -429,40 +421,40 @@ docker build -t myflaskapp .
 #3 DONE 0.0s
 
 #4 [internal] load build context
-#4 transferring context: 34.81kB done
-#4 DONE 0.1s
+#4 transferring context: 28.29kB done
+#4 DONE 0.0s
 
-#5 [1/5] FROM docker.io/astral/uv:python3.13-trixie-slim
+#5 [1/5] FROM docker.io/astral/uv:python3.14-trixie-slim
 #5 DONE 0.1s
 
 #6 [2/5] WORKDIR /app
-#6 DONE 0.1s
+#6 DONE 0.0s
 
 #7 [3/5] COPY pyproject.toml uv.lock ./
-#7 DONE 0.1s
+#7 DONE 0.0s
 
 #8 [4/5] RUN uv sync --frozen --no-dev
-#8 0.659 Using CPython 3.13.18 interpreter at: /usr/local/bin/python3
-#8 0.659 Creating virtual environment at: .venv
-#8 1.160 Prepared 7 packages in 498ms
-#8 1.165 Installed 7 packages in 5ms
-#8 1.165  + blinker==1.9.0
-#8 1.165  + click==8.5.1
-#8 1.165  + flask==3.1.3
-#8 1.165  + itsdangerous==2.2.0
-#8 1.165  + jinja2==3.1.6
-#8 1.165  + markupsafe==3.0.4
-#8 1.165  + werkzeug==3.1.9
-#8 DONE 1.2s
+#8 0.483 Using CPython 3.14.11 interpreter at: /usr/local/bin/python3
+#8 0.483 Creating virtual environment at: .venv
+#8 0.731 Prepared 7 packages in 245ms
+#8 0.736 Installed 7 packages in 4ms
+#8 0.736  + blinker==1.9.0
+#8 0.736  + click==8.5.1
+#8 0.736  + flask==3.1.3
+#8 0.736  + itsdangerous==2.2.0
+#8 0.736  + jinja2==3.1.6
+#8 0.736  + markupsafe==3.0.4
+#8 0.736  + werkzeug==3.1.9
+#8 DONE 0.8s
 
 #9 [5/5] COPY hello-world.py ./
 #9 DONE 0.0s
 
 #10 exporting to image
-#10 exporting layers 0.2s done
-#10 writing image sha256:76bb0f707fddb32932e8fce86a9eebc6bdf4b134d7ee648d365732ac2b329e08 done
-#10 naming to docker.io/library/myflaskapp 0.0s done
-#10 DONE 0.3s
+#10 exporting layers 0.1s done
+#10 writing image sha256:e5389628a0b34d6e2d20f5dccf774a065a1064e390bdf1a2149460a302ccd081 done
+#10 naming to docker.io/library/myflaskapp done
+#10 DONE 0.1s
 ```
 
 
@@ -475,11 +467,10 @@ Si tout se passe bien, `Docker` nous indique que le *build* a réussi et l'image
 docker images
 ```
 
-<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
 ```{.bash}
-REPOSITORY     TAG                     IMAGE ID       CREATED                SIZE
-myflaskapp     latest                  76bb0f707fdd   Less than a second ago   165MB
-astral/uv      python3.13-trixie-slim  94ec5b5a1b23   11 days ago            162MB
+REPOSITORY     TAG                      IMAGE ID       CREATED                  SIZE
+myflaskapp     latest                   e5389628a0b3   Less than a second ago   191MB
+astral/uv      python3.14-trixie-slim   e4ac6d31587b   11 days ago              189MB
 ```
 
 Intéressons-nous un peu plus en détail aux *logs* de l'étape de *build* 👆️.
@@ -498,7 +489,6 @@ Pour illustrer cela, regardons ce qui se passe si l'on modifie le code de l'appl
 docker build . -t myflaskapp
 ```
 
-<!-- Logs capturés avec l'image python3.13-trixie-slim : à remplacer par les captures réelles du build avec python3.14-trixie-slim (script de génération fourni à l'utilisateur). -->
 ```{.bash}
 #0 building with "default" instance using docker driver
 
@@ -506,14 +496,14 @@ docker build . -t myflaskapp
 #1 transferring dockerfile: 274B done
 #1 DONE 0.0s
 
-#2 [internal] load metadata for docker.io/astral/uv:python3.13-trixie-slim
+#2 [internal] load metadata for docker.io/astral/uv:python3.14-trixie-slim
 #2 DONE 0.0s
 
 #3 [internal] load .dockerignore
 #3 transferring context: 2B done
 #3 DONE 0.0s
 
-#4 [1/5] FROM docker.io/astral/uv:python3.13-trixie-slim
+#4 [1/5] FROM docker.io/astral/uv:python3.14-trixie-slim
 #4 DONE 0.0s
 
 #5 [internal] load build context
@@ -534,7 +524,7 @@ docker build . -t myflaskapp
 
 #10 exporting to image
 #10 exporting layers 0.0s done
-#10 writing image sha256:9942cae3b3cf997f601465ca52f0b618a77dbcf41e8557ce2c52762aa7e7b864 done
+#10 writing image sha256:7d6f9eeef4218532823fb1c8b3f94b2ae4518343bfed60b42f312610ea9e8218 done
 #10 naming to docker.io/library/myflaskapp done
 #10 DONE 0.0s
 ```
@@ -549,7 +539,7 @@ En l'état, on a donc juste *construit*, mais rien *lancé* : notre application 
 
 ```{.bash filename="terminal" no-prefix=true}
 $ docker run -d -p 8000:5000 myflaskapp:latest
-838e2f33af6bb040434881713737b0c0248fc190e47699de7049eb503f500976
+c9908aab50a1aa38295c7883b7f92a96e9520018919897c1d89ec84f039e0c01
 ```
 
 Détaillons la syntaxe de cette commande :
@@ -566,7 +556,7 @@ docker ps
 
 ```{.bash}
 CONTAINER ID   IMAGE               COMMAND                  CREATED                  STATUS                  PORTS                                         NAMES
-838e2f33af6b   myflaskapp:latest   "uv run flask run --…"   Less than a second ago   Up Less than a second   0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp   funny_merkle
+c9908aab50a1   myflaskapp:latest   "uv run flask run --…"   Less than a second ago   Up Less than a second   0.0.0.0:8000->5000/tcp, [::]:8000->5000/tcp   youthful_carson
 ```
 
 Les conteneurs peuvent être utilisés pour réaliser des tâches très différentes. Grossièrement, on peut distinguer deux situations :
