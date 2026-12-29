@@ -208,7 +208,7 @@ Le conteneur démarre donc beaucoup plus vite, et il sert toujours le modèle ch
 6. Tester avant de publier. Dans le `VSCode` du SSPCloud, les variables `MLFLOW_TRACKING_URI`, `MLFLOW_TRACKING_USERNAME` et `MLFLOW_TRACKING_PASSWORD` sont injectées automatiquement : l'API peut donc joindre `MLFlow` sans configuration supplémentaire. Lancer l'API depuis le terminal :
 
 ```{.bash filename="terminal"}
-uv run uvicorn app.api:app
+$ uv run uvicorn app.api:app
 ```
 
 Dans les journaux, repérer dans l'ordre les lignes `Connexion au serveur MLFlow https://...`, `Chargement du modèle models:/dvf@production` puis `Version 1 du modèle dvf chargée`. Ouvrir ensuite la page d'accueil de l'API, puis la page `/docs` pour tester `/predict`. Chaque prédiction est aussi écrite dans les journaux.
@@ -216,11 +216,11 @@ Dans les journaux, repérer dans l'ordre les lignes `Connexion au serveur MLFlow
 7. _Committer_ ce changement dans `main`, puis publier un tag `v0.0.3` pour le code applicatif, comme à l'application 25 :
 
 ```{.bash filename="terminal"}
-git tag -a v0.0.3 -m "Modèle de production chargé depuis MLFlow"
-git push --tags
+$ git tag -a v0.0.3 -m "Modèle de production chargé depuis MLFlow"
+$ git push --tags
 ```
 
-Vérifier sur le dépôt `GitHub` de l'application que le pipeline de CI est bien lancé **pour le tag `v0.0.3`**, puis que l'image `v0.0.3` existe sur le `DockerHub`.
+Vérifier sur le dépôt `GitHub` de l'application que le pipeline de CI est bien lancé **pour le tag `v0.0.3`**, puis que l'image `v0.0.3` existe sur le `Docker Hub`.
 
 8. Mettre à jour le manifeste dans le dépôt `GitOps`. Trois changements sont nécessaires :
 
@@ -229,7 +229,7 @@ Vérifier sur le dépôt `GitHub` de l'application que le pipeline de CI est bie
 * les identifiants de `MLFlow` ne sont pas écrits en clair dans `deployment.yaml`. Ils sont lus dans un secret `Kubernetes`, comme le jeton de l'API l'est dans le secret `api-jeton`. Ce secret se crée une seule fois, dans le namespace :
 
 ```{.bash filename="terminal"}
-kubectl create secret generic mlflow-secrets \
+$ kubectl create secret generic mlflow-secrets \
   --from-literal=MLFLOW_TRACKING_USERNAME="$MLFLOW_TRACKING_USERNAME" \
   --from-literal=MLFLOW_TRACKING_PASSWORD="$MLFLOW_TRACKING_PASSWORD"
 ```
@@ -287,7 +287,7 @@ spec:
             cpu: "1000m"
 ```
 
-1. Le _tag_ de l'image : remplacer `<DOCKERHUB_USERNAME>` par votre nom d'utilisateur `DockerHub`.
+1. Le _tag_ de l'image : remplacer `<DOCKERHUB_USERNAME>` par votre nom d'utilisateur `Docker Hub`.
 2. L'adresse de votre serveur `MLFlow` : remplacer `<SSPCLOUD_USERNAME>` par votre identifiant SSPCloud.
 
 </details>
@@ -299,7 +299,7 @@ spec:
 11. _(optionnel)_ Mettre en production un autre modèle sans nouvelle image. Enregistrer un autre _run_ comme version 2 de `dvf`, puis déplacer l'alias `production` vers cette version 2 dans l'onglet `Models`. Redémarrer ensuite le déploiement :
 
 ```{.bash filename="terminal"}
-kubectl rollout restart deployment dvf-deployment
+$ kubectl rollout restart deployment dvf-deployment
 ```
 
 La page d'accueil affiche alors la version 2 dans `Model_registry`, alors que la version de l'API reste `0.3`. Le modèle n'étant chargé qu'au démarrage du _pod_, il faut le redémarrer pour qu'il prenne en compte le nouvel alias.

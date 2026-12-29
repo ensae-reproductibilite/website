@@ -96,7 +96,7 @@ En général, on va donc initialiser le projet dans l'autre sens :
 Le projet cloné est un projet Git — il contient le dossier `.git` — synchronisé par défaut avec le répertoire distant. On peut le vérifier avec la commande `remote` de Git :
 
 ```{.bash filename="terminal"}
-git remote -v
+$ git remote -v
 ```
 
 ```{.bash}
@@ -141,8 +141,8 @@ Cependant, **nous ne la recommandons pas dans ce cours** car on travaille sur de
 Il est important de distinguer **l'authentification** (prouver son identité au serveur distant) de **l'attribution des commits** (signer ses contributions). Cette dernière se configure localement :
 
 ```{.bash filename="terminal"}
-git config --global user.name "Votre Nom"
-git config --global user.email "votre.email@example.com"
+$ git config --global user.name "Votre Nom"
+$ git config --global user.email "votre.email@example.com"
 ```
 
 Ces informations sont enregistrées dans chaque commit et visibles dans l'historique. Il est recommandé d'utiliser l'adresse email associée à votre compte GitHub pour que les commits soient correctement rattachés à votre profil.
@@ -240,7 +240,7 @@ Plutôt que d'écrire son `.gitignore` à la main, GitHub maintient des modèles
 Le `.gitignore` ne concerne que les fichiers que Git ne suit **pas encore** : ajouter au `.gitignore` un fichier qui a déjà été commité ne change rien — Git continue de le suivre et de signaler ses modifications. C'est précisément pourquoi le `.env` doit être déclaré **dès la création du dépôt**. Si un fichier a déjà été versionné par erreur, il faut d'abord le retirer de l'index de Git sans le supprimer du disque :
 
 ```{.bash filename="terminal"}
-git rm --cached <fichier>
+$ git rm --cached <fichier>
 ```
 
 puis committer ce retrait. Attention : le fichier reste lisible dans l'historique des commits précédents (cf. note « Un secret commité ne se supprime pas » ci-dessus).
@@ -299,7 +299,7 @@ La possibilité de créer des branches est l'une des fonctionnalités majeures d
 Pour comprendre comment fonctionnent les branches, il nous faut revenir un peu plus en détail sur la manière dont Git stocke l'historique du projet. Comme nous l'avons vu, l'unité temporelle de Git est le commit, qui correspond à une photographie à un instant donné de l'état du projet (*snapshot*). Chaque commit est uniquement identifié par un *hash*, une longue suite de caractères. La commande `git log`, qui liste les différents commits d'un projet, permet d'afficher ce *hash* ainsi que diverses métadonnées (auteur, date, message) associées au commit.
 
 ```{.bash filename="terminal"}
-git log
+$ git log
 ```
 
 ```{.bash}
@@ -319,8 +319,8 @@ Une branche est simplement un pointeur vers un commit. Dans l'exemple précéden
 Dans ce contexte, créer une nouvelle branche (en local) revient simplement à créer un nouveau pointeur vers un commit donné. Supposons que l'on crée une branche `testing` à partir du dernier commit.
 
 ```{.bash filename="terminal"}
-git branch testing  #<1>
-git branch  #<2>
+$ git branch testing  #<1>
+$ git branch  #<2>
 ```
 1. Crée une nouvelle branche
 2. Liste les branches existantes
@@ -341,7 +341,7 @@ Désormais, deux branches (`main` et `testing`) pointent vers le même commit. S
 Pour savoir sur quelle branche on se situe à un instant donné — et donc sur quelle branche on va commiter — Git utilise un pointeur spécial, appelé `HEAD`, qui pointe vers la branche courante. On comprend à présent mieux la signification de `HEAD -> main` dans l'output de la commande `git log` vu précédemment. Cet élément spécifie la situation *locale* actuelle et signifie : on se situe actuellement sur la branche `main`, qui pointe sur le commit `e58b004`. Pour changer de branche, i.e. déplacer le `HEAD`, on utilise la commande `git switch`. Par exemple, pour passer de la branche `main` sur laquelle on est par défaut à la branche `testing` :
 
 ```{.bash filename="terminal"}
-git switch testing
+$ git switch testing
 ```
 
 ```{.bash}
@@ -361,7 +361,7 @@ Cette divergence n'est pas problématique en soi : il est normal que les différ
 Rappelons que toutes les opérations que nous avons effectuées sur les branches dans cette section se sont passées en local, le répertoire distant est resté totalement inchangé. Pour pouvoir collaborer sur une branche ou bien en faire une *pull request* (cf. supra), il faut pousser la branche sur le répertoire distant. La commande est simple : `git push origin <branche>`.
 
 ```{.bash filename="terminal"}
-git push origin testing
+$ git push origin testing
 ```
 
 ```{.bash}
@@ -392,11 +392,11 @@ Si l'un des deux historiques est simplement une extension linéaire de l'autre (
 
 ```{.bash filename="terminal"}
 # Entre branches locales (main n'a pas bougé : la fusion est un fast-forward) :
-git switch main
-git merge testing
+$ git switch main
+$ git merge testing
 
 # Ou entre local et distant :
-git pull
+$ git pull
 ```
 
 ### Merge : quand les deux historiques ont divergé
@@ -409,11 +409,11 @@ Si chaque historique a au moins un commit que l'autre n'a pas, une fusion fast-f
 
 ```{.bash filename="terminal"}
 # Entre branches locales :
-git switch main
-git merge testing
+$ git switch main
+$ git merge testing
 
 # Ou entre local et distant :
-git pull  # crée un commit de merge si les deux ont des commits propres
+$ git pull  # crée un commit de merge si les deux ont des commits propres
 ```
 
 Deux situations peuvent survenir lors de cette fusion :
@@ -490,11 +490,11 @@ Plutôt que de créer un commit de merge, on peut **rebase** : Git réapplique l
 
 ```{.bash filename="terminal"}
 # Entre branches locales :
-git switch testing
-git rebase main
+$ git switch testing
+$ git rebase main
 
 # Ou entre local et distant :
-git pull --rebase
+$ git pull --rebase
 ```
 
 Le rebase réécrit l'historique : les hashes des commits changent. C'est pourquoi il ne faut **jamais rebaser des commits déjà poussés** et potentiellement utilisés par d'autres. En revanche, pour des commits locaux ou une branche sur laquelle on est seul à travailler, le rebase produit un historique plus propre et plus facile à lire.

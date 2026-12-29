@@ -173,8 +173,8 @@ print(args.prenom)
 Exemples d'utilisations en ligne de commande
 
 ```{.bash filename="terminal"}
-python prenom.py
-python prenom.py --prenom "Zinedine"
+$ python prenom.py
+$ python prenom.py --prenom "Zinedine"
 ```
 
 </details>
@@ -263,8 +263,8 @@ On va donc modifier l'architecture de notre projet pour la rendre plus standardi
 L'idée de [`cookiecutter`](https://cookiecutter.readthedocs.io/en/stable/) est de proposer des _templates_ que l'on utilise pour **initialiser** un projet, afin de bâtir à l'avance une architecture évolutive. La syntaxe à utiliser dans ce cas est la suivante :
 
 ```{.bash filename="terminal"}
-pip install cookiecutter
-cookiecutter https://github.com/drivendata/cookiecutter-data-science -c v1
+$ pip install cookiecutter
+$ cookiecutter https://github.com/drivendata/cookiecutter-data-science -c v1
 ```
 
 Ici, on a déjà un projet, on va donc faire les choses dans l'autre sens : on va s'inspirer de l'architecture proposée afin de réorganiser notre projet selon les standards communautaires.
@@ -419,8 +419,8 @@ Lorsqu'on effectue des tests unitaires, on cherche généralement à tester le p
 Cela peut s'effectuer de la manière suivante avec le package [`coverage`](https://coverage.readthedocs.io/en/7.2.2/):
 
 ```{.bash filename="terminal"}
-coverage run -m unittest tests/test_check.py
-coverage report -m
+$ coverage run -m unittest tests/test_check.py
+$ coverage report -m
 ```
 
 ```{.python}
@@ -650,17 +650,17 @@ L'intégration continue intervient après le _push_. Pour détecter les erreurs 
 
 ## Étape 3: Automatisation de la livraison de l'image `Docker`
 
-Maintenant, nous allons automatiser la mise à disposition de notre image sur `DockerHub` (le lieu de partage des images `Docker`). Cela facilitera sa réutilisation mais aussi des valorisations ultérieures.
+Maintenant, nous allons automatiser la mise à disposition de notre image sur `Docker Hub` (le lieu de partage des images `Docker`). Cela facilitera sa réutilisation mais aussi des valorisations ultérieures.
 
 Là encore, nous allons utiliser une série d'actions pré-configurées.
 
-Pour que `Github` puisse s'authentifier auprès de `DockerHub`, il va falloir d'abord interfacer les deux plateformes. Pour cela, nous allons utiliser un jeton (_token_) `DockerHub` que nous allons mettre dans un espace sécurisé associé à votre dépôt `Github`.
+Pour que `Github` puisse s'authentifier auprès de `Docker Hub`, il va falloir d'abord interfacer les deux plateformes. Pour cela, nous allons utiliser un jeton (_token_) `Docker Hub` que nous allons mettre dans un espace sécurisé associé à votre dépôt `Github`.
 
 
 {{< include "./applications/_appli16a.qmd" >}}
 
 
-A ce stade, nous avons donné les moyens à `Github` de s'authentifier avec notre identité sur `Dockerhub`. Il nous reste à mettre en oeuvre l'action en s'inspirant de la [documentation officielle](https://github.com/docker/build-push-action/#usage). On ne va modifier que trois éléments dans ce fichier. Effectuer les actions suivantes:
+A ce stade, nous avons donné les moyens à `Github` de s'authentifier avec notre identité sur `Docker Hub`. Il nous reste à mettre en oeuvre l'action en s'inspirant de la [documentation officielle](https://github.com/docker/build-push-action/#usage). On ne va modifier que trois éléments dans ce fichier. Effectuer les actions suivantes:
 
 
 {{< include "./applications/_appli16b.qmd" >}}
@@ -758,7 +758,7 @@ Si vous avez utilisé un `tag` pour sauter une ou plusieurs étapes, il va être
 
 Les prochaines applications vont également nécessiter d'utiliser une image `Docker`. Si vous avez suivi de manière linéaire cette application, votre image `Docker` devrait exister depuis l'application 16 si vous avez pushé votre dépôt à ce moment là.
 
-Néanmoins, si vous n'avez pas fait cette application, vous pouvez utiliser le _checkpoint_ de l'application 21 et faire un `git push origin main --force` (à ne pas reproduire sur vos projets!) qui devrait déclencher les opérations côté `Github` pour construire et livrer votre image `Docker`. Cela nécessite quelques opérations de votre côté, notamment la création d'un _token_ `Dockerhub` à renseigner en secret `Github`. Pour vous rafraîchir la mémoire sur le sujet, vous pouvez retourner consulter l'application 15.
+Néanmoins, si vous n'avez pas fait cette application, vous pouvez utiliser le _checkpoint_ de l'application 21 et faire un `git push origin main --force` (à ne pas reproduire sur vos projets!) qui devrait déclencher les opérations côté `Github` pour construire et livrer votre image `Docker`. Cela nécessite quelques opérations de votre côté, notamment la création d'un _token_ `Docker Hub` à renseigner en secret `Github`. Pour vous rafraîchir la mémoire sur le sujet, vous pouvez retourner consulter l'application 15.
 
 :::
 
@@ -793,7 +793,7 @@ C'est l'approche dite **GitOps** : le dépôt `Git` du déploiement fait office 
 
 A présent, nous avons tous les outils à notre disposition pour construire un vrai **pipeline de CI/CD, automatisé de bout en bout**. Il va nous suffire pour cela de mettre à bout les composants :
 
-- dans la partie 4 de l'application, nous avons construit un **pipeline de CI** : on a donc seulement à faire un commit sur le dépôt de l'application pour lancer l'étape de **build** et de mise à disposition de la nouvelle image sur le `DockerHub` ;
+- dans la partie 4 de l'application, nous avons construit un **pipeline de CI** : on a donc seulement à faire un commit sur le dépôt de l'application pour lancer l'étape de **build** et de mise à disposition de la nouvelle image sur le `Docker Hub` ;
 
 - dans l'application précédente, nous avons construit un **pipeline de CD** : `ArgoCD` suit en permanence l'état du dépôt `GitOps`, tout commit sur ce dernier lancera donc automatiquement un redéploiement de l'application.
 
@@ -808,9 +808,9 @@ Il y a donc un élément qui fait la liaison entre ces deux pipelines et qui nou
 ## Si vous prenez ce projet fil rouge en cours de route
 
 ```{.bash filename="terminal"}
-git checkout appli22b
-git checkout -b dev
-git push origin dev
+$ git checkout appli22b
+$ git checkout -b dev
+$ git push origin dev
 ```
 
 ![](/static/common/checkpoint.jpg){width=80% fig-align="center"}

@@ -18,7 +18,7 @@ Le fichier `dvf.parquet` compte deux « row groups », deux blocs de lignes. Pou
 - Le lancer une fois, en remplaçant `<votre_bucket>` par le nom de votre bucket. Il écrit un dossier par département (`code_departement=75/`, etc.) dans `diffusion/`, le dossier de votre bucket lisible publiquement sur SSP Cloud :
 
     ```{.bash filename="terminal"}
-    uv run partitionner_dvf.py s3://<votre_bucket>/diffusion/dvf
+    $ uv run partitionner_dvf.py s3://<votre_bucket>/diffusion/dvf
     ```
 
 - Faire lire à votre site ces partitions plutôt que le fichier brut, à l'adresse `https://minio.lab.sspcloud.fr/<votre_bucket>/diffusion/dvf` (dans la version proposée, c'est la constante `URL_DVF` de `js/donnees.js`). La page ne lit alors que quatre fichiers (`code_departement=75`, `92`, `93` et `94`, chacun dans son `dvf_0.parquet`), nommés explicitement car DuckDB-WASM ne peut pas lister un dossier en HTTP. Recharger la page et comparer l'onglet `Réseau` : quelques Mo au lieu de 40.

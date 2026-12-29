@@ -30,11 +30,11 @@ Illustrons cela en copiant les données brutes, que notre script a téléchargé
 Structure à adopter:
 
 ```{.bash filename="terminal"}
-BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud"
-aws s3 cp data/raw/dvf.parquet \
+$ BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud"
+$ aws s3 cp data/raw/dvf.parquet \
   s3://${BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/dvf.parquet
 
-aws s3 cp data/raw/filosofi_carreaux_200m_2021.parquet \
+$ aws s3 cp data/raw/filosofi_carreaux_200m_2021.parquet \
   s3://${BUCKET_PERSONNEL}/ensae-reproductibilite/data/raw/filosofi_carreaux_200m_2021.parquet
 ```
 
@@ -44,9 +44,9 @@ en modifiant la variable `BUCKET_PERSONNEL`, l'emplacement de votre bucket perso
 Avant de modifier notre code `Python`, on va lister les fichiers se trouvant dans notre _bucket_. En ligne de commande, sur notre poste local, on ferait `ls` ([cf. Linux 101](/chapters/linux101.qmd)). Cela ne va pas beaucoup différer avec les librairies _cloud native_:
 
 ```{.bash filename="terminal"}
-BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud" #<1>
-CHEMIN="ensae-reproductibilite/data/raw" #<2>
-aws s3 ls s3://${BUCKET_PERSONNEL}/${CHEMIN}
+$ BUCKET_PERSONNEL="mon_nom_utilisateur_sspcloud" #<1>
+$ CHEMIN="ensae-reproductibilite/data/raw" #<2>
+$ aws s3 ls s3://${BUCKET_PERSONNEL}/${CHEMIN}
 ```
 1. Changer avec le bucket
 2. Changer en fonction du chemin voulu
@@ -237,7 +237,7 @@ Avec l'AWS CLI standard, il n'existe pas de raccourci aussi simple : il faut ré
 Si vous deviez automatiser cette action sans passer par l'interface graphique, voici la commande complète qu'il faudrait exécuter dans le terminal (en remplaçant `nom_utilisateur_sspcloud` par votre identifiant SSPCloud) :
 
 ```{.bash filename="terminal"}
-aws s3api put-bucket-policy \
+$ aws s3api put-bucket-policy \
   --bucket 'nom_utilisateur_sspcloud' \
   --policy '{
   "Version": "2012-10-17",
@@ -320,9 +320,9 @@ Maintenant qu'on a arrangé l'architecture de notre projet, c'est l'occasion de 
 
 Pour vous aider, vous pouvez utiliser [`vulture`](https://pypi.org/project/vulture/) de manière itérative pour vous assister dans le nettoyage de votre code.
 
-```{.python filename="terminal"}
-pip install vulture
-vulture .
+```{.bash filename="terminal"}
+$ pip install vulture
+$ vulture .
 ```
 
 <details>
@@ -331,7 +331,7 @@ Exemple de sortie
 </summary>
 
 ```{.bash filename="terminal"}
-vulture .
+$ vulture .
 ```
 
 ```{.python}

@@ -117,9 +117,9 @@ local function terminal_block(appli, cell, labels, repo)
             <pre><strong>terminal</strong></pre>
           </div>
           <div class="sourceCode" data-filename="terminal">
-            <pre class="sourceCode python code-annotated"><code class="sourceCode python">curl -sSL https://raw.githubusercontent.com/ensae-reproductibilite/website/refs/heads/main/chapters/applications/overwrite.sh -o update.sh && chmod +x update.sh
-./update.sh ]==] .. appli .. repo_arg .. [==[<a class="code-annotation-anchor" data-target-cell="annotated-cell-]==] .. cell .. [==[" data-target-annotation="2" onclick="event.preventDefault();">2</a>
-rm -f update.sh</code></pre>
+            <pre class="sourceCode bash code-annotated"><code class="sourceCode bash">$ curl -sSL https://raw.githubusercontent.com/ensae-reproductibilite/website/refs/heads/main/chapters/applications/overwrite.sh -o update.sh && chmod +x update.sh
+$ ./update.sh ]==] .. appli .. repo_arg .. [==[<a class="code-annotation-anchor" data-target-cell="annotated-cell-]==] .. cell .. [==[" data-target-annotation="2" onclick="event.preventDefault();">2</a>
+$ rm -f update.sh</code></pre>
           </div>
         </div>
         <dl class="code-annotation-container-grid">
