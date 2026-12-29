@@ -51,9 +51,21 @@ La raison principale est qu'un code ne vit pas dans une bulle isolée : il conti
 
 Les **chemins absolus** sont **non portables** par définition : ils remontent jusqu'à la racine de la machine, dont la dénomination n'est pas homogène selon les systèmes d'exploitation (`/` sur `Linux`, `C:` sur `Windows`, etc.). Ils encodent également des éléments de l'environnement du développeur, comme le nom d'utilisateur sur la machine.
 
+```{.bash filename="terminal"}
+$ python main.py
+Traceback (most recent call last):
+  File "main.py", line 3, in <module>
+    dvf = pd.read_csv(r"C:\Users\alice\projet\data\dvf.csv")
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\Users\alice\projet\data\dvf.csv'
+```
+
 Pour cette raison, il est essentiel de toujours utiliser des **chemins relatifs** dans son code, en référence au **positionnement dans l'arborescence du projet** et non celle de la machine qui l'exécute.
 
-![Un projet développé sous Windows avec des chemins absolus (C:\\Users\\alice\\...) fonctionne sur le poste de l'utilisateur, mais casse immédiatement sur un serveur Linux.](/static/portability/chemins_absolus.png){fig-alt="Deux terminaux côte à côte : à gauche, un terminal Windows où python main.py fonctionne avec le chemin C:\\Users\\alice\\projet\\data\\dvf.csv ; à droite, un terminal Linux de production où la même commande échoue avec FileNotFoundError car le chemin Windows n'existe pas sous Linux."}
+```{.bash filename="terminal"}
+$ python main.py
+Lecture : data/dvf.csv
+[OK] Ça marche sur n'importe quelle machine !
+```
 :::
 
 Ce chapitre a pour objectif de faire progresser le projet dans l'échelle de la reproductibilité afin de **viser un projet portable, c'est-à-dire qui peut être exécuté dans un environnement différent de celui dans lequel il a été développé**. Nous allons avoir besoin pour cela de nouveaux outils : les environnements virtuels (@sec-virtualenv) et les conteneurs (@sec-conteneurs). Ces deux outils ont en commun de constituer des "boîtes" permettant d'**encapsuler l'environnement nécessaire à l'exécution du projet**. Selon la complexité du projet, et en particulier des dépendances externes, des boîtes plus ou moins complexes sont nécessaires pour l'encapsuler complètement.
@@ -223,7 +235,7 @@ Comme les machines virtuelles, les conteneurs permettent d'**encapsuler l'enviro
 
 La technologie des conteneurs permet ainsi de garantir une très **forte reproductibilité** tout en restant suffisamment flexible pour permettre une **distribution et un déploiement simple aux utilisateurs**. Elle permet par ailleurs de **passer plus facilement à l'échelle dans le cadre d'une infrastructure conteneurisée**. Avec des machines virtuelles, chaque instance supplémentaire implique de provisionner et de configurer un système d'exploitation complet, puis l'environnement applicatif. Avec les conteneurs, la montée en charge est plus simple : l'image est construite de sorte à contenir tout l'environnement applicatif nécessaire, il suffit donc de disposer d'un hôte compatible (même système d'exploitation, _runtime_ de conteneurs installé) pour y lancer une nouvelle instance.
 
-![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm.png){#fig-vm-container fig-alt="Schéma comparatif : à gauche, des conteneurs qui partagent le noyau de la machine hôte ; à droite, des machines virtuelles embarquant chacune un système d'exploitation complet."}
+![Différences entre l'approche conteneurs (gauche) et l'approche machines virtuelles (droite) (Source : [docker.com](https://www.docker.com/resources/what-container/))](/static/portability/docker-vm-fond-blanc.png){#fig-vm-container fig-alt="Schéma comparatif : à gauche, des conteneurs qui partagent le noyau de la machine hôte ; à droite, des machines virtuelles embarquant chacune un système d'exploitation complet."}
 
 :::: {#nte-os-conteneur-hote .callout-note}
 ## OS du conteneur vs. OS de l'hôte
