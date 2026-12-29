@@ -633,7 +633,35 @@ Voici un premier aide-mémoire sur les principales commandes à intégrer dans u
 | `WORKDIR <path>` | Définir le _working directory_ du conteneur Docker dans le dossier `<path>`  |
 | `USER <username>` | Basculer sur l'utilisateur `<username>` : les instructions suivantes et le conteneur s'exécuteront avec cet utilisateur, qui doit avoir été créé au préalable dans l'image (par exemple via `RUN useradd`, voir @nte-user-non-root) |
 | `EXPOSE <PORT_ID>` | Informe `Docker` que l'application écoute sur le port `<PORT_ID>` (documentation seulement : rendre le port accessible depuis la machine hôte exige l'option `-p` de `docker run`) |
-| `CMD ["executable","param1","param2"]` | Au lancement de l'instance Docker la commande `executable` (par exemple `python3`) sera lancée avec les paramètres additionnels fournis  |
+| `CMD ["executable","param1","param2"]` | Au lancement du conteneur, la commande `executable` (par exemple `python3`) sera lancée avec les paramètres additionnels fournis ; utilisée seule, elle définit la commande par défaut, que les arguments passés à `docker run` remplacent en entier (voir @tip-entrypoint-cmd) |
+| `ENTRYPOINT ["executable","param1"]` | Définit l'exécutable lancé au démarrage du conteneur : les arguments passés à `docker run` (ou ceux du `CMD`) s'y **ajoutent**, sans jamais le remplacer (voir @tip-entrypoint-cmd) |
+
+:::: {#tip-entrypoint-cmd .callout-tip}
+## `ENTRYPOINT` et `CMD` : quelle différence ?
+
+`ENTRYPOINT` définit la commande lancée au démarrage du conteneur, `CMD` des arguments par défaut qui s'y ajoutent. Les arguments passés à `docker run` remplacent le `CMD`, jamais l'`ENTRYPOINT` :
+
+```{.dockerfile}
+#| filename: Dockerfile
+
+ENTRYPOINT ["uv", "run", "flask", "run"]
+CMD ["--host=0.0.0.0"]
+```
+
+- `docker run monimage` lance `uv run flask run --host=0.0.0.0` ;
+- `docker run monimage --port=8000` lance `uv run flask run --port=8000` : le `CMD` est remplacé, l'`ENTRYPOINT` est conservé.
+
+Dans la pratique, `ENTRYPOINT` est généralement utilisé pour lancer un script `shell` (cf. [Linux 101](/chapters/linux101.qmd)), qui prépare le conteneur avant de démarrer l'application :
+
+```{.dockerfile}
+#| filename: Dockerfile
+
+ENTRYPOINT ["./entrypoint.sh"]
+CMD ["--host=0.0.0.0"]
+```
+
+`docker run monimage` lance alors `./entrypoint.sh --host=0.0.0.0` : le `CMD` fournit les arguments passés au script.
+::::
 
 :::: {#nte-user-non-root .callout-note}
 ## Bonne pratique : exécuter le conteneur avec un utilisateur non _root_
