@@ -104,6 +104,39 @@ Fusion des anciennes PR `parcours` et `evaluation` (même chantier). Les PR `app
 - [ ] **[P1]** Écrire la politique d'usage de l'IA et trancher la soutenance orale / la revue de code (décision structurante).
 - [ ] **[P1]** Aligner partout une fois la refonte faite (slides FR/EN, `introduction`, `evaluation`, `projets.yml`) et aligner les attendus techniques sur les chapitres révisés (`pyproject.toml` + `uv`, Ruff, etc.) ; pour `galerie.qmd` et le script de galerie, se coordonner avec le développeur qui les reprend (hors de ce plan).
 
+## PR `interface-utilisateur` — à faire (audits en cours)
+
+Améliorer la lisibilité du site et des slides : mise en page, hiérarchie visuelle, densité. Les audits sont dans `audit-lisibility/` ; les actions sont ajoutées ici au fur et à mesure, une fois les constats validés. La cohérence de contenu entre chapitres et slides reste dans la PR `slides`.
+
+### Site
+
+Audits :
+
+- [x] Constats généraux (`lisibility-general.md`)
+- [x] `introduction` (`lisibility-introduction.md`)
+- [x] `linux101` (`lisibility-linux101.md`)
+- [x] `git` (`lisibility-git.md`)
+- [x] `code-quality` (`lisibility-code-quality.md`)
+- [x] `architecture` (`lisibility-architecture.md`)
+- [x] `big-data` (`lisibility-big-data.md`)
+- [x] `portability` (`lisibility-portability.md`)
+- [x] `yaml101` (`lisibility-yaml101.md`)
+- [ ] `mlops`
+- [ ] `application`
+- [ ] `evaluation`
+- [ ] `galerie`
+- [ ] `deployment` et `agentic-coding` : une fois les chapitres rédigés (pages en construction)
+
+Actions : à définir après validation des audits.
+
+### Slides
+
+Audit :
+
+- [x] Deck complet (`lisibility-slides.md`)
+
+Actions : à définir après validation de l'audit.
+
 ## PR `slides` — à faire (passe transverse, après les PR de chapitres)
 
 Mettre en cohérence le contenu des slides FR avec le contenu mis à jour des chapitres du site (passe `sync-chapter-slides`, sens chapitre → slides, hors périmètre des audits de chapitre). Les mises à jour de slides déjà listées dans les PR de chapitres (ex. `portability`, `deployment`) restent dans ces PR ; cette passe couvre la cohérence d'ensemble restante.

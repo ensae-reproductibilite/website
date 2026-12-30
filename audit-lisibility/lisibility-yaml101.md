@@ -1,0 +1,23 @@
+# Audit de lisibilité : `yaml101`
+
+Chapitre `chapters/yaml101.qmd`, 2026-12-30, révision `75d4aec`.
+
+Mesures : 2 005 mots de prose ; 3 paragraphes de plus de 100 mots (maximum 114) ; 4 phrases de plus de 40 mots (maximum 45) ; aucune figure ; 15 blocs de code ; 28 passages en gras (1,4 pour 100 mots).
+
+`- [ ]` à traiter · `- [x]` traité.
+
+### Majeur
+
+- [ ] **LIS-01** --- `chapters/yaml101.qmd:51-146` : les règles de base (paires clé-valeur, indentation, listes) n'arrivent que l. 139, après l'approche _GitOps_, un manifeste `Kubernetes` et la comparaison avec `JSON`. Le lecteur doit donc lire un `Pod` l. 71 sans savoir ce que signifie un tiret, et l'exemple de la l. 30 n'est pas commenté. Les slides présentent la syntaxe avant le _GitOps_. **Solution** : déplacer les l. 135-146 juste après l'exemple (l. 49) et illustrer chaque règle avec ses lignes : `domain` pour une liste, `yaml` pour un dictionnaire imbriqué, `born: 2001` pour un nombre. Laisser les l. 148-184 après la l. 133, sous un nouveau titre de niveau 2, "Typage implicite et erreurs fréquentes".
+- [ ] **LIS-02** --- `chapters/yaml101.qmd:51-83` : la section la plus abstraite (496 mots, 11 passages en gras) n'a aucun sous-titre. Les l. 55 et 67 introduisent à elles deux l'approche déclarative, l'approche impérative, l'_Infrastructure as Code_, les manifestes, la reproductibilité, le _GitOps_, la source de vérité unique et le déploiement continu. **Solution** : ajouter trois titres de niveau 3, "Décrire l'état souhaité plutôt que les étapes" (l. 55), "Versionner les manifestes : le _GitOps_" (l. 67) et "Un exemple avec `Kubernetes`" (l. 69) ; couper la l. 55 avant "On parle souvent" et la l. 67 avant "Cette approche favorise" ; ne garder en gras que "déclarative", "_Infrastructure as Code_", "manifestes" et "_GitOps_".
+- [ ] **LIS-03** --- `chapters/yaml101.qmd:148-168` : l'exemple est annoncé comme montrant "l'ensemble de ces types", mais ne contient aucun booléen : `DEBUG` y est une chaîne. Le piège du typage implicite, point le plus utile du chapitre, est enfoui au milieu d'un paragraphe de 113 mots. **Solution** : annoncer "la plupart de ces types" ; signaler les lignes ajoutées avec `source-line-numbers="12-15"` (attribut déjà utilisé dans `_appli22a.qmd`) ; couper la l. 168 avant "La valeur de `DEBUG`" et avant "Les clés-valeurs acceptées" ; ajouter un tableau "Écriture / Valeur lue / Type" pour `true`, `"true"`, `3.10` (lu 3.1) et `"3.10"`.
+
+### Mineur
+
+- [ ] **LIS-04** --- `chapters/yaml101.qmd:186-293` : dix blocs de code se suivent sans sous-titre, et rien ne permet de retrouver comment lire ou exporter un fichier. **Solution** : trois titres de niveau 3, "Lire un fichier `YAML`" (l. 190), "Accéder à une valeur" (l. 229) et "Modifier et exporter" (l. 249).
+- [ ] **LIS-05** --- `chapters/yaml101.qmd:196-214` : le manifeste de la l. 150 est redonné avec ses clés dans un autre ordre, ce qui oblige à vérifier s'il a changé. La parenthèse qui le justifie parle de `yaml.dump`, expliqué seulement l. 265. **Solution** : reprendre l'ordre de la l. 150 et supprimer la parenthèse. Adapter alors les sorties des l. 226 et 276-290, où l'ordre des clés suit celui du fichier.
+- [ ] **LIS-06** --- `chapters/yaml101.qmd:222-226` : le dictionnaire s'affiche sur une seule ligne de 294 caractères, si bien que l'imbrication, qui est l'objet de l'exemple, ne se voit pas. **Solution** : utiliser `pprint(manifest, sort_dicts=False)` et présenter la sortie indentée.
+- [ ] **LIS-07** --- `chapters/yaml101.qmd:231-241` : l'accès à une valeur est montré avec une chaîne de `.get()`, puis en commentaire avec des crochets, seule forme utilisée ensuite (l. 253-257). **Solution** : ne garder que la version avec crochets.
+- [ ] **LIS-08** --- `chapters/yaml101.qmd:170-184` : le callout "Validation et erreurs fréquentes" (environ 200 mots) contient une vraie partie du cours. Il répète la règle des deux espaces (l. 139) et se termine sur les actions `GitHub`, pas encore présentées. **Solution** : en faire une section de niveau 3 de même titre, réduire la l. 173 à une phrase, et placer la l. 182 dans un `callout-tip` qui définit une action en quelques mots.
+- [ ] **LIS-09** --- `chapters/yaml101.qmd:24`, `:53`, `:131`, `:133`, `:188` : l'argument "lisible par un humain et par une machine" revient dans cinq paragraphes, sans apport après la l. 24. **Solution** : le garder l. 24 et l. 131 ; commencer la l. 53 par l'usage (définir des règles lues par des systèmes automatisés) et supprimer la première phrase de la l. 188.
+- [ ] **LIS-10** --- `chapters/yaml101.qmd:18-20` : pas d'encadré "Dans ce chapitre" (décision à prendre pour tout le cours). **Solution** : l'ajouter au format de `sync-opening-boxes`, avec `linux101` et `git` en prérequis.
