@@ -1,0 +1,54 @@
+
+
+::: {.application}
+
+## Application 32 : Évaluer et observer les générations avec des LLM-as-a-judge**
+
+Dans l'application précédente, nous avons mis en place une évaluation automatisée du prompt sur un jeu de données de référence (*Golden Set*). Cette évaluation permet de vérifier qu'une nouvelle version satisfait les critères définis avant de la promouvoir vers `staging`.
+
+Mais cette validation préalable ne garantit pas que le système se comportera correctement dans toutes les situations rencontrées une fois déployé. Il faut donc également pouvoir observer les générations en conditions réelles.
+
+Il s'agit de détecter aussi bien des problèmes techniques (réponses non conformes au format attendu, informations manquantes) que des générations inhabituelles ou incohérentes qui mériteraient l'attention d'un expert métier.
+
+Les *LLM-as-a-judge* permettent d'automatiser une partie de cette surveillance en confiant à un autre modèle l'évaluation des générations. Nous allons découvrir cette fonctionnalité dans Langfuse.
+
+1. **Configurer la connexion LLM**
+
+   Dans les paramètres de Langfuse, accéder aux *LLM Connections* et créer une nouvelle connexion :
+
+   - Choisir le fournisseur `OpenAI`.
+   - Donner un nom à la connexion, par exemple `LLM Lab`.
+   - Renseigner l'URL de base de LLM Lab, en terminant par `/api`.
+   - Renseigner la clé API et le nom du modèle à utiliser pour les évaluations (par exemple `qwen-4-35b-moe`).
+   - Compléter les autres paramètres dans *Advanced Settings*, en vous aidant de la capture d'écran fournie.
+
+   ![](/chapters/applications/figures/llm_connection_advanced_settings_langfuse.png)
+
+   Cette connexion sera utilisée par Langfuse pour exécuter les évaluations, indépendamment du modèle appelé par notre application.
+
+2. **Créer un évaluateur personnalisé**
+
+   Dans la section *LLM-as-a-Judge*, cliquer sur *Set Evaluator*, puis choisir un évaluateur de type `Custom`.
+
+   - Donner un nom à l'évaluateur et sélectionner la connexion LLM configurée précédemment.
+   - Rédiger les instructions du juge : il devra apprécier la plausibilité du prix au m² généré au regard de la localisation, du type de bien, de la surface et du nombre de pièces.
+   - Ajouter les variables suivantes dans le prompt d'évaluation : `{{adresse}}`, `{{surface}}`, `{{type_local}}`, `{{nombre_pieces}}` et `{{output}}`.
+   - Associer chacune de ces variables aux champs correspondants de la trace. En particulier, `{{output}}` doit récupérer la réponse produite par notre LLM.
+   - Définir le format du résultat attendu, par exemple un score accompagné d'une justification.
+
+   Lancer l'évaluateur sur plusieurs traces et examiner les scores et justifications obtenus.
+
+3. **Comparer les évaluateurs**
+
+   Langfuse propose également des évaluateurs prédéfinis, comme `Answer Relevancy` ou `Hallucination`. Les tester sur quelques traces et comparer leurs résultats avec ceux de votre évaluateur personnalisé.
+
+   Attention : Une fois définies, les prompts des évaluateurs (y compris prédéfinis) ne sont pas modifiables, contrairement à ceux des évaluateurs de type `Custom`.
+
+   Examiner enfin les tokens consommés, la latence et les coûts associés aux évaluations. Tester plusieurs combinaisons d'évaluateurs pour observer les compromis entre niveau de surveillance et coût.
+
+   **À vous de réfléchir**
+
+   - Est-il pertinent d'évaluer toutes les générations ou seulement un échantillon ?
+   - Quels cas mériteraient d'être signalés à un expert métier ?
+
+:::

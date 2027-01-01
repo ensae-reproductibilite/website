@@ -1,0 +1,68 @@
+
+Jusqu'ici, notre prompt est stocké dans un fichier Markdown et chargé directement par notre script Python. Cette organisation présente déjà l'avantage de séparer les instructions données au LLM du reste du code. Mais cette séparation peut aller plus loin.
+
+En effet, le code applicatif définit le fonctionnement technique du pipeline (lecture des données, préparation des entrées, appel au LLM, traitement des réponses), tandis que le prompt porte une partie du savoir-faire métier : il décrit la tâche à réaliser, les règles à respecter et le résultat attendu. Or, ces instructions peuvent évoluer fréquemment, notamment à la suite d'échanges avec les utilisateurs ou les experts métier. Il serait donc intéressant de pouvoir les modifier et les versionner indépendamment du code Python, sans devoir modifier ce dernier et créer un nouveau commit à chaque ajustement.
+
+![Cycle de vie d'un prompt découplé du code applicatif](/chapters/applications/figures/langfuse_prompt_management.excalidraw.json){height=320px fallback=/chapters/applications/figures/langfuse_prompt_management.png}
+
+Il faut également pouvoir retrouver précisément quelle version du prompt a été utilisée pour une génération et comprendre les résultats obtenus. Enfin, conserver une trace des appels au LLM est essentiel : modèle utilisé, fournisseur, durée de génération, consommation de tokens, réponse produite ou éventuelle erreur.
+
+Nous allons découvrir `Langfuse`, un outil d'observabilité des applications LLM qui permet notamment de gérer les prompts et leurs versions, ainsi que de tracer les générations.
+
+::: {.application}
+## Application 30 : Versionner les prompts et observer les générations avec Langfuse
+
+Nous allons utiliser `Langfuse` pour gérer les versions de nos prompts indépendamment du code Python et observer les appels effectués au LLM.
+
+1. Rendez-vous sur [https://langfuse.lab.sspcloud.fr](https://langfuse.lab.sspcloud.fr). Créez un compte si nécessaire, puis créez un nouveau projet pour cette application.
+
+2. Dans les paramètres du projet, récupérez les clés d'API nécessaires à la connexion. Ajoutez-les à votre fichier `.env` :
+
+   ```bash
+   LANGFUSE_PUBLIC_KEY=...
+   LANGFUSE_SECRET_KEY=...
+   LANGFUSE_BASE_URL=https://langfuse.lab.sspcloud.fr # inutile en soi car déjà chargé dans votre environnement
+   ```
+
+   Chargez ces variables dans votre environnement Python, comme vous le faites déjà pour `OPENAI_API_KEY`.
+
+3. Dans Langfuse, créez un nouveau prompt. Donnez-lui un nom explicite (qui sera renseigné plus tard à la place de "NOM_DE_VOTRE_PROMPT" à l'étape 4) et copiez-y le contenu de votre fichier `prompt_generation.md`. Enregistrez-le et publiez une première version.
+
+4. Dans votre notebook, remplacez le chargement du prompt depuis le fichier Markdown par sa récupération depuis Langfuse. Renseignez le nom que vous avez donné à votre prompt :
+
+   ```python
+   from langfuse import get_client
+
+   langfuse = get_client()
+
+   prompt = langfuse.get_prompt(
+       "NOM_DE_VOTRE_PROMPT",
+       label="latest"
+   ).prompt
+   ```
+
+   Le reste du code peut continuer à utiliser `prompt.format(...)` pour injecter les valeurs calculées avec DuckDB.
+
+5. Pour tracer automatiquement les appels au LLM, remplacez simplement l'import du client OpenAI :
+
+   ```python
+   # Avant
+   from openai import OpenAI
+
+   # Après
+   from langfuse.openai import OpenAI
+   ```
+
+   Le reste de votre appel au LLM ne change pas ! Relancez une génération, puis consultez l'onglet des traces dans Langfuse.
+
+6. Dans l'interface, retrouvez votre génération et examinez les informations enregistrées : prompt envoyé, réponse obtenue, modèle utilisé, durée de l'appel, consommation de tokens et éventuelles erreurs.
+
+7. Modifiez le prompt directement dans Langfuse, publiez une nouvelle version et relancez votre notebook. Vérifiez que vous pouvez faire évoluer les instructions sans modifier le code Python.
+
+**À vous de réfléchir :**
+
+- Quel est l'intérêt de séparer le prompt du code applicatif ?
+- Pourquoi conserver plusieurs versions d'un prompt ?
+- Comment retrouver les informations associées à une génération passée ?
+- Quelles informations peuvent aider à repérer une génération trop lente ou trop coûteuse ?
+:::
